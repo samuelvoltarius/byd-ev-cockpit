@@ -20,7 +20,7 @@ import asyncio, json, os, re, threading, time, urllib.error, urllib.parse, urlli
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "1.25.1"
+VERSION = "1.25.2"
 KARTE_STIL = "https://byd.serveone.at/tiles/style/surfmate-dark.json"   # Community-Karte (wie Panoptes/SurfMate)
 PING_URL = "https://byd.serveone.at/ev-cockpit/ping"   # NUR bei ausdruecklicher Einwilligung
 
@@ -1629,6 +1629,19 @@ async def _seat(stufe, vent=False):
 
 
 _BILD = {"t": 0.0, "key": None, "d": None}
+_VORHEIZ_LOKAL = {"bis": 0.0}     # Panoptes < 0.1.43.28 meldet keinen Zustand: erfolgreicher Start gilt fuer die gewaehlte Dauer
+
+
+def vorheiz_anzeige(von_panoptes, jetzt, lokal=None):
+    """Zustand fuer die Seite: Panoptes (ab .28) hat Vorrang; sonst nach einem erfolgreichen Start bis zum Ende der
+    gewaehlten Dauer als 'laeuft (geschaetzt)', damit man es abbrechen kann. -> dict oder None."""
+    if von_panoptes is not None:
+        return von_panoptes
+    bis = (lokal or _VORHEIZ_LOKAL)["bis"]
+    if bis > jetzt:
+        return {"zustand": "laeuft", "aktiv": True, "entfrostenAn": False,
+                "restMinuten": max(1, int((bis - jetzt + 59) // 60)), "geschaetzt": True}
+    return None
 _BILD_LOCK = threading.Lock()
 
 
@@ -1752,6 +1765,8 @@ def _run_cmd(action, temp=None):
                 _MSG.update({"text": "⛔ Ausschalten nicht gesendet: erst „Steuern einrichten“.", "ts": time.time()})
                 return
             r = ps.handy_aktion(_CFG["panoptes_url"], _CFG["panoptes_handy_jwt"], "vorheizen_entfrosten", {"was": "aus"})
+            if r.get("ok"):
+                _VORHEIZ_LOKAL["bis"] = 0.0
             _MSG.update({"text": ps.antwort_satz(labels[action], r), "ts": time.time()})
             return
         if action == "heat_defrost":
@@ -1768,6 +1783,7 @@ def _run_cmd(action, temp=None):
                 kf = {"stufe": tc - 16, "minuten": DEFROST_MINUTEN}
             r = ps.handy_aktion(_CFG["panoptes_url"], _CFG["panoptes_handy_jwt"], "vorheizen_entfrosten", kf)
             if r.get("ok") and r.get("gesendet") is not False:
+                _VORHEIZ_LOKAL["bis"] = time.time() + 60 * r.get("minuten", DEFROST_MINUTEN)
                 t = "✅ " + name + ": Vorheizen läuft (%d Min.)" % r.get("minuten", DEFROST_MINUTEN)
                 if r.get("entfrosten") == "geplant":
                     t += ", die Frontscheibe wird in %d s entfrostet." % r.get("entfrosten_in_s", 25)
@@ -1782,6 +1798,8 @@ def _run_cmd(action, temp=None):
                 _MSG.update({"text": "⛔ Heizen stoppen nicht gesendet: erst „Steuern einrichten“ (Panoptes ab 0.1.26).", "ts": time.time()})
                 return
             r = ps.handy_aktion(_CFG["panoptes_url"], _CFG["panoptes_handy_jwt"], "heizen_stoppen", {})
+            if r.get("ok"):
+                _VORHEIZ_LOKAL["bis"] = 0.0          # stoppt laut Kern auch Vorheizen + Entfrosten
             if r["ok"] and r.get("gesendet") is not False and r.get("bestaetigt"):
                 t = "✅ Heizen gestoppt – Panoptes hat es bestätigt"
             elif r["ok"] and r.get("gesendet") is not False:
@@ -1881,7 +1899,7 @@ _I18N.update({    # 1.25: Panoptes 0.1.43.27 (Woche, Ladegrenze, Fahrzeugbild, V
     "sparsamer als der Modellschnitt": "more efficient than the model average",
     "mehr als der Modellschnitt": "more than the model average",
     "Ladegrenze": "Charge limit", "Ladeende": "Charging ends", "laut BYD-Cloud": "according to the BYD cloud",
-    "Bild: BYD": "Image: BYD", "Vorheizen + Entfrosten aus": "Pre-heat + defrost off", "Vorheizen + Entfrosten": "Pre-heat + defrost", "Vorheizen startet …": "Pre-heating is starting …", "Vorheizen läuft, Entfrosten folgt gleich": "Pre-heating, defrost follows shortly", "Vorheizen + Entfrosten läuft": "Pre-heat + defrost running", "Vorheizen läuft, Entfrosten hat das Auto abgelehnt": "Pre-heating, the car declined defrosting", "Zuletzt nicht geklappt": "Last attempt failed", "noch": "", "Min.": "min", "Steuern": "Controls", "3D statt Bild": "3D instead of picture", "Zustand": "Status", "❄️ Vorheizen + Entfrosten": "❄️ Pre-heat + defrost",
+    "Bild: BYD": "Image: BYD", "Vorheizen + Entfrosten aus": "Pre-heat + defrost off", "Vorheizen + Entfrosten": "Pre-heat + defrost", "Vorheizen startet …": "Pre-heating is starting …", "Vorheizen läuft, Entfrosten folgt gleich": "Pre-heating, defrost follows shortly", "Vorheizen + Entfrosten läuft": "Pre-heat + defrost running", "Vorheizen läuft, Entfrosten hat das Auto abgelehnt": "Pre-heating, the car declined defrosting", "Zuletzt nicht geklappt": "Last attempt failed", "geschätzt": "estimated", "noch": "", "Min.": "min", "Steuern": "Controls", "3D statt Bild": "3D instead of picture", "Zustand": "Status", "❄️ Vorheizen + Entfrosten": "❄️ Pre-heat + defrost",
     "Vorheizen (20 Minuten) und danach die Frontscheibe entfrosten?": "Pre-heat (20 minutes) and then defrost the windscreen?",
     "Panoptes heizt über die BYD-Cloud vor (20 Minuten) und entfrostet die Frontscheibe erst danach. Klappt das Vorheizen nicht, wird nichts entfrostet.":
         "Panoptes pre-heats via the BYD cloud (20 minutes) and only then defrosts the windscreen. If pre-heating fails, nothing is defrosted.",
@@ -5940,6 +5958,7 @@ class H(BaseHTTPRequestHandler):
                 d["nachfrage"] = ladenachfrage.anzeige(_NACHFRAGE["d"])
             d["reifen"] = _reifen_urteil(_STATE)
             d["fahrzeugbild"] = _fahrzeugbild_da()
+            d["vorheiz"] = vorheiz_anzeige(_STATE.get("vorheiz"), time.time())
             d["bild_3d"] = _CFG.get("bild_3d") is True and _CFG.get("modell3d") is True     # 1.25.1: Bild vor 3D, ausser ausdruecklich gewaehlt
             d["features"] = _CFG.get("features") or {}
             # Kein eigenes Foto -> welche Silhouette passt zum Modell?

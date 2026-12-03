@@ -302,7 +302,7 @@ class BildVor3D(unittest.TestCase):
     def test_einstellung_standard_aus(self):
         self.assertIn("id=bild3d", ev.WIZARD)
         self.assertIn("b.bild_3d=document.getElementById('bild3d').checked", ev.WIZARD)
-        self.assertEqual(ev.VERSION, "1.25.1")
+        self.assertTrue(ev.VERSION.startswith("1.25."))
 
     def test_data_liest_einwilligung_nicht_als_vorzug(self):
         gesichert = dict(ev._CFG)
@@ -313,3 +313,26 @@ class BildVor3D(unittest.TestCase):
         finally:
             ev._CFG.clear()
             ev._CFG.update(gesichert)
+
+
+class VorheizOhneFeld(unittest.TestCase):
+    """Kern < .28 meldet keinen Zustand: nach erfolgreichem Start Stopp fuer die gewaehlte Dauer zeigen, kein zweiter Start."""
+
+    def test_anzeige(self):
+        lokal = {"bis": 1000 + 20 * 60}
+        v = ev.vorheiz_anzeige(None, 1000, lokal)
+        self.assertEqual((v["aktiv"], v["restMinuten"], v["geschaetzt"]), (True, 20, True))
+        self.assertIsNone(ev.vorheiz_anzeige(None, 1000 + 20 * 60 + 1, lokal))
+        echt = {"zustand": "aus", "aktiv": False}
+        self.assertIs(ev.vorheiz_anzeige(echt, 1000, lokal), echt)          # Panoptes (.28) hat Vorrang
+
+    def test_start_merkt_stopp_loescht(self):
+        ev._VORHEIZ_LOKAL["bis"] = 0.0
+        Aktionen._laufen(self, "heat_defrost", {"ok": True, "entfrosten": "geplant", "minuten": 20}, 26)
+        self.assertGreater(ev._VORHEIZ_LOKAL["bis"], time.time() + 19 * 60)
+        Aktionen._laufen(self, "defrost_off", {"ok": True})
+        self.assertEqual(ev._VORHEIZ_LOKAL["bis"], 0.0)
+
+    def test_kein_zweiter_start(self):
+        H = mein_auto_seite.seite("", "", ev.COCKPIT)
+        self.assertIn("sicht('k_heat',!vla);if(vla)sicht('a_heat',false);", H)
