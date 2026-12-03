@@ -971,11 +971,17 @@ def abfrage_status():
 def _angebot_loop():
     """Panoptes 0.1.43.28 "Alles verbinden": Ist das Cockpit mit dem Planer-Konto angemeldet und noch nicht mit Panoptes
     gekoppelt, holt es einen am Auto bestaetigten Einmal-Code aus dem Postfach SEINES Kontos und koppelt sich damit selbst
-    (eigene Kopplung, in Panoptes einzeln trennbar). Fragt hoechstens jede Minute, sonst nichts."""
+    (eigene Kopplung, in Panoptes einzeln trennbar). Nach Start bzw. neuem Planer-Konto 30 min lang jede Minute, danach
+    alle 20 min (angebot_wartezeit) - das trifft auch Nutzer ohne Panoptes, deshalb sparsam."""
     import planer_bridge as pb
+    beginn, letzter_tok = time.time(), None
     while True:
+        warte = 60
         try:
             tok = _CFG.get("planer_token") or ""
+            if tok != letzter_tok:
+                beginn, letzter_tok = time.time(), tok      # neues Konto: wieder 30 min schnell
+            warte = pb.angebot_wartezeit(time.time() - beginn)
             if _CFG.get("planer") and tok and not _panoptes_gekoppelt():
                 neu = pb.angebot_uebernehmen(_CFG, pb.kopplung_angebot_abholen(tok))
                 if neu:
@@ -984,7 +990,7 @@ def _angebot_loop():
                     print("Panoptes: Verbindung ueber das Planer-Konto uebernommen", flush=True)
         except Exception:
             pass
-        time.sleep(60)
+        time.sleep(warte)
 
 
 def _poller():
