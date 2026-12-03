@@ -20,7 +20,7 @@ import asyncio, json, os, re, threading, time, urllib.error, urllib.parse, urlli
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "1.25.0"
+VERSION = "1.25.1"
 KARTE_STIL = "https://byd.serveone.at/tiles/style/surfmate-dark.json"   # Community-Karte (wie Panoptes/SurfMate)
 PING_URL = "https://byd.serveone.at/ev-cockpit/ping"   # NUR bei ausdruecklicher Einwilligung
 
@@ -1881,7 +1881,7 @@ _I18N.update({    # 1.25: Panoptes 0.1.43.27 (Woche, Ladegrenze, Fahrzeugbild, V
     "sparsamer als der Modellschnitt": "more efficient than the model average",
     "mehr als der Modellschnitt": "more than the model average",
     "Ladegrenze": "Charge limit", "Ladeende": "Charging ends", "laut BYD-Cloud": "according to the BYD cloud",
-    "Bild: BYD": "Image: BYD", "Vorheizen + Entfrosten aus": "Pre-heat + defrost off", "Vorheizen + Entfrosten": "Pre-heat + defrost", "Vorheizen startet …": "Pre-heating is starting …", "Vorheizen läuft, Entfrosten folgt gleich": "Pre-heating, defrost follows shortly", "Vorheizen + Entfrosten läuft": "Pre-heat + defrost running", "Vorheizen läuft, Entfrosten hat das Auto abgelehnt": "Pre-heating, the car declined defrosting", "Zuletzt nicht geklappt": "Last attempt failed", "noch": "", "Min.": "min", "Steuern": "Controls", "Zustand": "Status", "❄️ Vorheizen + Entfrosten": "❄️ Pre-heat + defrost",
+    "Bild: BYD": "Image: BYD", "Vorheizen + Entfrosten aus": "Pre-heat + defrost off", "Vorheizen + Entfrosten": "Pre-heat + defrost", "Vorheizen startet …": "Pre-heating is starting …", "Vorheizen läuft, Entfrosten folgt gleich": "Pre-heating, defrost follows shortly", "Vorheizen + Entfrosten läuft": "Pre-heat + defrost running", "Vorheizen läuft, Entfrosten hat das Auto abgelehnt": "Pre-heating, the car declined defrosting", "Zuletzt nicht geklappt": "Last attempt failed", "noch": "", "Min.": "min", "Steuern": "Controls", "3D statt Bild": "3D instead of picture", "Zustand": "Status", "❄️ Vorheizen + Entfrosten": "❄️ Pre-heat + defrost",
     "Vorheizen (20 Minuten) und danach die Frontscheibe entfrosten?": "Pre-heat (20 minutes) and then defrost the windscreen?",
     "Panoptes heizt über die BYD-Cloud vor (20 Minuten) und entfrostet die Frontscheibe erst danach. Klappt das Vorheizen nicht, wird nichts entfrostet.":
         "Panoptes pre-heats via the BYD cloud (20 minutes) and only then defrosts the windscreen. If pre-heating fails, nothing is defrosted.",
@@ -2411,6 +2411,11 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
    <div><div class=h>🚗 Dein Auto in 3D</div>
     <small>Lädt einmal das 3D-Modell deines Autos vom Server der BYD-Community (byd.serveone.at). Der Server sieht dabei deine IP-Adresse und welches Modell du fährst. Ohne Haken: neutrale Silhouette oder dein Foto.</small></div>
   </div>
+  <div class=chk>
+   <input type=checkbox id=bild3d>
+   <div><div class=h>3D statt Bild</div>
+    <small>Gibt es das offizielle Bild deines Autos (aus Panoptes oder von BYD), zeigt die Startseite das Bild. Mit Haken zeigt sie stattdessen das 3D-Modell (braucht den Haken oben).</small></div>
+  </div>
   <label>Foto deines Autos (optional)</label>
   <input type=file id=photofile accept="image/*" onchange="pickphoto(this)">
   <small style="display:block;margin-top:7px">Am schönsten ist ein Foto von <b>deinem eigenen</b>
@@ -2718,6 +2723,7 @@ function vorfuellen(){
  document.getElementById('planerfahrten').checked=!!VOR.planer_fahrten;
  {const q=['community','osm'].includes(VOR.kartenquelle)?VOR.kartenquelle:'keine';document.getElementById('kq_'+q).checked=true;}
  document.getElementById('modell3d').checked=VOR.modell3d===true;
+ document.getElementById('bild3d').checked=VOR.bild_3d===true;
  if(VOR.has_planer_token) document.getElementById('planerlink').placeholder='••••••• (gespeichert — leer lassen zum Behalten)';
  if(VOR.planer_fahrzeug){const o=document.createElement('option');o.value=o.textContent=VOR.planer_fahrzeug;o.selected=true;
   document.getElementById('planerfz').appendChild(o);}
@@ -2960,6 +2966,7 @@ async function save(){const m=document.getElementById('smsg');
  b.kartenquelle=(document.querySelector('input[name=kartenquelle]:checked')||{}).value||'keine';
  b.karte=b.kartenquelle==='community'?'community':'osm';
  b.modell3d=document.getElementById('modell3d').checked;
+ b.bild_3d=document.getElementById('bild3d').checked;
  b.panoptes=document.getElementById('panoptes').checked;
  b.panoptes_url=document.getElementById('panoptesurl').value.trim();
  b.panoptes_code=document.getElementById('panoptescode').value.trim();
@@ -5504,7 +5511,7 @@ class H(BaseHTTPRequestHandler):
         vor = {k: _CFG.get(k) for k in ("username", "country_code", "time_zone", "vin", "model",
                                         "battery_kwh", "battery_quelle", "battery_schaetzung", "battery_nenn", "tyre_target", "lan", "count_optin", "show_price",
                                         "poll_min", "sentry", "car_adb", "show_chargers", "charger_url", "update_check", "features",
-                                        "planer", "planer_fahrzeug", "planer_fahrten", "karte", "modell3d", "kartenquelle",
+                                        "planer", "planer_fahrzeug", "planer_fahrten", "karte", "modell3d", "bild_3d", "kartenquelle",
                                         "panoptes", "panoptes_url",
                                         "ha", "ha_host", "ha_port", "ha_user",
                                         "pv", "pv_url", "pv_entity",
@@ -5933,6 +5940,7 @@ class H(BaseHTTPRequestHandler):
                 d["nachfrage"] = ladenachfrage.anzeige(_NACHFRAGE["d"])
             d["reifen"] = _reifen_urteil(_STATE)
             d["fahrzeugbild"] = _fahrzeugbild_da()
+            d["bild_3d"] = _CFG.get("bild_3d") is True and _CFG.get("modell3d") is True     # 1.25.1: Bild vor 3D, ausser ausdruecklich gewaehlt
             d["features"] = _CFG.get("features") or {}
             # Kein eigenes Foto -> welche Silhouette passt zum Modell?
             if not d["photo"]:

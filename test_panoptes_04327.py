@@ -287,3 +287,29 @@ class Vorheizen0142_28(unittest.TestCase):
         H = mein_auto_seite.seite("", "", ev.COCKPIT)
         self.assertIn("if(v&&v.aktiv){cmd('defrost_off');return;}", H)        # Stopp ohne confirm
         self.assertIn("cmd('heat_defrost',Math.max(28,TEMP))", H)             # Stufe 12 wie die Handy-Apps
+
+
+class BildVor3D(unittest.TestCase):
+    """1.25.1 (Alfred 03.12.): offizielles Bild vor dem 3D-Modell, 3D nur als Ersatz oder ausdruecklich gewaehlt."""
+
+    def test_startseite(self):
+        H = mein_auto_seite.seite("", "", ev.COCKPIT)
+        self.assertIn("zeichne(s);autoBild(s);", H)
+        f = H.split("function autoBild(s){")[1].split("\nfunction ")[0]
+        self.assertIn("if(s.fahrzeugbild&&!s.bild_3d)", f)
+        self.assertIn("setAnimationLoop(null)", f)                     # laufendes 3D wird angehalten, wenn das Bild kommt
+
+    def test_einstellung_standard_aus(self):
+        self.assertIn("id=bild3d", ev.WIZARD)
+        self.assertIn("b.bild_3d=document.getElementById('bild3d').checked", ev.WIZARD)
+        self.assertEqual(ev.VERSION, "1.25.1")
+
+    def test_data_liest_einwilligung_nicht_als_vorzug(self):
+        gesichert = dict(ev._CFG)
+        try:
+            ev._CFG.clear()
+            ev._CFG.update(modell3d=True)                               # Alfreds bestehende 3D-Einwilligung
+            self.assertFalse(ev._CFG.get("bild_3d") is True and ev._CFG.get("modell3d") is True)
+        finally:
+            ev._CFG.clear()
+            ev._CFG.update(gesichert)

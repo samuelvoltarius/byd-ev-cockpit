@@ -395,11 +395,18 @@ async function auto3d(s){
   const lang=Math.max(gr.x,gr.z);cam.position.set(lang*1.15,lang*0.42,lang*1.15);cam.lookAt(0,-gr.y*0.05,0);
   const farbe=i.farbe||((i.farben||[])[0]||{}).hex||'#E8E8EC';lack.forEach(m=>m.color&&m.color.set(farbe));
   const gro=()=>{const w=cv.clientWidth||240,h=cv.clientHeight||88;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();};gro();window.addEventListener('resize',gro);
-  r.setAnimationLoop(()=>{if(document.hidden)return;pivot.rotation.y+=0.004;r.render(sc,cam);});
+  AUTO3D.r=r;r.setAnimationLoop(()=>{if(document.hidden)return;pivot.rotation.y+=0.004;r.render(sc,cam);});
   el('cname').innerHTML=esc(modell((S&&(S.pan_modell||S.model))||'').nm||i.name||'')+(i.lackName?' · '+esc(i.lackName):'')+' · 3D: '+esc(i.author||'')+(i.license?', '+esc(String(i.license).replace('-',' ').replace('-',' ')):'')+' · <a href="'+esc(i.lizenzen||'#')+'" target=_blank rel=noopener style="color:inherit" title="'+esc(i.attribution||'')+'">'+esc(__T('Lizenz'))+'</a>';
   AUTO3D.ok=true;
  }catch(e){AUTO3D.ok=false;el('car').innerHTML=SILH;el('cname').textContent='';fzBild(S);}}
-// Panoptes 0.1.43.25/26: offizielles BYD-Fahrzeugbild aus dem Auto, wenn kein 3D-Modell laeuft. Fehlt es: alles wie bisher.
+// 1.25.1 (Alfred 03.12.): offizielles Bild VOR dem 3D-Modell. 3D nur als Ersatz ohne Bild oder bei "3D statt Bild".
+function autoBild(s){
+ if(s.fahrzeugbild&&!s.bild_3d){
+  if(AUTO3D.ok===true&&AUTO3D.r){try{AUTO3D.r.setAnimationLoop(null);AUTO3D.r.dispose();}catch(e){}}
+  if(AUTO3D.ok!==false){AUTO3D.ok=false;el('car').innerHTML=SILH;el('cname').textContent='';}
+  fzBild(s);return;}
+ auto3d(s);fzBild(s);}
+// Panoptes 0.1.43.25/26: offizielles BYD-Fahrzeugbild aus dem Auto (oder von BYD). Fehlt es: Silhouette.
 function fzBild(s){if(AUTO3D.ok!==false||!s)return;const c=el('car');
  if(!s.fahrzeugbild){if(c.dataset.fzb){delete c.dataset.fzb;c.innerHTML=SILH;el('cname').textContent='';}return;}
  if(c.dataset.fzb)return;c.dataset.fzb='1';
@@ -616,7 +623,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')posZu();});
 let TIMER=null;
 async function load(){
  clearTimeout(TIMER);let t=60000;
- try{const s=await (await fetch('/data',{cache:'no-store'})).json();zeichne(s);auto3d(s);fzBild(s);woche(s);
+ try{const s=await (await fetch('/data',{cache:'no-store'})).json();zeichne(s);autoBild(s);woche(s);
   if(s.abfrage&&s.abfrage.takt_s)t=Math.min(60000,Math.max(5000,s.abfrage.takt_s*500));}catch(e){}
  try{const w=await (await fetch('/wallbox/status',{cache:'no-store'})).json();const lp=w&&w.ok&&w.quelle&&w.ladepunkte&&w.ladepunkte[0];
   const wt=el('t_wallbox');if(lp){wt.style.display='';const kw0=lp.leistungW!=null?z(Math.round(lp.leistungW/100)/10,1)+' kW':'–';
