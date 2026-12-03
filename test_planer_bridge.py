@@ -235,5 +235,30 @@ class TestFaktor(unittest.TestCase):
         self.assertRegex(a, r"^evc-[0-9a-f]{8}$")
 
 
+    def test_kopplung_angebot(self):
+        # Panoptes 0.1.43.28 "Alles verbinden": nur ein gueltiger Code, Adresse nur als reiner Host
+        aufrufe = []
+
+        def an(pfad, token, daten=None):
+            aufrufe.append((pfad, token, daten))
+            return 200, {"ok": True, "code": "AB2CDE3F", "adresse": "http://100.64.1.2:8180/", "auto": "a-1"}
+        self.assertEqual(pb.kopplung_angebot_abholen("g:" + "a" * 64, anfrage=an),
+                         {"code": "AB2CDE3F", "adresse": "http://100.64.1.2:8180"})
+        self.assertEqual(aufrufe, [("kopplung-angebot/abholen", "g:" + "a" * 64, {})])
+        self.assertIsNone(pb.kopplung_angebot_abholen("", anfrage=an))
+        self.assertIsNone(pb.kopplung_angebot_abholen("t", anfrage=lambda p, t, d=None: (404, {"status": "keins"})))
+        self.assertIsNone(pb.kopplung_angebot_abholen("t", anfrage=lambda p, t, d=None: (200, {"code": "<x>"})))
+        self.assertEqual(pb.kopplung_angebot_abholen("t", anfrage=lambda p, t, d=None: (200, {"code": "AB2CDE3F", "adresse": "javascript:x"})),
+                         {"code": "AB2CDE3F", "adresse": ""})
+        # uebernehmen: nur ungekoppelt, Adresse aus dem Angebot oder schon eingetragen
+        ang = {"code": "AB2CDE3F", "adresse": "http://100.64.1.2:8180"}
+        self.assertEqual(pb.angebot_uebernehmen({}, ang),
+                         {"panoptes": True, "panoptes_url": "http://100.64.1.2:8180", "panoptes_code": "AB2CDE3F", "panoptes_jwt": ""})
+        self.assertIsNone(pb.angebot_uebernehmen({"panoptes": True, "panoptes_url": "http://x:8180", "panoptes_jwt": "J"}, ang))
+        self.assertEqual(pb.angebot_uebernehmen({"panoptes_url": "https://auto.ts.net"}, {"code": "AB2CDE3F", "adresse": ""})["panoptes_url"],
+                         "https://auto.ts.net")
+        self.assertIsNone(pb.angebot_uebernehmen({}, {"code": "AB2CDE3F", "adresse": ""}))
+        self.assertIsNone(pb.angebot_uebernehmen({}, None))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
