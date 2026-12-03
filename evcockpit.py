@@ -968,6 +968,25 @@ def abfrage_status():
             and not _CFG.get("ha")}
 
 
+def _angebot_loop():
+    """Panoptes 0.1.43.28 "Alles verbinden": Ist das Cockpit mit dem Planer-Konto angemeldet und noch nicht mit Panoptes
+    gekoppelt, holt es einen am Auto bestaetigten Einmal-Code aus dem Postfach SEINES Kontos und koppelt sich damit selbst
+    (eigene Kopplung, in Panoptes einzeln trennbar). Fragt hoechstens jede Minute, sonst nichts."""
+    import planer_bridge as pb
+    while True:
+        try:
+            tok = _CFG.get("planer_token") or ""
+            if _CFG.get("planer") and tok and not _panoptes_gekoppelt():
+                neu = pb.angebot_uebernehmen(_CFG, pb.kopplung_angebot_abholen(tok))
+                if neu:
+                    _CFG.update(neu)
+                    save_cfg(_CFG)
+                    print("Panoptes: Verbindung ueber das Planer-Konto uebernommen", flush=True)
+        except Exception:
+            pass
+        time.sleep(60)
+
+
 def _poller():
     # pybyd (BYD-Cloud) wird erst geladen, wenn die Cloud wirklich gebraucht wird (weiter unten). Panoptes und Home Assistant
     # laufen ohne pybyd; fehlt es, endet der Thread NICHT (frueher: Thread weg, bevor Panoptes/HA ueberhaupt versucht wurden).
@@ -6905,6 +6924,7 @@ def main():
     if not os.environ.get("EVCOCKPIT_BIND"):
         BIND = "0.0.0.0" if _CFG.get("lan") else "127.0.0.1"
     threading.Thread(target=_poller, daemon=True).start()
+    threading.Thread(target=_angebot_loop, daemon=True).start()  # tut nichts ohne Planer-Konto oder schon gekoppelt
     threading.Thread(target=ping_optin, daemon=True).start()   # tut nichts ohne Einwilligung
     threading.Thread(target=_price_loop, daemon=True).start()  # tut nichts ohne Haekchen
     threading.Thread(target=_wb_hinweis_pruefen, daemon=True).start()   # einmal: Wallbox in HA zu sehen? nur lesend

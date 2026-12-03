@@ -92,6 +92,33 @@ def geraet_abholen(poll_id, anfrage=_anfrage):
     return {"status": {202: "wartet", 403: "abgelehnt", 410: "abgelaufen"}.get(code, "fehler")}
 
 
+def kopplung_angebot_abholen(token, anfrage=_anfrage):
+    """Panoptes 0.1.43.28 "Alles verbinden": Hat das Auto DESSELBEN Planer-Kontos einen Einmal-Code fuer das Cockpit
+    abgelegt, gibt der Planer ihn genau einmal heraus. -> {code, adresse} oder None. Das Konto prueft der Planer am
+    Schluessel; der Code ist ein normaler Panoptes-Kopplungs-Code (Art cockpit), 10 min gueltig, nie gespeichert."""
+    if not token:
+        return None
+    code, d = anfrage("kopplung-angebot/abholen", token, {})
+    c = str(d.get("code") or "") if code == 200 and isinstance(d, dict) else ""
+    if not re.fullmatch(r"[A-Z2-9]{8}", c):
+        return None
+    adr = str(d.get("adresse") or "")
+    m = re.fullmatch(r"(https?://[A-Za-z0-9.\-\[\]:]{1,120})/?", adr)
+    return {"code": c, "adresse": m.group(1) if m else ""}
+
+
+def angebot_uebernehmen(cfg, angebot):
+    """Welche Felder das Cockpit aus einem Angebot setzt (oder None): nur, wenn es noch NICHT mit Panoptes gekoppelt ist
+    und eine Adresse kennt (aus dem Angebot oder schon eingetragen). Der Code wird wie ein eingetippter behandelt:
+    beim ersten Abruf gegen den Kopplungs-JWT getauscht und danach geloescht."""
+    if not angebot or panoptes_meldet(cfg):
+        return None
+    url = angebot.get("adresse") or str(cfg.get("panoptes_url") or "")
+    if not re.fullmatch(r"https?://[^/#?\s]+", url):
+        return None
+    return {"panoptes": True, "panoptes_url": url, "panoptes_code": angebot["code"], "panoptes_jwt": ""}
+
+
 def pruefe_token(token, anfrage=_anfrage):
     """True, wenn der Planer den Schluessel als Mitglied anerkennt (die Fahrzeugliste allein
     ist oeffentlich und sagt darueber nichts)."""
