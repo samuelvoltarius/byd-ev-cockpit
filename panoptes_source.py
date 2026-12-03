@@ -206,6 +206,27 @@ def aus_byd_cloud(b, jetzt_s=None):
     return st
 
 
+VORHEIZ_ZUSTAENDE = ("aus", "openair", "warte_entfrosten", "laeuft", "entfrosten_abgelehnt")
+
+
+def aus_vorheizen(climate):
+    """Panoptes 0.1.43.28: climate.vorheizenEntfrosten {zustand, aktiv, entfrostenAn, bis, restMinuten, fehler} -> Feld
+    "vorheiz" (geprueft) oder None. Fehlt das Feld (Panoptes < 0.1.43.28): {} - dann bleibt der Knopf wie bisher."""
+    if not isinstance(climate, dict) or "vorheizenEntfrosten" not in climate:
+        return {}
+    v = climate.get("vorheizenEntfrosten")
+    if not isinstance(v, dict) or v.get("zustand") not in VORHEIZ_ZUSTAENDE:
+        return {"vorheiz": None}
+    r = {"zustand": v["zustand"], "aktiv": v.get("aktiv") is True, "entfrostenAn": v.get("entfrostenAn") is True}
+    m = _zahl(v.get("restMinuten"))
+    if m is not None and 0 <= m <= 60:
+        r["restMinuten"] = int(m)
+    f = v.get("fehler")
+    if isinstance(f, str) and re.fullmatch(r"[a-z_]{1,40}", f):
+        r["fehler"] = f
+    return {"vorheiz": r}
+
+
 def bild_pruefen(daten, art):
     """Nur ein echtes, kleines Bild durchlassen (Art aus der Antwort UND passende Signatur)."""
     art = (art or "").split(";")[0].strip().lower()
@@ -359,6 +380,7 @@ class Panoptes:
                     if "odometer" not in st and _zahl(odo):
                         st["odometer"] = _zahl(odo)
                     self.byd_cloud = aus_byd_cloud(fz.get("bydCloud"), self.uhr())    # 0.1.43.25, nur aus dem Speicher
+                    self.byd_cloud.update(aus_vorheizen(fz.get("climate")))                # 0.1.43.28: Zustand Vorheizen + Entfrosten
                 except NichtAngemeldet:
                     raise
                 except Exception:
@@ -525,6 +547,8 @@ HANDY_GRUENDE = {
     # Panoptes 0.1.43.26: Vorheizen + Entfrosten, Heizen stoppen
     "openair_fehlgeschlagen": "Vorheizen hat nicht geklappt – deshalb wird auch nicht entfrostet.",
     "nichts_zu_stoppen": "Es läuft gerade nichts, das Panoptes stoppen müsste.",
+    "aus_fehlgeschlagen": "Ausschalten hat nicht geklappt. Die Klima geht zum Ende der Laufzeit von selbst aus.",
+    "aktion": "Dein Panoptes kennt das noch nicht (ab 0.1.43.26).",
     # Panoptes aktualisieren (0.1.26.1)
     "faehrt": "Das Auto fährt. Das Update geht nur, wenn es in P steht und aus ist.",
     "nicht_in_p": "Das Auto steht nicht in P. Das Update geht nur in P bei ausgeschaltetem Auto.",

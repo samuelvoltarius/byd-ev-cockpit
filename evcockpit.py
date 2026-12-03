@@ -1721,7 +1721,7 @@ def _run_cmd(action, temp=None):
     """action: heat | cool | off. Laeuft im eigenen Thread und pausiert solange den Poller,
     weil BYD nur EINEN Vorgang gleichzeitig erlaubt (sonst 6024)."""
     labels = {"heat": "🔥 Heizen", "cool": "❄️ Kühlen", "off": "⏹️ Klima aus", "heat_stop": "⏹️ Heizen stoppen",
-              "heat_defrost": "❄️ Vorheizen + Entfrosten",
+              "heat_defrost": "❄️ Vorheizen + Entfrosten", "defrost_off": "⏹️ Vorheizen + Entfrosten aus",
               "batt_on": "🔋 Batterie vorheizen", "batt_off": "🔋 Batterie-Heizung aus",
               "lock": "🔒 Zusperren",
               "seat_off": "💺 Sitzheizung aus", "seat_lo": "💺 Sitzheizung Stufe 1",
@@ -1744,6 +1744,15 @@ def _run_cmd(action, temp=None):
             r = ps.handy_aktion(_CFG["panoptes_url"], _CFG["panoptes_handy_jwt"], "sitzheizung",
                                 {"sitz": "fahrer" if w == "f" else "beifahrer", "stufe": int(n)})
             _MSG.update({"text": ps.antwort_satz(name, r), "ts": time.time()})
+            return
+        if action == "defrost_off":
+            # Stopp (0.1.43.28: {aktion vorheizen_entfrosten, was aus}): Entfrosten aus, dann Klima aus - ohne Rueckfrage
+            import panoptes_source as ps
+            if not (_CFG.get("panoptes_handy_jwt") and _panoptes_gekoppelt()):
+                _MSG.update({"text": "⛔ Ausschalten nicht gesendet: erst „Steuern einrichten“.", "ts": time.time()})
+                return
+            r = ps.handy_aktion(_CFG["panoptes_url"], _CFG["panoptes_handy_jwt"], "vorheizen_entfrosten", {"was": "aus"})
+            _MSG.update({"text": ps.antwort_satz(labels[action], r), "ts": time.time()})
             return
         if action == "heat_defrost":
             # Vorheizen + Entfrosten (Panoptes 0.1.43.26, Aktion "vorheizen_entfrosten", Recht "klima"): Panoptes schickt genau
@@ -1872,7 +1881,7 @@ _I18N.update({    # 1.25: Panoptes 0.1.43.27 (Woche, Ladegrenze, Fahrzeugbild, V
     "sparsamer als der Modellschnitt": "more efficient than the model average",
     "mehr als der Modellschnitt": "more than the model average",
     "Ladegrenze": "Charge limit", "Ladeende": "Charging ends", "laut BYD-Cloud": "according to the BYD cloud",
-    "Bild: BYD": "Image: BYD", "❄️ Vorheizen + Entfrosten": "❄️ Pre-heat + defrost",
+    "Bild: BYD": "Image: BYD", "Vorheizen + Entfrosten aus": "Pre-heat + defrost off", "Vorheizen + Entfrosten": "Pre-heat + defrost", "Vorheizen startet …": "Pre-heating is starting …", "Vorheizen läuft, Entfrosten folgt gleich": "Pre-heating, defrost follows shortly", "Vorheizen + Entfrosten läuft": "Pre-heat + defrost running", "Vorheizen läuft, Entfrosten hat das Auto abgelehnt": "Pre-heating, the car declined defrosting", "Zuletzt nicht geklappt": "Last attempt failed", "noch": "", "Min.": "min", "Steuern": "Controls", "Zustand": "Status", "❄️ Vorheizen + Entfrosten": "❄️ Pre-heat + defrost",
     "Vorheizen (20 Minuten) und danach die Frontscheibe entfrosten?": "Pre-heat (20 minutes) and then defrost the windscreen?",
     "Panoptes heizt über die BYD-Cloud vor (20 Minuten) und entfrostet die Frontscheibe erst danach. Klappt das Vorheizen nicht, wird nichts entfrostet.":
         "Panoptes pre-heats via the BYD cloud (20 minutes) and only then defrosts the windscreen. If pre-heating fails, nothing is defrosted.",

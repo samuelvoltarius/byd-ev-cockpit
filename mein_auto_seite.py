@@ -353,7 +353,7 @@ function zeichne(s){
  sicht('a_heat',F.klima||hy);sicht('a_off',F.klima||hy);sicht('a_lock',F.lock||hy);sicht('a_setup',!!s.panoptes_an&&!hy);
  sicht('seatP',hy);sicht('seatC',!hy&&!!F.seat);sicht('ventC',!hy&&!!F.seatvent);sicht('seatN',!hy&&!F.seat);sicht('k_cool',!hy&&!!F.klima);sicht('k_batt',!hy&&!!F.batt);
  el('k_hint').textContent=hy?__T('10 Minuten, nur bei ausgeschaltetem Auto. Läuft über Panoptes.'):(F.klima?__T('Über die BYD-Cloud fest höchstens 31 °C, nur bei ausgeschaltetem Auto.'):__T('Zum Vorheizen erst „Steuern einrichten“ (oben).'));
- el('k_heat').disabled=!(F.klima||hy);const heizt=hy&&(s.klima_on==='ON'||s.battery_heat==='ON');sicht('k_stop',heizt);sicht('a_stop',heizt);sicht('k_defrost',hy);sicht('k_defrost_h',hy);tempZeigen();
+ el('k_heat').disabled=!(F.klima||hy);const heizt=hy&&(s.klima_on==='ON'||s.battery_heat==='ON');sicht('k_stop',heizt);sicht('a_stop',heizt);sicht('k_defrost',hy);sicht('k_defrost_h',hy);vorheizZeigen(s);tempZeigen();
  if(s.panoptes_an&&!hy&&HANDY_OK===undefined){HANDY_OK=null;fetch('/panoptes/handy/pruefen',{method:'POST',body:'{}'}).then(r=>r.json()).then(r=>{HANDY_OK=r.vorhanden;handyKnopf();}).catch(()=>{HANDY_OK=undefined;});}
  handyKnopf();
  if(typeof rSocVomAuto==='function')rSocVomAuto(s);
@@ -423,7 +423,15 @@ async function karte(s){
 // Schnellknoepfe: gleiche geprueften Wege wie bisher (/cmd), Panoptes-Weg wenn mit "Steuern einrichten" gekoppelt
 function zusperren(){if(confirm(__T('Auto wirklich zusperren?')))cmd('lock');}
 // Vorheizen + Entfrosten (Panoptes 0.1.43.26): heizt mindestens auf Stufe 1 (26), sonst entfrostet nichts warm
-function entfrosten(){if(confirm(__T('Vorheizen (20 Minuten) und danach die Frontscheibe entfrosten?')))cmd('heat_defrost',Math.max(26,TEMP));}
+// Start mit Rueckfrage, Stufe 12 (= 28) wie die Handy-Apps, oder waermer, wenn oben waermer gewaehlt ist; Stopp ohne Rueckfrage
+function entfrosten(){const v=S&&S.vorheiz;if(v&&v.aktiv){cmd('defrost_off');return;}
+ if(confirm(__T('Vorheizen (20 Minuten) und danach die Frontscheibe entfrosten?')))cmd('heat_defrost',Math.max(28,TEMP));}
+const VZ={openair:'Vorheizen startet …',warte_entfrosten:'Vorheizen läuft, Entfrosten folgt gleich',laeuft:'Vorheizen + Entfrosten läuft',entfrosten_abgelehnt:'Vorheizen läuft, Entfrosten hat das Auto abgelehnt'};
+function vorheizZeigen(s){const v=s.vorheiz,b=el('k_defrost'),h=el('k_defrost_h');if(!b)return;
+ if(v&&v.aktiv){b.textContent='⏹ '+__T('Vorheizen + Entfrosten aus');b.classList.add('rot');
+  h.textContent=__T(VZ[v.zustand]||'läuft')+(v.restMinuten!=null?' · '+__T('noch')+' '+v.restMinuten+' '+__T('Min.'):'');}
+ else{b.textContent='❄️ '+__T('Vorheizen + Entfrosten');b.classList.remove('rot');
+  h.textContent=v&&v.fehler?'⚠️ '+__T('Zuletzt nicht geklappt')+' ('+v.fehler+')':__T('Panoptes heizt über die BYD-Cloud vor (20 Minuten) und entfrostet die Frontscheibe erst danach. Klappt das Vorheizen nicht, wird nichts entfrostet.');}}
 // Sollwert wie das Display im Auto: 17 Striche, 17 = staerkstes Kuehlen, 25 = Mitte (neutral), 26-33 = Heizstufen 1-8. Nie "°C" fuer diesen Wert.
 function sollText(t,stufen){const n=Math.abs(t-25);return t===25?__T('Neutral'):(t>25?__T('Heizen'):__T('Kühlen'))+(stufen?' '+__T('Stufe')+' '+n:'');}
 function tempZeigen(){const b=el('sollbar');if(!b)return;

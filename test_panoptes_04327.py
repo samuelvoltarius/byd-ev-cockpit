@@ -227,7 +227,7 @@ class Seite(unittest.TestCase):
 
     def test_knopf_entfrosten_mit_rueckfrage(self):
         self.assertIn("id=k_defrost", self.H)
-        self.assertIn("confirm(", self.H.split("function entfrosten()")[1].split("}")[0])
+        self.assertIn("confirm(", self.H.split("function entfrosten()")[1].split("const VZ")[0])
         self.assertIn("a==='heat_defrost'", self.H)
 
     def test_fahrzeugbild_und_woche(self):
@@ -261,3 +261,29 @@ class Aufraeumen(unittest.TestCase):
         for t in ("Fenster meldet Panoptes gerade nicht", "Restzeit meldet Panoptes gerade nicht", "<div class=ph>🚗"):
             self.assertNotIn(t, self.H)
         self.assertIn("el('t_warn').style.display=W.length?'':'none'", self.H)
+
+
+class Vorheizen0142_28(unittest.TestCase):
+    """Kern 0.1.43.28: climate.vorheizenEntfrosten, Stopp {was:aus}, Fehler mit grund."""
+
+    def test_zustand_lesen(self):
+        v = ps.aus_vorheizen({"vorheizenEntfrosten": {"zustand": "warte_entfrosten", "aktiv": True, "entfrostenAn": False,
+                                                       "bis": 1, "restMinuten": 17, "fehler": None}})["vorheiz"]
+        self.assertEqual(v, {"zustand": "warte_entfrosten", "aktiv": True, "entfrostenAn": False, "restMinuten": 17})
+        self.assertEqual(ps.aus_vorheizen({"ac": 1}), {})                       # Kern < 0.1.43.28: kein Feld
+        self.assertEqual(ps.aus_vorheizen({"vorheizenEntfrosten": {"zustand": "<b>"}}), {"vorheiz": None})
+        f = ps.aus_vorheizen({"vorheizenEntfrosten": {"zustand": "aus", "aktiv": False, "fehler": "openair_fehlgeschlagen"}})
+        self.assertEqual(f["vorheiz"]["fehler"], "openair_fehlgeschlagen")
+
+    def test_fehler_mit_grund(self):
+        r = ps.handy_aktion("http://h", "J", "vorheizen_entfrosten",
+                            http=lambda *a, **k: {"ok": False, "fehler": "aus_fehlgeschlagen", "grund": "aus_fehlgeschlagen"})
+        self.assertIn("von selbst aus", ps.antwort_satz("Aus", r))
+
+    def test_stopp_ohne_rueckfrage(self):
+        gesehen, msg = Aktionen._laufen(self, "defrost_off", {"ok": True, "entfrosten": "aus", "klima": "success"})
+        self.assertEqual(gesehen, [("vorheizen_entfrosten", {"was": "aus"})])
+        self.assertIn("defrost_off", sicherheit.ERLAUBTE_BEFEHLE)
+        H = mein_auto_seite.seite("", "", ev.COCKPIT)
+        self.assertIn("if(v&&v.aktiv){cmd('defrost_off');return;}", H)        # Stopp ohne confirm
+        self.assertIn("cmd('heat_defrost',Math.max(28,TEMP))", H)             # Stufe 12 wie die Handy-Apps
