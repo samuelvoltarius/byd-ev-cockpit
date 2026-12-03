@@ -260,5 +260,11 @@ class TestFaktor(unittest.TestCase):
         self.assertIsNone(pb.angebot_uebernehmen({}, {"code": "AB2CDE3F", "adresse": ""}))
         self.assertIsNone(pb.angebot_uebernehmen({}, None))
 
+    def test_angebot_takt_sparsam(self):
+        self.assertEqual(pb.angebot_wartezeit(0), 60)
+        self.assertEqual(pb.angebot_wartezeit(29 * 60), 60)
+        self.assertEqual(pb.angebot_wartezeit(30 * 60), 20 * 60)
+        self.assertLess(24 * 3600 / pb.angebot_wartezeit(10 ** 6) + 30, 110)   # ~100 statt 1440 Anfragen am Tag
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

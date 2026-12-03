@@ -107,6 +107,15 @@ def kopplung_angebot_abholen(token, anfrage=_anfrage):
     return {"code": c, "adresse": m.group(1) if m else ""}
 
 
+ANGEBOT_SCHNELL_S = 30 * 60     # so lange nach Start bzw. neuem Planer-Konto jede Minute
+ANGEBOT_TAKT_S = (60, 20 * 60)  # danach nur noch alle 20 min (Community-Nutzer ohne Panoptes: ~70 statt 1440 Anfragen/Tag)
+
+
+def angebot_wartezeit(seit_s):
+    """Sekunden bis zur naechsten Nachfrage, abhaengig von der Zeit seit Start bzw. seit dem neuen Planer-Konto."""
+    return ANGEBOT_TAKT_S[0] if seit_s < ANGEBOT_SCHNELL_S else ANGEBOT_TAKT_S[1]
+
+
 def angebot_uebernehmen(cfg, angebot):
     """Welche Felder das Cockpit aus einem Angebot setzt (oder None): nur, wenn es noch NICHT mit Panoptes gekoppelt ist
     und eine Adresse kennt (aus dem Angebot oder schon eingetragen). Der Code wird wie ein eingetippter behandelt:
