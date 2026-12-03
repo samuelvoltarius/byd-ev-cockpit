@@ -1542,7 +1542,7 @@ TACHO2 = {
 # Sprungmarken: kurze deutsche Namen auf beiden Sprachen; alte Marken leiten weiter.
 MARKEN_ALIAS = {"tacho-launcher": "tacho", "tacho-test": "navi", "community": "whatsapp", "fernzugang": "handy",
                 "hilfe": "fragen", "anleitung": "schritte", "kamera": "kameras", "designs": "tacho-designs", "karte": "tacho-karte", "app-fenster": "tacho-karte", "einfach": "einfach-installieren", "ohne-pc": "einfach-installieren"}
-MARKEN_KNOPF = ["einfach-installieren", "nur-launcher", "einfach-hakt", "details", "fuer-mich", "whatsapp", "funktionen", "alle-funktionen", "camping", "tacho", "tacho-designs",
+MARKEN_KNOPF = ["einfach-installieren", "nur-launcher", "einfach-hakt", "details", "fuer-mich", "whatsapp", "funktionen", "alle-funktionen", "camping", "tacho", "tacho-designs", "home-assistant",
                 "tacho-gestalten", "tacho-karte", "tacho-kamera", "navi", "bildschirm", "bilder", "brauchst", "installieren", "install",
                 "schritte", "fragen", "datenschutz", "zusammenhang", "stand", "hinweise", "nutzen", "start",
                 "waechter", "laden", "launcher", "handy", "funktionen-start", "steuerung", "kameras", "fahrten", "regeln",
@@ -1747,6 +1747,52 @@ def einfach_bereich(t, p):
     return o
 
 
+# Abschnitt „Panoptes in Home Assistant“ (03.12.2026, Alfred): ohne Ladekosten, Ersparnis, Wochenverbrauch, Fahrzeugbild bis Integration 0.4.1
+HACS_LINK = "https://my.home-assistant.io/redirect/hacs_repository/?owner=samuelvoltarius&repository=panoptes-homeassistant&category=integration"
+HA_ABSCHNITT = {
+    "de": {
+        "h": "Panoptes in Home Assistant",
+        "lead": "Mit der Home-Assistant-Integration siehst du dein Auto in deinem Smart Home: Ladestand, Reichweite, Kilometerstand, Reifendruck, Türen, Fenster und Schloss, Laden, die 12-V-Batterie, den Wächter und die Meldungen des Autos. Alles lässt sich in Automationen nutzen, etwa „Licht an, wenn das Auto ankommt“.",
+        "darf": "Home Assistant kann den Wächter ein- und ausschalten, Telegram-Meldungen stummschalten und deine Panoptes-Regeln starten. Fahrzeugbefehle wie Schloss, Klima oder Hupe gibt es aus Home Assistant bewusst nicht.",
+        "inst_h": "Installation",
+        "inst": "Installiere „Panoptes“ über HACS und starte Home Assistant neu.",
+        "knopf": "In HACS öffnen",
+        "kop_h": "Koppeln",
+        "kop": ["Öffne in Panoptes <i>System → Home Assistant</i> und tippe auf „Mit Home Assistant verbinden“.",
+                "Home Assistant fragt nach der Panoptes-Adresse, die dort angezeigt wird. Beide müssen sich erreichen, also im gleichen WLAN oder über den Panoptes-Fernzugang.",
+                "Home Assistant zeigt eine Prüfzahl. Panoptes meldet die Anfrage. Vergleiche die Zahl und tippe auf <i>Erlauben</i>."],
+        "rechte_h": "Rechte",
+        "rechte": "Zum Anzeigen reicht die Kopplung. Unter <i>Gekoppelte Geräte</i> entscheidest du, was Home Assistant zusätzlich darf: <i>Einstellungen</i> ändern oder seine Geräte an Panoptes melden. Alles ist zuerst aus. Die Position teilt Panoptes nur, wenn du es in Panoptes <b>und</b> in Home Assistant einschaltest. Die Kopplung kannst du jederzeit in Panoptes widerrufen.",
+    },
+    "en": {
+        "h": "Panoptes in Home Assistant",
+        "lead": "With the Home Assistant integration you see your car in your smart home: charge level, range, odometer, tyre pressure, doors, windows and lock, charging, the 12 V battery, the guard and the car’s messages. You can use all of it in automations, for example “lights on when the car arrives”.",
+        "darf": "Home Assistant can switch the guard on and off, mute Telegram messages and start your Panoptes rules. Vehicle commands such as lock, climate or horn are deliberately not available from Home Assistant.",
+        "inst_h": "Installation",
+        "inst": "Install “Panoptes” via HACS and restart Home Assistant.",
+        "knopf": "Open in HACS",
+        "kop_h": "Pairing",
+        "kop": ["In Panoptes, open <i>System → Home Assistant</i> and tap “Connect to Home Assistant”.",
+                "Home Assistant asks for the Panoptes address shown there. Both must be able to reach each other, so on the same Wi-Fi or via Panoptes remote access.",
+                "Home Assistant shows a check number. Panoptes reports the request. Compare the number and tap <i>Allow</i>."],
+        "rechte_h": "Permissions",
+        "rechte": "Pairing is enough for viewing. Under <i>Paired devices</i> you decide what else Home Assistant may do: change <i>settings</i> or report its devices to Panoptes. Everything starts switched off. Panoptes only shares the position if you switch it on in Panoptes <b>and</b> in Home Assistant. You can revoke the pairing in Panoptes at any time.",
+    },
+}
+
+
+def ha_bereich(t):
+    """Abschnitt „Panoptes in Home Assistant“ (03.12.2026)."""
+    h = HA_ABSCHNITT[t["lang"]]
+    o = ['  <h2 id="home-assistant">%s</h2><p class="lead">%s</p>' % (h["h"], h["lead"])]
+    o.append('  <p>%s</p>' % h["darf"])
+    o.append('  <div class="card"><h3>%s</h3><p>%s</p><div class="bd-knoepfe"><a class="bd-knopf leer" href="%s" target="_blank" rel="noopener" data-umami-event="ha-hacs">%s</a></div>'
+             % (h["inst_h"], h["inst"], HACS_LINK, h["knopf"]))
+    o.append('  <h3 style="margin-top:1.4rem">%s</h3><ol class="liste">%s</ol>' % (h["kop_h"], "".join("<li>%s</li>" % x for x in h["kop"])))
+    o.append('  <h3 style="margin-top:1.4rem">%s</h3><p>%s</p></div>' % (h["rechte_h"], h["rechte"]))
+    return o
+
+
 def tacho_bereich(t, p):
     """Tacho-Abschnitt (15.11.2026): 20 Designs, Editor, Kamera beim Blinken, Navi/Apps, Launcher-Bilder."""
     g = TACHO2[t["lang"]]
@@ -1862,6 +1908,8 @@ def seite(t):
     o.append("  </div></details>")
     # Tacho (15.11.2026): 20 Designs, Editor, Kamera beim Blinken, Navi/Apps, Launcher-Bilder
     o.extend(tacho_bereich(t, p))
+    # Home Assistant (03.12.2026)
+    o.extend(ha_bereich(t))
     # Bilder: 3 sichtbar, Rest aufklappbar
     o.append('  <h2 id="bilder">%s</h2><p class="lead">%s</p>\n  <div class="galerie">' % (t["h_bilder"], t["bilder_lead"]))
     for i, (cap, bilder) in enumerate(t["bilder"]):
