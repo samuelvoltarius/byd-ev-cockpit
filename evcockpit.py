@@ -267,13 +267,46 @@ async def _fetch_vehicles(cfg_dict):
                 nm = getattr(v, "series_name", None) or getattr(v, "model", None) or ""
                 if vin:
                     out.append({"vin": vin, "name": str(nm)})
+                    try:
+                        import fahrzeugbild
+                        u = fahrzeugbild.url_aus_fahrzeug(v)        # 1.25: Bildadresse aus derselben Antwort, kein Zusatzabruf
+                        if u:
+                            _BILD_URLS[vin] = u
+                    except Exception:
+                        pass
         return out
+
+
+_BILD_URLS = {}       # VIN -> Bildadresse aus der Fahrzeugliste (Assistent), bis sie in der Config steht
+
+
+async def _bild_url_nachtragen(byd, vin, uhr=time.time):
+    """1.25: Fehlt die Bildadresse, hoechstens einmal pro Woche die Fahrzeugliste lesen - im SELBEN, ohnehin laufenden
+    Cloud-Abruf nach dem Login (Kontodaten, kein Weckauftrag an das Auto). Fehler sind still."""
+    import fahrzeugbild
+    if _CFG.get("byd_bild_url") or uhr() - float(_CFG.get("byd_bild_versuch") or 0) < fahrzeugbild.VERSUCH_ALLE_S:
+        return
+    _CFG["byd_bild_versuch"] = uhr()
+    try:
+        vs = await byd.get_vehicles()
+        for v in (vs if isinstance(vs, list) else [vs] if vs else []):
+            if (getattr(v, "vin", None) or (v.get("vin") if isinstance(v, dict) else None)) == vin:
+                u = fahrzeugbild.url_aus_fahrzeug(v)
+                if u:
+                    _CFG["byd_bild_url"] = u
+    except Exception:
+        pass
+    try:
+        save_cfg(_CFG)
+    except Exception:
+        pass
 
 
 async def _poll_once(byd, cache):
     vin = _CFG["vin"]
     await byd.login()
     rt = await byd.get_vehicle_realtime(vin)
+    await _bild_url_nachtragen(byd, vin)
     try:
         gps = await byd.get_gps_info(vin)
     except Exception:
@@ -1599,8 +1632,34 @@ _BILD = {"t": 0.0, "key": None, "d": None}
 _BILD_LOCK = threading.Lock()
 
 
+def _byd_bild_url():
+    u = _CFG.get("byd_bild_url") or _BILD_URLS.get(_CFG.get("vin") or "")
+    if u and not _CFG.get("byd_bild_url") and _CFG.get("vin"):
+        _CFG["byd_bild_url"] = u
+        try:
+            save_cfg(_CFG)
+        except Exception:
+            pass
+    return u or ""
+
+
 def _fahrzeugbild(uhr=time.time):
-    """(bytes, art) des offiziellen Fahrzeugbilds aus Panoptes oder None; 1 h im Speicher, ein Fehlversuch gilt 10 min."""
+    """(bytes, art) des offiziellen Fahrzeugbilds. Zuerst aus Panoptes (Bild aus dem Auto, 1 h im Speicher), sonst als
+    Ersatz von BYD (Adresse aus der Fahrzeugliste, im Profilordner zwischengespeichert, hoechstens alle 30 Tage neu)."""
+    import fahrzeugbild
+    d = _fahrzeugbild_panoptes(uhr) if _panoptes_gekoppelt() and _STATE.get("fahrzeugbild") else None
+    if d:
+        return d
+    if not (_byd_bild_url() or (CFG_DIR / "fahrzeugbild.bin").exists()):
+        return None
+    return fahrzeugbild.holen(CFG_DIR, _byd_bild_url(), uhr)
+
+
+def _fahrzeugbild_da():
+    return bool((_panoptes_gekoppelt() and _STATE.get("fahrzeugbild")) or _byd_bild_url() or (CFG_DIR / "fahrzeugbild.bin").exists())
+
+
+def _fahrzeugbild_panoptes(uhr=time.time):
     import panoptes_source as ps
     pv = _panoptes_obj()
     if pv is None or not getattr(pv, "url", ""):
@@ -5711,7 +5770,7 @@ class H(BaseHTTPRequestHandler):
         elif p == "/panoptes/fahrzeugbild":
             # Offizielles BYD-Fahrzeugbild (Panoptes 0.1.43.25): liegt nur im Auto, das Cockpit holt es dort (direkt oder ueber
             # die Bruecke) und haelt es 1 h im Speicher. Nie von BYD, nie auf die Platte.
-            bild = _fahrzeugbild() if _panoptes_gekoppelt() and _STATE.get("fahrzeugbild") else None
+            bild = _fahrzeugbild()
             if bild:
                 self._send(bild[0], bild[1])
             else:
@@ -5864,6 +5923,7 @@ class H(BaseHTTPRequestHandler):
                 import ladenachfrage
                 d["nachfrage"] = ladenachfrage.anzeige(_NACHFRAGE["d"])
             d["reifen"] = _reifen_urteil(_STATE)
+            d["fahrzeugbild"] = _fahrzeugbild_da()
             d["features"] = _CFG.get("features") or {}
             # Kein eigenes Foto -> welche Silhouette passt zum Modell?
             if not d["photo"]:
