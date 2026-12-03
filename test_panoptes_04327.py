@@ -239,3 +239,25 @@ class Seite(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Aufraeumen(unittest.TestCase):
+    """1.25: Layout aufgeraeumt (Gruppen, nichts doppelt, Leeres weg, Standort am Handy)."""
+    H = mein_auto_seite.seite("", "http://100.1.2.3:8180", ev.COCKPIT)
+
+    def test_gruppen_und_link_statt_kachel(self):
+        self.assertIn('class="gk gk-steuern">Steuern<', self.H)
+        self.assertIn('class="gk gk-zustand">Zustand<', self.H)
+        self.assertIn('<a class=pill id=pq href="http://100.1.2.3:8180/"', self.H)
+        import anpassen
+        self.assertNotIn("alle", anpassen.KACHELN)
+        self.assertIn("woche", anpassen.KACHELN)
+        self.assertEqual(anpassen.bereinigen({"reihe": ["alle", "pos"]})["reihe"][0], "pos")    # alte Layouts bleiben gueltig
+
+    def test_standort_folgt_der_groesse(self):
+        self.assertNotIn("#t_pos{grid-column", self.H)          # war am Handy 4 von 10 Spalten breit
+
+    def test_keine_leer_saetze(self):
+        for t in ("Fenster meldet Panoptes gerade nicht", "Restzeit meldet Panoptes gerade nicht", "<div class=ph>🚗"):
+            self.assertNotIn(t, self.H)
+        self.assertIn("el('t_warn').style.display=W.length?'':'none'", self.H)

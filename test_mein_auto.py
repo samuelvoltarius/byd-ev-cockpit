@@ -59,12 +59,13 @@ if __name__ == "__main__":
 class Nachbesserung120(unittest.TestCase):
     def test_modellname_nur_dolphin_surf(self):
         self.assertIn("nm='BYD Dolphin Surf'", H)
-        self.assertIn("modell(S&&S.model).nm", H)             # Bildunterschrift nimmt den bereinigten Namen
+        self.assertIn("mo=modell(s.pan_modell||s.model)", H)  # 1.25: Name steht einmal (Kopfzeile), bereinigt
         self.assertNotIn("el('sub').textContent=[s.model", H)
 
     def test_laden_kachel_zeigt_leistung_restzeit_ziel(self):
-        for t in ("charge_power", "charge_remaining", "lp.zielSoc", "Restzeit meldet Panoptes gerade nicht"):
+        for t in ("charge_power", "charge_remaining", "lp.zielSoc"):
             self.assertIn(t, H)
+        self.assertNotIn("Restzeit meldet Panoptes gerade nicht", H)     # 1.25: kein Leer-Satz mehr (Aufraeumen)
         laden_js = H.split(" // Laden\n", 1)[1].split(" // Klima\n", 1)[0]
         self.assertNotIn("kWh/100 km", laden_js)               # kein Verbrauch in der Laden-Kachel (1.25: eigene Kachel "Woche")
         self.assertNotIn("kWh/100 km", mein_auto_seite.LADEN_AUF)

@@ -9,7 +9,7 @@ Speicherort: im Profil des Cockpits (config.json, Schluessel "layout"), Zugriff 
   aus     = true: Kachel ausgeblendet (nur im Anpassen-Modus wieder sichtbar).
 Die grosse Anzeige oben (Ladestand, Auto) ist fest und nicht Teil des Layouts."""
 
-KACHELN = ("route", "laden", "wallbox", "klima", "camping", "tuer", "reifen", "waech", "pos", "warn", "alle")
+KACHELN = ("route", "laden", "wallbox", "klima", "camping", "tuer", "reifen", "waech", "woche", "warn", "pos")   # 1.25: "alle" -> Link im Kopf, "woche" neu
 GROESSEN = ("S", "M", "L")
 STANDARD_GR = {"pos": "M"}          # alle anderen: S
 
@@ -62,7 +62,7 @@ CSS = r"""
 """
 
 KNOPF = ('<button type=button class=btn id=anpknopf onclick="anpEin()" title="Kacheln anordnen" aria-label="Kacheln anordnen">'
-         '<svg width=18 height=18 viewBox="0 0 24 24"><path d="M4 20l1-5L16.5 3.5a2 2 0 0 1 3 3L8 18z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> Anpassen</button>')
+         '<svg width=18 height=18 viewBox="0 0 24 24"><path d="M4 20l1-5L16.5 3.5a2 2 0 0 1 3 3L8 18z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class=bl> Anpassen</span></button>')
 
 FUSS = ('<div class=anpfuss id=anpfuss><span class=txt>Ziehen am Griff ⠿ oder mit den Pfeilen verschieben · Größe S M L · ✕ blendet aus.</span>'
         '<button type=button class=btn onclick="anpReset()">↺ Zurücksetzen</button><button type=button class="btn lime" onclick="anpAus()">✔ Fertig</button></div>')
@@ -72,7 +72,7 @@ JS = r"""
 let ANP=null,ANPAN=false;
 const ANP_ID={alle:'alle'};
 function anpEl(k){return document.getElementById(ANP_ID[k]||('t_'+k));}
-function anpStd(){const o={v:1,reihe:['route','laden','wallbox','klima','camping','tuer','reifen','waech','pos','warn','alle'],kacheln:{}};o.reihe.forEach(k=>o.kacheln[k]={gr:k==='pos'?'M':'S',aus:false});return o;}
+function anpStd(){const o={v:1,reihe:['route','laden','wallbox','klima','camping','tuer','reifen','waech','woche','warn','pos'],kacheln:{}};o.reihe.forEach(k=>o.kacheln[k]={gr:k==='pos'?'M':'S',aus:false});return o;}
 function anpAnwenden(){
  if(!ANP)return;const grid=document.querySelector('.grid');
  ANP.reihe.forEach(k=>{const e=anpEl(k);if(e)grid.appendChild(e);});

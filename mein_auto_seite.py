@@ -41,10 +41,10 @@ body{margin:0;color:var(--ink);min-height:100vh}
 .hero-txt .range small{font-size:20px;color:var(--ink-2);font-weight:600;margin-left:4px}
 .hero-txt .band{color:var(--ink-2);font-size:14px;margin:6px 0 10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.carimg{height:88px;margin:-4px 0 0;display:grid;place-items:center}
+.carimg{height:104px;margin:0 0 4px;display:grid;place-items:center}
 .carimg canvas{width:100%;max-width:240px;height:88px;display:block}
 .carimg .ph{color:var(--ink-3);font-size:13px;text-align:center}
-.carimg img.fzb{max-width:240px;max-height:88px;width:auto;height:auto;display:block;margin:0 auto;object-fit:contain}
+.carimg img.fzb{max-width:260px;max-height:104px;width:auto;height:auto;display:block;margin:0 auto;object-fit:contain}
 .woche{display:flex;gap:6px;align-items:flex-end;height:64px;margin:8px 0 4px}.woche .tag{flex:1;display:flex;gap:2px;align-items:flex-end;height:100%}
 .woche i{flex:1;display:block;border-radius:3px 3px 0 0;min-height:2px}.woche i.s{background:var(--lime,#c6f432)}.woche i.m{background:var(--ink-3,#8aa);opacity:.55}
 .woche i.leer{background:transparent;border-bottom:2px dotted var(--ink-3,#8aa)}.wleg{display:flex;gap:14px;font-size:12px;color:var(--ink-3,#8aa)}.wleg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
@@ -67,6 +67,21 @@ body{margin:0;color:var(--ink);min-height:100vh}
 .t.open{grid-column:span 6;background:linear-gradient(135deg,rgba(11,92,102,.30),rgba(10,34,56,.30))}
 .t.open .auf{display:block}
 .t{align-self:start}
+/* 1.25 Aufraeumen: Gruppen, gleiche Hoehen, Leeres weg */
+.c-hero,.c-4{order:0}.gk-steuern{order:1}.gk-zustand{order:3}
+#t_route,#t_laden,#t_wallbox,#t_klima,#t_camping{order:2}
+#t_tuer,#t_reifen,#t_waech,#t_woche,#t_warn,#t_pos{order:4}
+.gk{grid-column:1/-1;margin:10px 2px -2px;font:600 12px 'Sora',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);display:flex;align-items:center;gap:10px}
+.gk::after{content:"";flex:1;height:1px;background:var(--line)}
+#t_route:not(.open),#t_laden:not(.open),#t_wallbox:not(.open),#t_klima:not(.open),#t_camping:not(.open){align-self:stretch}
+.t.ro{min-height:0}
+.c-4{display:flex;flex-direction:column;justify-content:center}
+.carimg .silh{width:210px;max-width:100%;height:auto;opacity:.55;color:var(--ink-3)}
+a.pill{text-decoration:none}a.pill:hover{border-color:var(--aqua);color:var(--ink)}
+.hinweis.info{border-color:rgba(95,214,230,.35);background:rgba(95,214,230,.06);color:var(--ink-2);font-weight:500;align-items:center;gap:14px;flex-wrap:wrap}
+.hinweis.info .btn.big{min-height:40px;font-size:14px;padding:0 16px}
+#alle{display:none!important}
+.bl{white-space:nowrap}
 .t.open#t_route,.t.open#t_camping{grid-column:span 10}
 #routetile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 26px;align-items:start}
 #routetile>*{grid-column:1}#routetile>#rerg{grid-column:2;grid-row:1/span 14}
@@ -102,7 +117,7 @@ input[type=range]{width:100%;accent-color:#B5F23D;padding:0}
 .wmth{border:2px solid transparent;border-radius:16px;overflow:hidden;background:#0d2c40;cursor:pointer;padding:0;color:var(--ink);text-align:left}
 .wmth.on{border-color:var(--lime)}.wmth img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.wmth div{padding:6px 9px;font-weight:700;font-size:14px}.wmth small{display:block;color:var(--ink-2);font-weight:600}
 @media(max-width:620px){.wmnav{grid-template-columns:1fr 1fr}.wmnav .lime{grid-column:1/3;order:-1}}
-#t_pos{grid-column:span 4;min-height:300px}#t_pos .minimap{height:220px;border-radius:14px}#t_pos h2 .more{background:none;border:0;cursor:pointer;font:600 13px 'Manrope',system-ui,sans-serif}
+#t_pos{min-height:0}#t_pos .minimap{height:150px;border-radius:14px}#t_pos h2 .more{background:none;border:0;cursor:pointer;font:600 13px 'Manrope',system-ui,sans-serif}
 .pmg{height:62vh;border-radius:20px;overflow:hidden;background:#0d2c40;display:grid;place-items:center;color:var(--ink-2);font-size:18px;text-align:center;padding:10px}
 .minimap{height:46px;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(135deg,#0d2c40,#103b48);display:grid;place-items:center;color:var(--ink-3);font-size:12px}
 .car{width:16px;height:16px;border-radius:50%;background:var(--lime);border:3px solid #0A2238;box-shadow:0 0 0 7px rgba(181,242,61,.18)}
@@ -122,7 +137,7 @@ body.datenalt .c-hero,body.datenalt .t{opacity:.55}
 @@ALT_CSS@@
 @@ANP_CSS@@
 @media(max-width:1000px){.c-hero,.c-4{grid-column:span 10}.t,.t.open,.t.open#t_route,.t.open#t_camping{grid-column:span 5}.zwei{grid-template-columns:1fr}#routetile{display:block}#t_camping .auf{column-count:1}}
-@media(max-width:620px){.wrap{padding:12px 14px 40px}.c-hero{grid-template-columns:1fr;justify-items:center;text-align:center}.hero-txt .chips{justify-content:center}.t,.t.open,.t.open#t_route,.t.open#t_camping{grid-column:span 10}.top h1{font-size:20px}.act{padding:10px 4px;font-size:12px}}
+@media(max-width:620px){.top{gap:8px}.top>div:nth-child(2){flex:1 1 60%}.top .grow{display:none}.bl{display:none}.top .btn{padding:9px 11px}.gk{margin-top:6px}.wrap{padding:12px 14px 40px}.c-hero{grid-template-columns:1fr;justify-items:center;text-align:center}.hero-txt .chips{justify-content:center}.t,.t.open,.t.open#t_route,.t.open#t_camping{grid-column:span 10}.top h1{font-size:20px}.act{padding:10px 4px;font-size:12px}}
 """
 
 ICONS = r"""<svg width="0" height="0" style="position:absolute">
@@ -156,13 +171,13 @@ BODY_TEIL1 = r"""<body class=mein-auto>
   <div><h1>Panoptes Cockpit</h1><div class=sub id=sub>–</div></div>
   <div class=grow></div>
   <span class=pill id=pw style="display:none"><i class="dot"></i><span id=pwt>–</span></span>
-  <span class=pill id=pq><i class="dot aq"></i><span id=pqt>–</span></span>
-  <button type=button class=btn id=refreshbtn onclick="manualRefresh()">↻ Aktualisieren</button>
-  @@ANP_KNOPF@@<button type=button class=btn onclick="location.href='/mehr'"><svg width=18 height=18><use href="#i-more"/></svg> Mehr</button>
+  <a class=pill id=pq href="__PANOPTES_WEB__/" target="_blank" rel="noopener" title="Alle Funktionen in Panoptes: Fahrten, Ladeplan, Aufnahmen, Einstellungen"><i class="dot aq"></i><span id=pqt>–</span></a>
+  <button type=button class=btn id=refreshbtn onclick="manualRefresh()" title="Aktualisieren" aria-label="Aktualisieren">↻<span class=bl> Aktualisieren</span></button>
+  @@ANP_KNOPF@@<button type=button class=btn onclick="location.href='/mehr'" aria-label="Mehr"><svg width=18 height=18><use href="#i-more"/></svg><span class=bl> Mehr</span></button>
  </header>
 
  <div id=altband class=hinweis role=alert></div>
- <div id=wegband class=hinweis role=status></div>
+ <div id=wegband class="hinweis info" role=status></div>
  <div id=updband class=hinweis role=status style="display:none"></div>
  <div class=grid>
   <section class="card c-hero">
@@ -175,7 +190,7 @@ BODY_TEIL1 = r"""<body class=mein-auto>
    </div>
   </section>
   <section class="card c-4">
-   <div class=carimg id=car><div class=ph>Auto …</div></div><div class=cname id=cname></div>
+   <div class=carimg id=car><svg class=silh viewBox="0 0 240 90" aria-hidden="true"><path d="M18 66c0-8 4-13 12-15l34-6 30-20c6-4 13-6 20-6h46c8 0 15 3 21 8l22 18 20 5c7 2 11 7 11 14v6c0 3-2 5-5 5h-14M48 73H30c-7 0-12-3-12-7M86 73h70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="67" cy="73" r="12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="175" cy="73" r="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M104 27v18M70 45h126" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg></div><div class=cname id=cname></div>
    <div class=acts id=acts>
     <button type=button class="act primary" id=a_heat onclick="cmd('heat',Math.max(26,TEMP))" style="display:none"><svg><use href="#i-snow"/></svg>Vorheizen</button>
     <button type=button class=act id=a_lock onclick="zusperren()" style="display:none"><svg><use href="#i-lock"/></svg>Zusperren</button>
@@ -227,6 +242,7 @@ KLIMA_AUF = r"""<div class=zwei><div>
 CAMPING_AUF = r"""@@CAMPING_HTML@@"""
 
 BODY_TEIL3 = r"""
+  <div class="gk gk-zustand">Zustand</div>
   <section class="card t ro" id=t_tuer><div class=kk><h2><svg><use href="#i-door"/></svg>Türen &amp; Fenster</h2><div class=v id=t_tuer_v>–</div><div class=muted id=t_tuer2></div></div></section>
   <section class="card t ro" id=t_reifen><div class=kk><h2><svg><use href="#i-tyre"/></svg>Reifen</h2><div class=v id=t_reifen_v>–</div><div class=muted id=t_reifen2></div></div></section>
   <section class="card t ro" id=t_waech onclick="wmAuf()" style="cursor:pointer"><div class=kk style="cursor:pointer"><h2><svg><use href="#i-eye"/></svg>Wächter<span class=more>Ansehen ›</span></h2><div class=v id=t_waech_v>–</div><div class=muted id=t_waech2></div><div class=wimg id=t_waech_img title="Ansehen"></div></div></section>
@@ -246,6 +262,7 @@ BODY_TEIL3 = r"""
 """
 
 JS = r"""<script>
+const SILH='<svg class=silh viewBox="0 0 240 90" aria-hidden="true"><path d="M18 66c0-8 4-13 12-15l34-6 30-20c6-4 13-6 20-6h46c8 0 15 3 21 8l22 18 20 5c7 2 11 7 11 14v6c0 3-2 5-5 5h-14M48 73H30c-7 0-12-3-12-7M86 73h70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="67" cy="73" r="12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="175" cy="73" r="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M104 27v18M70 45h126" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>';
 const KARTEN_STIL='__KARTENSTIL__',EINW={kartenquelle:'keine'};
 let UPDINIT=0,UPDT=0,UPDV='',TEMPUSER=0;
 let S=null,DATA_TS=0,MSGHOLD=0,HANDY_OK,LADEN_ZEILEN=[],TEMP=25,ROUTE_T=0,LB=null;
@@ -274,11 +291,11 @@ function zeichne(s){
  S=s;DATA_TS=(s._poll_ts?s._poll_ts*1000:Date.now());
  const en=window.__LANG__==='en',mo=modell(s.pan_modell||s.model);
  el('sub').textContent=[mo.nm+(mo.lin?' ('+mo.lin+')':''),__T('Daten von')+' '+new Date(DATA_TS).toLocaleTimeString(en?'en-GB':'de-AT',{hour:'2-digit',minute:'2-digit'}),
-  s.gear==='P'?__T('geparkt'):(s.gear?__T('Gang')+' '+s.gear:'')].filter(Boolean).join(' · ');
+  ].filter(Boolean).join(' · ');
  const wz=WZ[s.waechter_zustand],pw=el('pw');
- if(s.panoptes_an){pw.style.display='';el('pwt').textContent=__T('Wächter')+' '+(wz?__T(wz[0]):'–');pw.querySelector('.dot').className='dot '+(wz&&wz[1]||'');}else pw.style.display='none';
+ if(false){pw.style.display='';el('pwt').textContent=__T('Wächter')+' '+(wz?__T(wz[0]):'–');pw.querySelector('.dot').className='dot '+(wz&&wz[1]||'');}else pw.style.display='none';
  const wb=el('wegband'),wh=s.bruecke_hinweis;
- if(wh==='einrichten'||wh==='neu'){wb.style.display='block';wb.innerHTML=(wh==='neu'?esc(__T(WEGTXT[s.weg_fehler]||'Die Verbindung unterwegs gilt nicht mehr.')):esc(__T('Damit das Cockpit dein Auto auch unterwegs erreicht, einmal verbinden.')))+' <button type=button class="btn lime big" onclick="'+(s.weg_fehler==='jwt'?'handyKoppeln()':'unterwegsVerbinden(this)')+'">'+esc(__T(s.weg_fehler==='entkoppelt'?'Neu koppeln':wh==='neu'?'Neu verbinden':'Unterwegs verbinden'))+'</button><span id=wegmsg style="margin-left:10px"></span>';}else wb.style.display='none';
+ if(wh==='einrichten'||wh==='neu'){wb.style.display='flex';wb.innerHTML=(wh==='neu'?esc(__T(WEGTXT[s.weg_fehler]||'Die Verbindung unterwegs gilt nicht mehr.')):esc(__T('Damit das Cockpit dein Auto auch unterwegs erreicht, einmal verbinden.')))+' <button type=button class="btn big" onclick="'+(s.weg_fehler==='jwt'?'handyKoppeln()':'unterwegsVerbinden(this)')+'">'+esc(__T(s.weg_fehler==='entkoppelt'?'Neu koppeln':wh==='neu'?'Neu verbinden':'Unterwegs verbinden'))+'</button><span id=wegmsg style="margin-left:10px"></span>';}else wb.style.display='none';
  if(!UPDINIT){UPDINIT=1;updPruefen();}
  el('pqt').textContent=(s.quelle||'–')+(s.weg?' · '+__T(s.weg==='bruecke'?'über Internet':'direkt'):'');
  const soc=s.soc==null?null:Math.round(s.soc);
@@ -291,12 +308,12 @@ function zeichne(s){
  const lad=s.charging==='ON'?__T('lädt'):s.plugged==='ON'?__T('angesteckt'):__T('lädt nicht');
  el('state').textContent=[s.gear==='P'?__T('Geparkt'):'',lt,s.klima_on==='ON'?__T('Klima an'):__T('Klima aus')].filter(Boolean).join(' · ');
  el('sdot').className='dot '+(s.locked==='ON'?'ok':s.locked==='OFF'?'warn':'');
- const ch=[];if(s.gear)ch.push('Gang '+s.gear);if(s.v12!=null)ch.push('12 V · '+z(s.v12,1)+' V');if(s.odometer!=null)ch.push(Math.round(s.odometer).toLocaleString(en?'en-GB':'de-AT')+' km');
+ const ch=[];if(s.gear&&s.gear!=='P')ch.push('Gang '+s.gear);if(s.v12!=null)ch.push('12 V · '+z(s.v12,1)+' V');if(s.odometer!=null)ch.push(Math.round(s.odometer).toLocaleString(en?'en-GB':'de-AT')+' km');
  el('chips').innerHTML=ch.map(c=>'<span class=pill>'+esc(c)+'</span>').join('');
  // Laden
  LADEN_ZEILEN=[];
  if(s.charging==='ON'){el('t_laden_v').textContent=__T('lädt')+(s.charge_power!=null?' · '+z(Math.abs(s.charge_power),1)+' kW':'');
-  LADEN_ZEILEN.push(s.charge_remaining?__T('Restzeit')+' '+s.charge_remaining:__T('Restzeit meldet Panoptes gerade nicht'));}
+  if(s.charge_remaining)LADEN_ZEILEN.push(__T('Restzeit')+' '+s.charge_remaining);}
  // Panoptes 0.1.43.25: Ladegrenze und Ladeende laut BYD-Cloud (nur anzeigen, setzen geht nur im Auto)
  const bz=[];if(s.byd_ladeziel!=null)bz.push(__T('Ladegrenze')+' '+s.byd_ladeziel+' %');if(s.byd_ladeende&&s.charging==='ON')bz.push(__T('Ladeende')+' '+s.byd_ladeende+' '+__T('Uhr'));
  if(bz.length)LADEN_ZEILEN.push(bz.join(' · ')+' ('+__T('laut BYD-Cloud')+')');
@@ -314,10 +331,11 @@ function zeichne(s){
  // Tueren, Reifen, Waechter, Standort, Warnungen
  const tz=s.doors_open==='ON'?__T('offen'):s.doors_open==='OFF'?__T('alle zu'):'–';
  el('t_tuer_v').textContent=tz;el('t_tuer_v').className='v '+(s.doors_open==='ON'?'warn':'');
- el('t_tuer2').textContent=s.windows_open==='ON'?__T('Fenster offen'):s.windows_open==='OFF'?__T('Fenster zu'):__T('Fenster meldet Panoptes gerade nicht');
+ el('t_tuer2').textContent=s.windows_open==='ON'?__T('Fenster offen'):s.windows_open==='OFF'?__T('Fenster zu'):'';
  const ty=['tyre_fl','tyre_fr','tyre_rl','tyre_rr'].map(k=>s[k]).filter(v=>v!=null);
  el('t_reifen_v').innerHTML=ty.length?z(Math.min.apply(null,ty),0)+' <small>kPa</small>':'–';
  el('t_reifen2').textContent=s.reifen&&s.reifen.stufe?(s.reifen.stufe==='gruen'?__T('in Ordnung'):__T('bitte prüfen')):(ty.length?__T('kleinster Wert aller vier Reifen'):'');
+ el('t_waech').style.display=(s.panoptes_an&&(wz||(s.waechter_letzt&&s.waechter_letzt.timestamp)))?'':'none';
  el('t_waech_v').textContent=wz?__T(wz[0]):(s.panoptes_an?'–':__T('nicht verbunden'));el('t_waech_v').className='v '+(wz&&wz[1]||'');
  const w=s.waechter_letzt;el('t_waech2').textContent=w&&w.timestamp?__T('Letztes Ereignis')+' '+rel(w.timestamp):__T('noch kein Ereignis');
  const wi=el('t_waech_img');if(s.weg==='bruecke')wi.style.display='none';else if(w&&w.id&&w.available){wi.style.display='block';if(wi.dataset.id!==w.id){wi.dataset.id=w.id;wi.innerHTML='<img alt="" loading=lazy src="/waechter/bild/'+esc(w.id)+'" onerror="this.remove()"><span>'+esc(rel(w.timestamp))+'</span>';}else{const sp=wi.querySelector('span');if(sp)sp.textContent=rel(w.timestamp);}}else wi.style.display='none';
@@ -329,7 +347,7 @@ function zeichne(s){
  if(s._err)W.push(s._err);if(s.geheim_warnung)W.push(s.geheim_warnung);
  if(s.panoptes_an&&s.panoptes_erreichbar===false)W.push(__T('Panoptes antwortet gerade nicht'));
  el('t_warn_v').textContent=W.length?W.length+' '+__T(W.length>1?'Hinweise':'Hinweis'):__T('keine');el('t_warn_v').className='v '+(W.length?'warn':'');
- el('t_warn2').textContent=W.length?W[0]:'';
+ el('t_warn2').textContent=W.length?W[0]:'';el('t_warn').style.display=W.length?'':'none';
  // Schnellknoepfe + Klima-Details
  const F=s.features||{},hy=!!s.handy_an,sicht=(id,an)=>{el(id).style.display=an?'':'none';};
  sicht('a_heat',F.klima||hy);sicht('a_off',F.klima||hy);sicht('a_lock',F.lock||hy);sicht('a_setup',!!s.panoptes_an&&!hy);
@@ -340,7 +358,7 @@ function zeichne(s){
  handyKnopf();
  if(typeof rSocVomAuto==='function')rSocVomAuto(s);
  if(s._msg&&Date.now()>MSGHOLD)el('actmsg').textContent=s._msg;
- el('alle').style.display=s.panoptes_web?'':'none';
+ el('alle').style.display=s.panoptes_web?'':'none';if(!s.panoptes_web)el('pq').removeAttribute('href');
  if(s.update){el('updbar').style.display='block';el('updver').textContent=s.update.version;el('updwas').textContent=s.update.was_neu||'';el('updlink').href=s.update.url;}
  const pb=el('preis_box');if(!s.show_price&&s.tarif_art&&s.tarif_art!=='boerse')pb.textContent=__T(s.tarif_art==='boerse_aus'?'Der Börsentarif ist in Panoptes ausgeschaltet – Börsenpreise werden nicht angezeigt.':'Fester Strompreis laut Panoptes – Börsenpreise werden nicht angezeigt.');
  if(s.show_price&&s.price_now!=null)pb.textContent=__T('jetzt')+' '+z(s.price_now,1)+' ct/kWh · '+__T('günstigste Stunde')+' '+(s.price_cheap_time||'–')+' ('+z(s.price_cheap_ct,1)+' ct)';
@@ -380,12 +398,12 @@ async function auto3d(s){
   r.setAnimationLoop(()=>{if(document.hidden)return;pivot.rotation.y+=0.004;r.render(sc,cam);});
   el('cname').innerHTML=esc(modell((S&&(S.pan_modell||S.model))||'').nm||i.name||'')+(i.lackName?' · '+esc(i.lackName):'')+' · 3D: '+esc(i.author||'')+(i.license?', '+esc(String(i.license).replace('-',' ').replace('-',' ')):'')+' · <a href="'+esc(i.lizenzen||'#')+'" target=_blank rel=noopener style="color:inherit" title="'+esc(i.attribution||'')+'">'+esc(__T('Lizenz'))+'</a>';
   AUTO3D.ok=true;
- }catch(e){AUTO3D.ok=false;el('car').innerHTML='<div class=ph>🚗 '+esc(modell(S&&S.model).nm)+'</div>';el('cname').textContent=modell(S&&S.model).nm;fzBild(S);}}
+ }catch(e){AUTO3D.ok=false;el('car').innerHTML=SILH;el('cname').textContent='';fzBild(S);}}
 // Panoptes 0.1.43.25/26: offizielles BYD-Fahrzeugbild aus dem Auto, wenn kein 3D-Modell laeuft. Fehlt es: alles wie bisher.
 function fzBild(s){if(AUTO3D.ok!==false||!s)return;const c=el('car');
- if(!s.fahrzeugbild){if(c.dataset.fzb){delete c.dataset.fzb;c.innerHTML='<div class=ph>🚗 '+esc(modell(s.model).nm)+'</div>';}return;}
+ if(!s.fahrzeugbild){if(c.dataset.fzb){delete c.dataset.fzb;c.innerHTML=SILH;el('cname').textContent='';}return;}
  if(c.dataset.fzb)return;c.dataset.fzb='1';
- const i=new Image();i.className='fzb';i.alt=modell(s.pan_modell||s.model).nm||'';i.onload=()=>{c.innerHTML='';c.appendChild(i);el('cname').textContent=(modell(s.pan_modell||s.model).nm||'')+' · '+__T('Bild: BYD');};
+ const i=new Image();i.className='fzb';i.alt=modell(s.pan_modell||s.model).nm||'';i.onload=()=>{c.innerHTML='';c.appendChild(i);el('cname').textContent=__T('Bild: BYD');};
  i.onerror=()=>{c.dataset.fzb='';};i.src='/panoptes/fahrzeugbild';}
 // kleine Karte (nur mit Einwilligung fuer die Community-Karte), sonst Koordinaten
 let MAPOBJ=null;
@@ -668,7 +686,7 @@ def seite(karten_stil="", panoptes_web="", cockpit=""):
     laden_tile = _tile("laden", "flash", "Laden", "t_laden_v", "t_laden_m", LADEN_AUF)
     klima_tile = _tile("klima", "snow", "Klima", "t_klima_v", "t_klima_m", KLIMA_AUF)
     camp_tile = _tile("camping", "tent", "Camping", "t_camping_v", "t_camping_m", camp_auf)
-    html = (HEAD.replace("@@CSS@@", CSS.replace("@@ALT_CSS@@", css)) + BODY_TEIL1 + route_tile + laden_tile + WALLBOX_TILE + klima_tile + camp_tile + BODY_TEIL3
+    html = (HEAD.replace("@@CSS@@", CSS.replace("@@ALT_CSS@@", css)) + BODY_TEIL1 + '<div class="gk gk-steuern">Steuern</div>' + route_tile + laden_tile + WALLBOX_TILE + klima_tile + camp_tile + BODY_TEIL3
             + JS.replace("// @@ROUTE_JS@@", rj).replace("// @@CAMPING_JS@@", cj)) + "</html>"
     html = html.replace("@@ROUTE_HTML@@", "").replace("@@CAMPING_HTML@@", "")
     html = html.replace("@@ANP_KNOPF@@", anpassen.KNOPF).replace("@@ANP_CSS@@", anpassen.CSS).replace("// @@ANP_JS@@", anpassen.JS)
