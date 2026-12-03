@@ -20,7 +20,7 @@ import asyncio, json, os, re, threading, time, urllib.error, urllib.parse, urlli
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "1.24.1"
+VERSION = "1.25.0"
 KARTE_STIL = "https://byd.serveone.at/tiles/style/surfmate-dark.json"   # Community-Karte (wie Panoptes/SurfMate)
 PING_URL = "https://byd.serveone.at/ev-cockpit/ping"   # NUR bei ausdruecklicher Einwilligung
 
@@ -1595,7 +1595,33 @@ async def _seat(stufe, vent=False):
         raise last
 
 
+_BILD = {"t": 0.0, "key": None, "d": None}
+_BILD_LOCK = threading.Lock()
+
+
+def _fahrzeugbild(uhr=time.time):
+    """(bytes, art) des offiziellen Fahrzeugbilds aus Panoptes oder None; 1 h im Speicher, ein Fehlversuch gilt 10 min."""
+    import panoptes_source as ps
+    pv = _panoptes_obj()
+    if pv is None or not getattr(pv, "url", ""):
+        return None
+    with _BILD_LOCK:
+        key = pv.url
+        frist = 3600 if _BILD["d"] else 600
+        if _BILD["key"] == key and uhr() - _BILD["t"] < frist:
+            return _BILD["d"]
+        try:
+            if not pv.jwt:
+                pv._anmelden()
+            d = ps.bild_holen(pv.url, pv.jwt)
+        except Exception:
+            d = None
+        _BILD.update(t=uhr(), key=key, d=d)
+        return d
+
+
 HEAT_TEMP = 26.0    # Zieltemperatur "Heizen"  (bewaehrt)
+DEFROST_MINUTEN = 20   # Vorheizen + Entfrosten: Panoptes nimmt 10/15/20/25/30 Minuten
 COOL_TEMP = 19.0    # Zieltemperatur "Kuehlen" (bewaehrt)
 
 
@@ -1636,6 +1662,7 @@ def _run_cmd(action, temp=None):
     """action: heat | cool | off. Laeuft im eigenen Thread und pausiert solange den Poller,
     weil BYD nur EINEN Vorgang gleichzeitig erlaubt (sonst 6024)."""
     labels = {"heat": "🔥 Heizen", "cool": "❄️ Kühlen", "off": "⏹️ Klima aus", "heat_stop": "⏹️ Heizen stoppen",
+              "heat_defrost": "❄️ Vorheizen + Entfrosten",
               "batt_on": "🔋 Batterie vorheizen", "batt_off": "🔋 Batterie-Heizung aus",
               "lock": "🔒 Zusperren",
               "seat_off": "💺 Sitzheizung aus", "seat_lo": "💺 Sitzheizung Stufe 1",
@@ -1657,12 +1684,27 @@ def _run_cmd(action, temp=None):
                 return
             r = ps.handy_aktion(_CFG["panoptes_url"], _CFG["panoptes_handy_jwt"], "sitzheizung",
                                 {"sitz": "fahrer" if w == "f" else "beifahrer", "stufe": int(n)})
-            if r["ok"] and r.get("bestaetigt"):
-                t = "✅ " + name + " – Panoptes hat es bestätigt"
-            elif r["ok"]:
-                t = "ℹ️ " + name + " gesendet – das Auto hat es noch nicht zurückgemeldet. Bitte kurz prüfen."
+            _MSG.update({"text": ps.antwort_satz(name, r), "ts": time.time()})
+            return
+        if action == "heat_defrost":
+            # Vorheizen + Entfrosten (Panoptes 0.1.43.26, Aktion "vorheizen_entfrosten", Recht "klima"): Panoptes schickt genau
+            # ein Vorheizen ueber die BYD-Cloud (eigenes Tor) und entfrostet erst danach. Nur ueber Panoptes, nie direkt zur Cloud.
+            import panoptes_source as ps
+            name = "❄️ Vorheizen + Entfrosten"
+            if not (_CFG.get("panoptes_handy_jwt") and _panoptes_gekoppelt()):
+                _MSG.update({"text": "⛔ " + name + " nicht gesendet: erst „Steuern einrichten“ (Panoptes ab 0.1.43.26).", "ts": time.time()})
+                return
+            tc = int(round(max(17.0, min(33.0, float(temp or HEAT_TEMP)))))
+            kf = {"tempC": tc, "minuten": DEFROST_MINUTEN}
+            if ps.klima_stufe_gemeldet(_CFG["panoptes_url"], _CFG["panoptes_handy_jwt"]):
+                kf = {"stufe": tc - 16, "minuten": DEFROST_MINUTEN}
+            r = ps.handy_aktion(_CFG["panoptes_url"], _CFG["panoptes_handy_jwt"], "vorheizen_entfrosten", kf)
+            if r.get("ok") and r.get("gesendet") is not False:
+                t = "✅ " + name + ": Vorheizen läuft (%d Min.)" % r.get("minuten", DEFROST_MINUTEN)
+                if r.get("entfrosten") == "geplant":
+                    t += ", die Frontscheibe wird in %d s entfrostet." % r.get("entfrosten_in_s", 25)
             else:
-                t = "⛔ " + name + " nicht gesendet: " + ps.HANDY_GRUENDE.get(r["grund"], "Panoptes lehnt ab (%s)" % r["grund"])
+                t = ps.antwort_satz(name, r)
             _MSG.update({"text": t, "ts": time.time()})
             return
         if action == "heat_stop":
@@ -1672,12 +1714,12 @@ def _run_cmd(action, temp=None):
                 _MSG.update({"text": "⛔ Heizen stoppen nicht gesendet: erst „Steuern einrichten“ (Panoptes ab 0.1.26).", "ts": time.time()})
                 return
             r = ps.handy_aktion(_CFG["panoptes_url"], _CFG["panoptes_handy_jwt"], "heizen_stoppen", {})
-            if r["ok"] and r.get("bestaetigt"):
+            if r["ok"] and r.get("gesendet") is not False and r.get("bestaetigt"):
                 t = "✅ Heizen gestoppt – Panoptes hat es bestätigt"
-            elif r["ok"]:
+            elif r["ok"] and r.get("gesendet") is not False:
                 t = "ℹ️ Stopp gesendet – das Auto hat es noch nicht zurückgemeldet. Bitte kurz prüfen."
-            else:
-                t = "⛔ Heizen stoppen nicht gesendet: " + ps.HANDY_GRUENDE.get(r["grund"], "Panoptes lehnt ab (%s)" % r["grund"])
+            else:          # auch 0.1.43.26 "nichts gesendet, Timer": NICHT als Erfolg melden
+                t = ps.antwort_satz("Heizen stoppen", r)
             _MSG.update({"text": t, "ts": time.time()})
             return
         if action in ("heat", "off", "lock") and _CFG.get("panoptes_handy_jwt") and _panoptes_gekoppelt():
@@ -1689,13 +1731,7 @@ def _run_cmd(action, temp=None):
                 kf["stufe"] = tc - 16                 # Stufe 1-17 (0.1.26), nur wenn Panoptes es selbst meldet
             akt = {"heat": ("klima_an", kf), "off": ("klima_aus", {}), "lock": ("zusperren", {})}[action]
             r = ps.handy_aktion(_CFG["panoptes_url"], _CFG["panoptes_handy_jwt"], akt[0], akt[1])
-            if r["ok"] and r.get("bestaetigt"):
-                t = "✅ " + labels[action] + " – Panoptes hat es bestätigt"
-            elif r["ok"]:
-                t = "ℹ️ " + labels[action] + " gesendet – das Auto hat es noch nicht zurückgemeldet. Bitte kurz prüfen."
-            else:
-                t = "⛔ " + labels[action] + " nicht gesendet: " + ps.HANDY_GRUENDE.get(r["grund"], "Panoptes lehnt ab (%s)" % r["grund"])
-            _MSG.update({"text": t, "ts": time.time()})
+            _MSG.update({"text": ps.antwort_satz(labels[action], r), "ts": time.time()})
             return
         try:
             with _LOCK:
@@ -1769,6 +1805,19 @@ _I18N.update({
 _I18N.update(apps_display.EN)
 _I18N.update(planer_ansicht.EN)
 _I18N.update(neu_look.EN)
+_I18N.update({    # 1.25: Panoptes 0.1.43.27 (Woche, Ladegrenze, Fahrzeugbild, Vorheizen + Entfrosten)
+    "Woche im Vergleich": "Your week compared", "Du": "You", "Schnitt gleiches Modell": "Average of the same model",
+    "Letzte 7 Tage laut BYD": "Last 7 days according to BYD", "Tag mit Fahrt": "day with a trip",
+    "Tage mit Fahrt": "days with a trip", "nicht gefahren": "not driven",
+    "genau wie der Modellschnitt": "exactly like the model average",
+    "sparsamer als der Modellschnitt": "more efficient than the model average",
+    "mehr als der Modellschnitt": "more than the model average",
+    "Ladegrenze": "Charge limit", "Ladeende": "Charging ends", "laut BYD-Cloud": "according to the BYD cloud",
+    "Bild: BYD": "Image: BYD", "❄️ Vorheizen + Entfrosten": "❄️ Pre-heat + defrost",
+    "Vorheizen (20 Minuten) und danach die Frontscheibe entfrosten?": "Pre-heat (20 minutes) and then defrost the windscreen?",
+    "Panoptes heizt über die BYD-Cloud vor (20 Minuten) und entfrostet die Frontscheibe erst danach. Klappt das Vorheizen nicht, wird nichts entfrostet.":
+        "Panoptes pre-heats via the BYD cloud (20 minutes) and only then defrosts the windscreen. If pre-heating fails, nothing is defrosted.",
+})
 I18N_HEAD =("<script>window.__TR__=" + json.dumps(_I18N, ensure_ascii=False, separators=(',',':')) + ";"
     "window.__LANG__=(function(){try{var s=localStorage.getItem('evc_lang');if(s==='de'||s==='en')return s;}catch(e){}"
     "return (navigator.language||'de').toLowerCase().indexOf('de')===0?'de':'en';})();"
@@ -5659,6 +5708,14 @@ class H(BaseHTTPRequestHandler):
                 self._send(json.dumps(_update_status()), "application/json")
             except Exception:
                 self._send(json.dumps({"sichtbar": False}), "application/json")
+        elif p == "/panoptes/fahrzeugbild":
+            # Offizielles BYD-Fahrzeugbild (Panoptes 0.1.43.25): liegt nur im Auto, das Cockpit holt es dort (direkt oder ueber
+            # die Bruecke) und haelt es 1 h im Speicher. Nie von BYD, nie auf die Platte.
+            bild = _fahrzeugbild() if _panoptes_gekoppelt() and _STATE.get("fahrzeugbild") else None
+            if bild:
+                self._send(bild[0], bild[1])
+            else:
+                self._send(b"", "text/plain", 404)
         elif p == "/panoptes/ladeplan":
             # Ladeplan aus Panoptes (ab 0.1.20) nur lesen. "zu alt" nur bei 404; 401/403 heisst "Zugriff fehlt", nicht "zu alt".
             try:
@@ -6726,7 +6783,7 @@ class H(BaseHTTPRequestHandler):
                     wunsch = float((urllib.parse.parse_qs(u.query).get("t") or [""])[0] or 0) or None
                 except ValueError:
                     wunsch = None
-                _run_cmd(a, wunsch if a == "heat" else None)
+                _run_cmd(a, wunsch if a in ("heat", "heat_defrost") else None)
                 self._send(json.dumps({"ok": True}), "application/json")
             else:
                 self._send(json.dumps({"ok": False}), "application/json")

@@ -44,6 +44,10 @@ body{margin:0;color:var(--ink);min-height:100vh}
 .carimg{height:88px;margin:-4px 0 0;display:grid;place-items:center}
 .carimg canvas{width:100%;max-width:240px;height:88px;display:block}
 .carimg .ph{color:var(--ink-3);font-size:13px;text-align:center}
+.carimg img.fzb{max-width:240px;max-height:88px;width:auto;height:auto;display:block;margin:0 auto;object-fit:contain}
+.woche{display:flex;gap:6px;align-items:flex-end;height:64px;margin:8px 0 4px}.woche .tag{flex:1;display:flex;gap:2px;align-items:flex-end;height:100%}
+.woche i{flex:1;display:block;border-radius:3px 3px 0 0;min-height:2px}.woche i.s{background:var(--lime,#c6f432)}.woche i.m{background:var(--ink-3,#8aa);opacity:.55}
+.woche i.leer{background:transparent;border-bottom:2px dotted var(--ink-3,#8aa)}.wleg{display:flex;gap:14px;font-size:12px;color:var(--ink-3,#8aa)}.wleg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .cname{text-align:center;font-size:11.5px;color:var(--ink-3);margin-bottom:8px;min-height:15px}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .act{border:1px solid var(--line);background:rgba(255,255,255,.075);color:var(--ink);border-radius:16px;padding:9px 8px;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:8px;font:600 13px 'Manrope',system-ui,sans-serif;cursor:pointer}
@@ -201,6 +205,8 @@ KLIMA_AUF = r"""<div class=zwei><div>
   <div class=row2><button type=button class="btn lime big" style="flex:2;justify-content:center" id=k_heat onclick="cmd('heat')">▶ Klima starten</button>
    <button type=button class="btn big" id=k_cool onclick="cmd('cool')" style="display:none">❄️ Kühlen</button>
    <button type=button class="btn big" style="flex:1;justify-content:center;white-space:nowrap;padding:9px 6px" onclick="cmd('off')">⏹ Klima aus</button></div>
+  <div class=row2><button type=button class="btn big" id=k_defrost onclick="entfrosten()" style="display:none;width:100%;justify-content:center">❄️ Vorheizen + Entfrosten</button></div>
+  <div class=hint id=k_defrost_h style="display:none">Panoptes heizt über die BYD-Cloud vor (20 Minuten) und entfrostet die Frontscheibe erst danach. Klappt das Vorheizen nicht, wird nichts entfrostet.</div>
   <div class=row2><button type=button class="btn big rot" id=k_stop onclick="cmd('heat_stop')" style="display:none;width:100%">⏹ Heizen stoppen</button></div>
   <div class=hint id=k_hint>Nur bei ausgeschaltetem Auto.</div>
   <div id=k_batt style="display:none"><div class=lab>Batterie</div>
@@ -225,6 +231,7 @@ BODY_TEIL3 = r"""
   <section class="card t ro" id=t_reifen><div class=kk><h2><svg><use href="#i-tyre"/></svg>Reifen</h2><div class=v id=t_reifen_v>–</div><div class=muted id=t_reifen2></div></div></section>
   <section class="card t ro" id=t_waech onclick="wmAuf()" style="cursor:pointer"><div class=kk style="cursor:pointer"><h2><svg><use href="#i-eye"/></svg>Wächter<span class=more>Ansehen ›</span></h2><div class=v id=t_waech_v>–</div><div class=muted id=t_waech2></div><div class=wimg id=t_waech_img title="Ansehen"></div></div></section>
   <section class="card t ro" id=t_pos><div class=kk><h2><svg><use href="#i-pin"/></svg>Standort<button type=button class=more onclick="posGross()">⤢ Groß ansehen</button></h2><div class=minimap id=map>–</div><div class=muted id=t_pos2></div></div></section>
+  <section class="card t ro" id=t_woche style="display:none"><div class=kk><h2><svg><use href="#i-route"/></svg>Woche im Vergleich</h2><div class=v id=t_woche_v>–</div><div class=woche id=t_woche_b></div><div class=wleg><span><b style="background:var(--lime,#c6f432)"></b>Du</span><span id=t_woche_lm><b style="background:var(--ink-3,#8aa);opacity:.55"></b>Schnitt gleiches Modell</span></div><div class=muted id=t_woche2></div></div></section>
   <section class="card t ro" id=t_warn><div class=kk><h2><svg><use href="#i-warn"/></svg>Warnungen</h2><div class=v id=t_warn_v>–</div><div class=muted id=t_warn2></div></div></section>
   <a class="card t alle" id=alle href="__PANOPTES_WEB__/" target="_blank" rel="noopener"><div class=v>Alle Funktionen ↗</div><div class=muted>Fahrten, Ladeplan, Aufnahmen, Einstellungen – in Panoptes</div></a>
  </div>
@@ -290,6 +297,9 @@ function zeichne(s){
  LADEN_ZEILEN=[];
  if(s.charging==='ON'){el('t_laden_v').textContent=__T('lädt')+(s.charge_power!=null?' · '+z(Math.abs(s.charge_power),1)+' kW':'');
   LADEN_ZEILEN.push(s.charge_remaining?__T('Restzeit')+' '+s.charge_remaining:__T('Restzeit meldet Panoptes gerade nicht'));}
+ // Panoptes 0.1.43.25: Ladegrenze und Ladeende laut BYD-Cloud (nur anzeigen, setzen geht nur im Auto)
+ const bz=[];if(s.byd_ladeziel!=null)bz.push(__T('Ladegrenze')+' '+s.byd_ladeziel+' %');if(s.byd_ladeende&&s.charging==='ON')bz.push(__T('Ladeende')+' '+s.byd_ladeende+' '+__T('Uhr'));
+ if(bz.length)LADEN_ZEILEN.push(bz.join(' · ')+' ('+__T('laut BYD-Cloud')+')');
  else el('t_laden_v').textContent=lad;
  el('t_laden_m').innerHTML=LADEN_ZEILEN.map(esc).join('<br>');
  // Klima
@@ -325,7 +335,7 @@ function zeichne(s){
  sicht('a_heat',F.klima||hy);sicht('a_off',F.klima||hy);sicht('a_lock',F.lock||hy);sicht('a_setup',!!s.panoptes_an&&!hy);
  sicht('seatP',hy);sicht('seatC',!hy&&!!F.seat);sicht('ventC',!hy&&!!F.seatvent);sicht('seatN',!hy&&!F.seat);sicht('k_cool',!hy&&!!F.klima);sicht('k_batt',!hy&&!!F.batt);
  el('k_hint').textContent=hy?__T('10 Minuten, nur bei ausgeschaltetem Auto. Läuft über Panoptes.'):(F.klima?__T('Über die BYD-Cloud fest höchstens 31 °C, nur bei ausgeschaltetem Auto.'):__T('Zum Vorheizen erst „Steuern einrichten“ (oben).'));
- el('k_heat').disabled=!(F.klima||hy);const heizt=hy&&(s.klima_on==='ON'||s.battery_heat==='ON');sicht('k_stop',heizt);sicht('a_stop',heizt);tempZeigen();
+ el('k_heat').disabled=!(F.klima||hy);const heizt=hy&&(s.klima_on==='ON'||s.battery_heat==='ON');sicht('k_stop',heizt);sicht('a_stop',heizt);sicht('k_defrost',hy);sicht('k_defrost_h',hy);tempZeigen();
  if(s.panoptes_an&&!hy&&HANDY_OK===undefined){HANDY_OK=null;fetch('/panoptes/handy/pruefen',{method:'POST',body:'{}'}).then(r=>r.json()).then(r=>{HANDY_OK=r.vorhanden;handyKnopf();}).catch(()=>{HANDY_OK=undefined;});}
  handyKnopf();
  if(typeof rSocVomAuto==='function')rSocVomAuto(s);
@@ -370,7 +380,13 @@ async function auto3d(s){
   r.setAnimationLoop(()=>{if(document.hidden)return;pivot.rotation.y+=0.004;r.render(sc,cam);});
   el('cname').innerHTML=esc(modell((S&&(S.pan_modell||S.model))||'').nm||i.name||'')+(i.lackName?' · '+esc(i.lackName):'')+' · 3D: '+esc(i.author||'')+(i.license?', '+esc(String(i.license).replace('-',' ').replace('-',' ')):'')+' · <a href="'+esc(i.lizenzen||'#')+'" target=_blank rel=noopener style="color:inherit" title="'+esc(i.attribution||'')+'">'+esc(__T('Lizenz'))+'</a>';
   AUTO3D.ok=true;
- }catch(e){AUTO3D.ok=false;el('car').innerHTML='<div class=ph>🚗 '+esc(modell(S&&S.model).nm)+'</div>';el('cname').textContent=modell(S&&S.model).nm;}}
+ }catch(e){AUTO3D.ok=false;el('car').innerHTML='<div class=ph>🚗 '+esc(modell(S&&S.model).nm)+'</div>';el('cname').textContent=modell(S&&S.model).nm;fzBild(S);}}
+// Panoptes 0.1.43.25/26: offizielles BYD-Fahrzeugbild aus dem Auto, wenn kein 3D-Modell laeuft. Fehlt es: alles wie bisher.
+function fzBild(s){if(AUTO3D.ok!==false||!s)return;const c=el('car');
+ if(!s.fahrzeugbild){if(c.dataset.fzb){delete c.dataset.fzb;c.innerHTML='<div class=ph>🚗 '+esc(modell(s.model).nm)+'</div>';}return;}
+ if(c.dataset.fzb)return;c.dataset.fzb='1';
+ const i=new Image();i.className='fzb';i.alt=modell(s.pan_modell||s.model).nm||'';i.onload=()=>{c.innerHTML='';c.appendChild(i);el('cname').textContent=(modell(s.pan_modell||s.model).nm||'')+' · '+__T('Bild: BYD');};
+ i.onerror=()=>{c.dataset.fzb='';};i.src='/panoptes/fahrzeugbild';}
 // kleine Karte (nur mit Einwilligung fuer die Community-Karte), sonst Koordinaten
 let MAPOBJ=null;
 async function karte(s){
@@ -388,6 +404,8 @@ async function karte(s){
  }catch(e){MAPOBJ=0;m.textContent='📍';}}
 // Schnellknoepfe: gleiche geprueften Wege wie bisher (/cmd), Panoptes-Weg wenn mit "Steuern einrichten" gekoppelt
 function zusperren(){if(confirm(__T('Auto wirklich zusperren?')))cmd('lock');}
+// Vorheizen + Entfrosten (Panoptes 0.1.43.26): heizt mindestens auf Stufe 1 (26), sonst entfrostet nichts warm
+function entfrosten(){if(confirm(__T('Vorheizen (20 Minuten) und danach die Frontscheibe entfrosten?')))cmd('heat_defrost',Math.max(26,TEMP));}
 // Sollwert wie das Display im Auto: 17 Striche, 17 = staerkstes Kuehlen, 25 = Mitte (neutral), 26-33 = Heizstufen 1-8. Nie "°C" fuer diesen Wert.
 function sollText(t,stufen){const n=Math.abs(t-25);return t===25?__T('Neutral'):(t>25?__T('Heizen'):__T('Kühlen'))+(stufen?' '+__T('Stufe')+' '+n:'');}
 function tempZeigen(){const b=el('sollbar');if(!b)return;
@@ -416,7 +434,7 @@ function sitz(w,n){if(!confirm(__T('Sitzheizung')+' '+__T(SITZ[w])+' → '+(n?__
 async function cmd(a,t){
  const m=el('actmsg');MSGHOLD=Date.now()+6000;m.textContent='⏳ '+__T('Sende …');
  const bs=[...document.querySelectorAll('.act')];bs.forEach(b=>b.classList.add('busy'));
- try{const r=await fetch('/cmd?a='+encodeURIComponent(a)+(a==='heat'?'&t='+(t||TEMP):''),{method:'POST'});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||__T('Befehl abgelehnt'));
+ try{const r=await fetch('/cmd?a='+encodeURIComponent(a)+(a==='heat'||a==='heat_defrost'?'&t='+(t||TEMP):''),{method:'POST'});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||__T('Befehl abgelehnt'));
   m.textContent='✓ '+__T('Befehl angenommen · Fahrzeugstatus wird aktualisiert');}
  catch(ex){m.textContent='⚠️ '+ex.message;}
  finally{bs.forEach(b=>b.classList.remove('busy'));}
@@ -572,7 +590,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')posZu();});
 let TIMER=null;
 async function load(){
  clearTimeout(TIMER);let t=60000;
- try{const s=await (await fetch('/data',{cache:'no-store'})).json();zeichne(s);auto3d(s);
+ try{const s=await (await fetch('/data',{cache:'no-store'})).json();zeichne(s);auto3d(s);fzBild(s);woche(s);
   if(s.abfrage&&s.abfrage.takt_s)t=Math.min(60000,Math.max(5000,s.abfrage.takt_s*500));}catch(e){}
  try{const w=await (await fetch('/wallbox/status',{cache:'no-store'})).json();const lp=w&&w.ok&&w.quelle&&w.ladepunkte&&w.ladepunkte[0];
   const wt=el('t_wallbox');if(lp){wt.style.display='';const kw0=lp.leistungW!=null?z(Math.round(lp.leistungW/100)/10,1)+' kW':'–';
@@ -587,6 +605,16 @@ async function load(){
    el('t_laden_m').innerHTML=zl.join('<br>');
    if(el('t_laden').classList.contains('open')&&!document.querySelector('#wb_box select:focus'))wbLaden();}}catch(e){}
  TIMER=setTimeout(load,t);}
+// Panoptes 0.1.43.25: Verbrauch der letzten 7 Tage laut BYD gegen den Schnitt des gleichen Modells (Panoptes holt das hoechstens einmal am Tag)
+function woche(s){const w=s&&s.byd_woche,t=el('t_woche');if(!t)return;if(!w||!w.selbst||!w.tageMitFahrt){t.style.display='none';return;}t.style.display='';
+ const m=w.modell||[],alle=w.selbst.concat(m).filter(v=>v!=null),max=Math.max.apply(null,alle.concat([1]));
+ const h=v=>v==null?'<i class=leer style="height:2px" title="'+esc(__T('nicht gefahren'))+'"></i>':'<i class=s style="height:'+Math.max(4,Math.round(v/max*100))+'%" title="'+z(v,1)+' kWh/100 km"></i>';
+ const hm=v=>v==null?'':'<i class=m style="height:'+Math.max(4,Math.round(v/max*100))+'%" title="'+z(v,1)+' kWh/100 km"></i>';
+ el('t_woche_b').innerHTML=w.selbst.map((v,i)=>'<span class=tag>'+h(v)+hm(m[i])+'</span>').join('');
+ el('t_woche_lm').style.display=w.modell?'':'none';
+ el('t_woche_v').innerHTML=w.selbstSchnitt!=null?z(w.selbstSchnitt,1)+' <small>kWh/100 km</small>':'–';
+ let d='';if(w.selbstSchnitt!=null&&w.modellSchnitt!=null){const p=Math.round((w.selbstSchnitt/w.modellSchnitt-1)*100);d=p===0?__T('genau wie der Modellschnitt'):(Math.abs(p)+' % '+__T(p<0?'sparsamer als der Modellschnitt':'mehr als der Modellschnitt'))+' ('+z(w.modellSchnitt,1)+')';}
+ el('t_woche2').textContent=[__T('Letzte 7 Tage laut BYD'),w.tageMitFahrt+' '+__T(w.tageMitFahrt===1?'Tag mit Fahrt':'Tage mit Fahrt'),d].filter(Boolean).join(' · ');}
 function manualRefresh(){clearTimeout(TIMER);fetch('/jetzt',{method:'POST'}).catch(function(){}).then(function(){setTimeout(load,1500);});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){clearTimeout(TIMER);load();}else clearTimeout(TIMER);});
 load();

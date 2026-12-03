@@ -163,6 +163,93 @@ def aus_uebersicht(s, gps=None, fahrzeug=None):
     return st
 
 
+FAHRZEUGBILD_PFAD = "/api/vehicle/fahrzeugbild"
+BILD_MAX = 2 * 1024 * 1024                 # Panoptes speichert hoechstens ein kleines PNG/JPEG/WebP
+BILD_ARTEN = {"image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd8\xff", "image/webp": b"RIFF"}
+
+
+def _verbrauch(x):
+    v = _zahl(x)
+    return round(v, 1) if v is not None and 5 <= v <= 60 else None
+
+
+def aus_byd_cloud(b, jetzt_s=None):
+    """Panoptes 0.1.43.25: Block `bydCloud` aus /api/vehicle/state -> Cockpit-Felder (nur Werte mit belegter Bedeutung).
+    Panoptes holt dafuer nichts aus dem Netz (Speicher). Fehlt der Block (aelteres Panoptes): {} -> keine Felder.
+    Roh-Felder (Wachmodus, Werkstatt …) bewusst NICHT: ihre Bedeutung ist am Auto noch nicht bestaetigt."""
+    if not isinstance(b, dict):
+        return {}
+    st = {"byd_ladeziel": None, "byd_ladeende": None, "byd_woche": None, "fahrzeugbild": False}
+    z = b.get("ladeziel")
+    if isinstance(z, dict):
+        w = _zahl(z.get("wert"))
+        if w is not None and 1 <= w <= 100 and z.get("quelle") == "cloud":
+            st["byd_ladeziel"] = int(w)
+    e = b.get("ladeEnde")
+    if isinstance(e, dict) and isinstance(e.get("zeit"), str) and re.fullmatch(r"[0-2]\d:[0-5]\d", e["zeit"]) \
+            and e.get("quelle") == "cloud":
+        st["byd_ladeende"] = e["zeit"]
+    wo = b.get("energieWoche")
+    if isinstance(wo, dict) and isinstance(wo.get("selbst"), list):
+        selbst = [_verbrauch(x) for x in wo["selbst"][:14]]
+        modell = [_verbrauch(x) for x in wo["modell"][:14]] if isinstance(wo.get("modell"), list) else None
+        if modell is not None and not any(v is not None for v in modell):
+            modell = None
+        if any(v is not None for v in selbst):
+            stand = _zahl(wo.get("stand"))
+            st["byd_woche"] = {"selbst": selbst, "modell": modell,
+                               "selbstSchnitt": _verbrauch(wo.get("selbstSchnitt")),
+                               "modellSchnitt": _verbrauch(wo.get("modellSchnitt")) if modell else None,
+                               "tageMitFahrt": sum(1 for v in selbst if v is not None),
+                               "stand": int(stand) if stand and (jetzt_s is None or stand / 1000 <= jetzt_s + 300) else None}
+    st["fahrzeugbild"] = b.get("fahrzeugBild") == FAHRZEUGBILD_PFAD
+    return st
+
+
+def bild_pruefen(daten, art):
+    """Nur ein echtes, kleines Bild durchlassen (Art aus der Antwort UND passende Signatur)."""
+    art = (art or "").split(";")[0].strip().lower()
+    if art not in BILD_ARTEN or not daten or len(daten) > BILD_MAX:
+        return None
+    if not daten.startswith(BILD_ARTEN[art]) or (art == "image/webp" and daten[8:12] != b"WEBP"):
+        return None
+    return daten, art
+
+
+def bild_holen(url, jwt, timeout=TIMEOUT):
+    """GET /api/vehicle/fahrzeugbild (Panoptes 0.1.43.25, Bild aus dem Speicher im Auto) -> (bytes, art) oder None.
+    Direkt oder ueber die Bruecke (wie alle anderen Abrufe); nie aus dem Netz von BYD."""
+    voll = (url or "").rstrip("/") + FAHRZEUGBILD_PFAD
+    if not url:
+        return None
+    kopf = {"Accept": "image/png, image/jpeg, image/webp", "User-Agent": "ev-cockpit"}
+    if jwt:
+        kopf["Authorization"] = "Bearer " + jwt
+    w = WEG if (WEG is not None and WEG.gehoert(voll)) else None
+    if w is None or w._direkt_moeglich():
+        try:
+            req = urllib.request.Request(voll, headers=kopf)
+            with urllib.request.urlopen(req, timeout=w._kurz(timeout) if w else timeout) as r:
+                return bild_pruefen(r.read(BILD_MAX + 1), r.headers.get("Content-Type"))
+        except urllib.error.HTTPError:
+            return None                            # 404 = kein Bild im Auto, 401/403 = kein Zugang: kein Bild
+        except OSError:
+            if w is None or w.bruecke is None:
+                return None
+            w.direkt_wieder = w.uhr() + w.pause_s
+    try:
+        if w.jwt_bruecke is not None:
+            j = w.jwt_bruecke() or ""
+            if j:
+                kopf["Authorization"] = "Bearer " + j
+        a = w.bruecke.anfrage("GET", w._pfad(voll), kopf, None, 15.0)
+    except Exception:
+        return None
+    if a.get("s") != 200:
+        return None
+    return bild_pruefen(a.get("b") or b"", (a.get("h") or {}).get("content-type"))
+
+
 class Panoptes:
     def __init__(self, url, kopplungscode, jwt="", http=_http, uhr=time.time, jwt_gespeichert=None):
         self.url = (url or "").rstrip("/")
@@ -174,6 +261,7 @@ class Panoptes:
         self.modell_t, self.modell_info = -1e9, {}
         self.akku_t = 0.0
         self.schloss, self.schloss_t, self.tueren = None, 0.0, None
+        self.byd_cloud = {}
         self.code_verbraucht = False
         self.letzter_fehler = ""
 
@@ -270,10 +358,12 @@ class Panoptes:
                     odo = (fz.get("odometer") or {}).get("totalKm")
                     if "odometer" not in st and _zahl(odo):
                         st["odometer"] = _zahl(odo)
+                    self.byd_cloud = aus_byd_cloud(fz.get("bydCloud"), self.uhr())    # 0.1.43.25, nur aus dem Speicher
                 except NichtAngemeldet:
                     raise
                 except Exception:
                     self.schloss = self.tueren = None
+            st.update(self.byd_cloud)
             if self.schloss:
                 st["locked"] = self.schloss
             if self.tueren:
@@ -408,7 +498,8 @@ def kopplung_status(url, aid, roh=_roh):
     return {"status": st if st in ("wartet", "abgeholt", "abgelehnt", "abgelaufen") else "fehler"}
 
 
-HANDY_AKTIONEN = ("klima_an", "klima_aus", "zusperren", "sitzheizung", "heizen_stoppen", "update_starten")        # NIE "aufsperren": das gibt es im Cockpit nicht (Regel)
+HANDY_AKTIONEN = ("klima_an", "klima_aus", "zusperren", "sitzheizung", "heizen_stoppen", "update_starten",
+                  "vorheizen_entfrosten")        # NIE "aufsperren": das gibt es im Cockpit nicht (Regel)
 HANDY_GRUENDE = {
     "nicht_erlaubt": "Dieses Gerät darf das nicht. In Panoptes unter „Gekoppelte Geräte“ das Recht einschalten.",
     "nicht_vorhanden": "Das kommt mit Panoptes 0.1.19.1 – dein Panoptes kann es noch nicht.",
@@ -427,6 +518,13 @@ HANDY_GRUENDE = {
     "nicht_unterstuetzt": "Das kann dieses Auto nicht.",
     "cloud_nicht_erreichbar": "Die BYD-Cloud antwortet gerade nicht.",
     "fehlgeschlagen": "Der Befehl hat nicht geklappt.",
+    # Panoptes 0.1.43.24: die BYD-Cloud lehnt den Befehl wegen des Kontos ab (Panoptes schickt meist einen eigenen Text mit)
+    "gast_fernsteuerung_abgelehnt": "Gast-Konto: Fernsteuerung von der BYD-Cloud abgelehnt.",
+    "konto_berechtigung_ungueltig": "Die BYD-Cloud sagt: Das Konto hat für dieses Auto keine gültige Berechtigung.",
+    "konto_kennung_abgelehnt": "Die BYD-Cloud hat die Kennung des Kontos abgelehnt.",
+    # Panoptes 0.1.43.26: Vorheizen + Entfrosten, Heizen stoppen
+    "openair_fehlgeschlagen": "Vorheizen hat nicht geklappt – deshalb wird auch nicht entfrostet.",
+    "nichts_zu_stoppen": "Es läuft gerade nichts, das Panoptes stoppen müsste.",
     # Panoptes aktualisieren (0.1.26.1)
     "faehrt": "Das Auto fährt. Das Update geht nur, wenn es in P steht und aus ist.",
     "nicht_in_p": "Das Auto steht nicht in P. Das Update geht nur in P bei ausgeschaltetem Auto.",
@@ -458,10 +556,65 @@ def handy_aktion(url, jwt, aktion, felder=None, http=_http):
     except Exception:
         return {"ok": False, "grund": "keine_antwort"}
     if d.get("_status") == 403 and not d.get("grund"):
-        return {"ok": False, "grund": "nicht_erlaubt"}
+        return dict({"ok": False, "grund": "nicht_erlaubt"}, **_text_von(d))
     if d.get("ok") is True:
-        return {"ok": True, "weg": d.get("weg") if d.get("weg") in ("lokal", "cloud") else None, "bestaetigt": d.get("bestaetigt") is True}
-    return {"ok": False, "grund": str(d.get("grund") or "unbekannt")[:40]}
+        r = {"ok": True, "weg": d.get("weg") if d.get("weg") in ("lokal", "cloud") else None, "bestaetigt": d.get("bestaetigt") is True}
+        if d.get("gesendet") is False:            # 0.1.43.26: nichts gesendet, die Klima geht per Timer von selbst aus
+            r["gesendet"] = False
+        t = timer_von(d.get("timer"))
+        if t:
+            r["timer"] = t
+        if aktion == "vorheizen_entfrosten":      # 0.1.43.26: {klima:"laeuft", entfrosten:"geplant", entfrostenInSekunden, minuten}
+            r["entfrosten"] = str(d.get("entfrosten") or "")[:20]
+            m = _zahl(d.get("minuten"))
+            if m is not None and 5 <= m <= 30:
+                r["minuten"] = int(m)
+            s = _zahl(d.get("entfrostenInSekunden"))
+            if s is not None and 0 <= s <= 600:
+                r["entfrosten_in_s"] = int(s)
+        return dict(r, **_text_von(d))
+    # vorheizen_entfrosten meldet den Fehler als "fehler", die Kontoart (Gast) dann zusaetzlich als "grund"
+    g = d.get("grund") if d.get("grund") and str(d.get("grund")) in HANDY_GRUENDE else (d.get("fehler") or d.get("grund"))
+    return dict({"ok": False, "grund": str(g or "unbekannt")[:40]}, **_text_von(d))
+
+
+def _text_von(d):
+    """Satz von Panoptes (Gast-Konto 0.1.43.24, Recht fehlt, Timer) – nur kurzer, reiner Text."""
+    t = d.get("text") if isinstance(d, dict) else None
+    if isinstance(t, str) and t.strip():
+        return {"text": re.sub(r"[\x00-\x1f<>]", " ", t).strip()[:200]}
+    return {}
+
+
+def timer_von(t):
+    """0.1.43.26 timer {uhrzeit "HH:MM", restMinuten, text} -> geprueft oder None."""
+    if not isinstance(t, dict):
+        return None
+    u = t.get("uhrzeit")
+    r = {}
+    if isinstance(u, str) and re.fullmatch(r"[0-2]\d:[0-5]\d", u):
+        r["uhrzeit"] = u
+    m = _zahl(t.get("restMinuten"))
+    if m is not None and 0 <= m <= 120:
+        r["restMinuten"] = int(m)
+    r.update(_text_von(t))
+    return r or None
+
+
+def antwort_satz(name, r, gruende=None):
+    """Ergebnis einer Handy-Aktion -> ein Satz fuer die Meldezeile (gleich fuer alle Knoepfe)."""
+    gruende = gruende or HANDY_GRUENDE
+    if r.get("ok") and r.get("gesendet") is False:
+        t = r.get("timer") or {}
+        return "ℹ️ " + name + ": " + (r.get("text") or t.get("text") or (
+            "nichts gesendet – die Klima geht um %s Uhr von selbst aus." % t["uhrzeit"] if t.get("uhrzeit")
+            else "nichts gesendet."))
+    if r.get("ok") and r.get("bestaetigt"):
+        return "✅ " + name + " – Panoptes hat es bestätigt"
+    if r.get("ok"):
+        return "ℹ️ " + name + " gesendet – das Auto hat es noch nicht zurückgemeldet. Bitte kurz prüfen."
+    g = r.get("grund") or "unbekannt"
+    return "⛔ " + name + " nicht gesendet: " + (r.get("text") or gruende.get(g, "Panoptes lehnt ab (%s)" % g))
 
 
 _STUFE_CACHE = {"t": 0.0, "url": "", "ok": False}

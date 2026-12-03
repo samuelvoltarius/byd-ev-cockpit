@@ -65,7 +65,9 @@ class Nachbesserung120(unittest.TestCase):
     def test_laden_kachel_zeigt_leistung_restzeit_ziel(self):
         for t in ("charge_power", "charge_remaining", "lp.zielSoc", "Restzeit meldet Panoptes gerade nicht"):
             self.assertIn(t, H)
-        self.assertNotIn("kWh/100 km", H)                      # kein Verbrauch in der Laden-Kachel
+        laden_js = H.split(" // Laden\n", 1)[1].split(" // Klima\n", 1)[0]
+        self.assertNotIn("kWh/100 km", laden_js)               # kein Verbrauch in der Laden-Kachel (1.25: eigene Kachel "Woche")
+        self.assertNotIn("kWh/100 km", mein_auto_seite.LADEN_AUF)
 
     def test_klima_nie_nur_strich(self):
         self.assertIn("__T('unbekannt')", H)
