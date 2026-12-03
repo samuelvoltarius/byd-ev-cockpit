@@ -47,6 +47,18 @@ class TestPanoptesAnfrage(unittest.TestCase):
         self.assertEqual(ps.aus_kopplungslink(" http://100.1.2.3:8180/#koppeln=ab-12 "), ("http://100.1.2.3:8180", "ab-12"))
         self.assertIsNone(ps.aus_kopplungslink("482913"))
         self.assertIsNone(ps.aus_kopplungslink("javascript:alert(1)#koppeln=1234"))
+        # Panoptes 0.1.43.28 „Alles verbinden“: nur g.cockpit, nie der Handy-Code c
+        import base64 as _b, json as _j
+
+        def k(x):
+            return "https://byd.example/p/#k=" + _b.urlsafe_b64encode(_j.dumps(x).encode()).decode().rstrip("=")
+        self.assertEqual(ps.aus_kopplungslink(k({"v": 2, "c": "HANDY234", "u": ["http://100.1.2.3:8180"], "g": {"cockpit": "COCK2345"}})),
+                         ("http://100.1.2.3:8180", "COCK2345"))
+        self.assertEqual(ps.aus_kopplungslink(k({"v": 2, "g": {"cockpit": "COCK2345"}})), ("", "COCK2345"))
+        self.assertIsNone(ps.aus_kopplungslink(k({"v": 2, "c": "HANDY234", "u": ["http://100.1.2.3:8180"]})))
+        self.assertIsNone(ps.aus_kopplungslink(k({"v": 2, "u": ["javascript:x"], "g": {"cockpit": "<script>"}})))
+        self.assertEqual(ps.aus_kopplungslink(k({"v": 2, "u": ["javascript:x"], "g": {"cockpit": "COCK2345"}})), ("", "COCK2345"))
+        self.assertIsNone(ps.aus_kopplungslink("https://byd.example/p/#k=@@@"))
         for _ in range(50):
             z = ps.neue_pruefzahl()
             self.assertTrue(len(z) == 4 and z.isdigit())
