@@ -6694,7 +6694,7 @@ class H(BaseHTTPRequestHandler):
                 from panoptes_source import aus_kopplungslink
                 lk = aus_kopplungslink(code)
                 if lk:
-                    url, code = lk
+                    url, code = (lk[0] or url), lk[1]   # Link aus „Alles verbinden“ ohne Adresse: eingetragene nehmen
                 if not url.startswith(("http://", "https://")):
                     raise ValueError("Adresse bitte mit http:// oder https:// angeben")
                 pt = Panoptes(url, code, "" if code else _CFG.get("panoptes_jwt", ""))

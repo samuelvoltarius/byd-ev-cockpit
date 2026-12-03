@@ -7,6 +7,7 @@ ein Zugangs-Token (JWT, 30 Tage) getauscht; das Token liegt nur in der Cockpit-K
 Ist das Auto aus oder nicht erreichbar, liefert lies() None - das Cockpit fragt dann wie bisher
 die BYD-Cloud (pybyd). Steuern (Klima, Schloss) laeuft weiter ueber die BYD-Cloud.
 """
+import base64
 import json
 import re
 import secrets
@@ -722,9 +723,32 @@ def handy_vorhanden(url, jwt, roh=_roh):
 
 
 def aus_kopplungslink(text):
-    """Link aus Panoptes "Neues Geraet koppeln" (<adresse>/system.html#koppeln=<code>) -> (adresse, code) oder None."""
+    """Link aus Panoptes -> (adresse, code) oder None.
+
+    - "Neues Geraet koppeln": <adresse>/system.html#koppeln=<code>
+    - "Alles verbinden" (Panoptes 0.1.43.28): ...#k=<base64url JSON {v:2, u?:[adresse], g:{cockpit:<code>}}>.
+      Es zaehlt nur g.cockpit (nie der Handy-Code c). Ohne u ist die Adresse "" (dann die eingetragene nehmen).
+    """
     m = re.fullmatch(r"\s*(https?://[^/#?\s]+)(?:/[^#\s]*)?#koppeln=([A-Za-z0-9_-]{4,64})\s*", text or "")
-    return (m.group(1), m.group(2)) if m else None
+    if m:
+        return (m.group(1), m.group(2))
+    m = re.fullmatch(r"\s*https://[^#\s]+#k=([A-Za-z0-9_-]{4,1400})\s*", text or "")
+    if not m:
+        return None
+    try:
+        teil = m.group(1)
+        inhalt = json.loads(base64.urlsafe_b64decode(teil + "=" * (-len(teil) % 4)).decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return None
+    if not isinstance(inhalt, dict) or inhalt.get("v") != 2 or not isinstance(inhalt.get("g"), dict):
+        return None
+    code = inhalt["g"].get("cockpit")
+    if not isinstance(code, str) or not re.fullmatch(r"[A-Za-z0-9-]{4,64}", code):
+        return None
+    u = inhalt.get("u")
+    adresse = u[0] if isinstance(u, list) and u and isinstance(u[0], str) else ""
+    m2 = re.fullmatch(r"(https?://[^/#?\s]+)/?", adresse)
+    return (m2.group(1) if m2 else "", code)
 
 
 def sitzung_erneuern(p):
