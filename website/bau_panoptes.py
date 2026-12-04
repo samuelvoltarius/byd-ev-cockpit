@@ -1542,7 +1542,7 @@ TACHO2 = {
 # Sprungmarken: kurze deutsche Namen auf beiden Sprachen; alte Marken leiten weiter.
 MARKEN_ALIAS = {"tacho-launcher": "tacho", "tacho-test": "navi", "community": "whatsapp", "fernzugang": "handy",
                 "hilfe": "fragen", "anleitung": "schritte", "kamera": "kameras", "designs": "tacho-designs", "karte": "tacho-karte", "app-fenster": "tacho-karte", "einfach": "einfach-installieren", "ohne-pc": "einfach-installieren"}
-MARKEN_KNOPF = ["einfach-installieren", "nur-launcher", "einfach-hakt", "details", "fuer-mich", "whatsapp", "funktionen", "alle-funktionen", "camping", "tacho", "tacho-designs", "home-assistant",
+MARKEN_KNOPF = ["einfach-installieren", "nur-launcher", "einfach-hakt", "details", "fuer-mich", "whatsapp", "funktionen", "alle-funktionen", "camping", "tacho", "tacho-designs", "home-assistant", "wunschliste",
                 "tacho-gestalten", "tacho-karte", "tacho-kamera", "navi", "bildschirm", "bilder", "brauchst", "installieren", "install",
                 "schritte", "fragen", "datenschutz", "zusammenhang", "stand", "hinweise", "nutzen", "start",
                 "waechter", "laden", "launcher", "handy", "funktionen-start", "steuerung", "kameras", "fahrten", "regeln",
@@ -1781,6 +1781,52 @@ HA_ABSCHNITT = {
 }
 
 
+# Abschnitt „Wunschliste Launcher“ (04.12.2026, Alfred: „Wunschliste aber auf die Webseite“, Umfang „Nur Launcher“). Nur Belegtes, kein Datum, kein Versprechen.
+# Status-Schlüssel: arbeit, geplant, pruefen, offen, nein, bewusst
+WUNSCH = {
+    "de": {
+        "h": "Wunschliste Launcher",
+        "lead": "Was sich die Community für den Panoptes Launcher wünscht und wie es darum steht. Ehrlich und ohne Datum: Ein Wunsch auf dieser Liste ist kein Versprechen.",
+        "status": {"arbeit": "In Arbeit", "geplant": "Geplant", "pruefen": "Wird geprüft", "offen": "Offen",
+                   "nein": "Geht nicht", "bewusst": "Bewusst nicht"},
+        "liste": [
+            ("arbeit", "Fenster auf und zu im Launcher", "Wird gerade gebaut. Es kommt erst, wenn es im Auto geprüft ist."),
+            ("offen", "3D-Modell auch für weitere Modelle", "Heute zeigt der Launcher für einige Modelle ein 3D-Modell, für die anderen ein Foto. Gewünscht ist ein 3D-Modell auch für diese Modelle."),
+            ("offen", "3D-Modell mit Live-Zustand", "Das 3D-Modell zeigt live, was am Auto los ist: Türen, Fenster, Licht und Laden."),
+        ],
+        "einreichen": "<b>Dein Wunsch fehlt?</b> Schreib ihn in die <a href=\"/#wunsch\">Wunsch-Box</a>, ganz ohne Name und E-Mail, oder in die <a href=\"%s\" target=\"_blank\" rel=\"noopener\">WhatsApp-Gruppe</a>. Wir lesen jeden Wunsch und tragen ihn hier ein, wenn wir wissen, wie es darum steht.",
+    },
+    "en": {
+        "h": "Launcher wish list",
+        "lead": "What the community wishes for in the Panoptes launcher and where it stands. Honest and without dates: a wish on this list is not a promise.",
+        "status": {"arbeit": "In progress", "geplant": "Planned", "pruefen": "Being checked", "offen": "Open",
+                   "nein": "Not possible", "bewusst": "Deliberately not"},
+        "liste": [
+            ("arbeit", "Open and close windows in the launcher", "Being built right now. It only comes once it has been checked in the car."),
+            ("offen", "3D model for more models", "Today the launcher shows a 3D model for some models and a photo for the others. The wish is a 3D model for those models too."),
+            ("offen", "3D model with live status", "The 3D model shows live what is going on with the car: doors, windows, lights and charging."),
+        ],
+        "einreichen": "<b>Your wish is missing?</b> Write it in the <a href=\"/#wunsch\">wish box</a>, without name or e-mail, or in the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">WhatsApp group</a>. We read every wish and add it here once we know where it stands.",
+    },
+}
+WUNSCH_CSS = ('<style>.wl{display:grid;gap:10px;margin:14px 0}.wl .wk{border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;padding:12px 14px}'
+              '.wl .wk h3{margin:0 0 4px;font-size:1.02rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}'
+              '.wl .wk p{margin:0}.wl .st{font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid currentColor;opacity:.9}'
+              '.wl .st-arbeit{color:#c6f24e}.wl .st-geplant{color:#7cc4ff}.wl .st-pruefen{color:#ffd166}.wl .st-offen{color:#b9c1cf}'
+              '.wl .st-nein{color:#ff8a8a}.wl .st-bewusst{color:#ff8a8a}</style>')
+
+
+def wunsch_bereich(t):
+    """Abschnitt „Wunschliste“ (04.12.2026)."""
+    w = WUNSCH[t["lang"]]
+    o = [WUNSCH_CSS, '  <h2 id="wunschliste">%s</h2><p class="lead">%s</p>' % (w["h"], w["lead"]), '  <div class="wl">']
+    for st, titel, text in w["liste"]:
+        o.append('    <div class="wk"><h3>%s <span class="st st-%s">%s</span></h3><p>%s</p></div>' % (html.escape(titel), st, w["status"][st], text))
+    o.append('  </div>')
+    o.append('  <div class="bd-hinweis"><p>%s</p></div>' % (w["einreichen"] % WHATSAPP))
+    return o
+
+
 def ha_bereich(t):
     """Abschnitt „Panoptes in Home Assistant“ (03.12.2026)."""
     h = HA_ABSCHNITT[t["lang"]]
@@ -1910,6 +1956,8 @@ def seite(t):
     o.extend(tacho_bereich(t, p))
     # Home Assistant (03.12.2026)
     o.extend(ha_bereich(t))
+    # Wunschliste (04.12.2026)
+    o.extend(wunsch_bereich(t))
     # Bilder: 3 sichtbar, Rest aufklappbar
     o.append('  <h2 id="bilder">%s</h2><p class="lead">%s</p>\n  <div class="galerie">' % (t["h_bilder"], t["bilder_lead"]))
     for i, (cap, bilder) in enumerate(t["bilder"]):
