@@ -2471,7 +2471,7 @@ DZ = {
         "kann": ["<b>Elemente:</b> Tempo (rund oder als Zahl), Akku, Reichweite, Leistung, Verbrauch, Reifendruck aller 4 Räder, Tempolimit, Medien (Titel und Interpret), Karte, Navi-Pfeil, Uhr, Gang, Außentemperatur, km-Stand, App-Fenster, dazu Flächen, Verläufe, Ringe und Linien.",
                  "<b>Ziehen und Größe:</b> mit Maus oder Finger verschieben, an der grünen Ecke größer ziehen. Raster und Hilfslinien helfen beim Ausrichten. Genaue Werte stehen in den Feldern.",
                  "<b>Aussehen:</b> Farbe und Akzentfarbe je Element, Schrift schmal, normal oder breit, Ausrichtung, Zeigerform, Skala.",
-                 "<b>Hintergrund:</b> Farbe, Verlauf oder ein kleines eigenes Bild. Ein Tipp auf <b>Hell</b> oder <b>Dunkel</b> stellt alle Farben passend um.",
+                 "<b>Hintergrund:</b> Farbe, Verlauf, einer von 20 fertigen Hintergründen (Carbon, Metall, Holz, Sternenhimmel, Polarlicht, Retro-Raster …) oder ein eigenes Bild. Das eigene Bild schneidest du zu, verschiebst und zoomst es mit Maus oder Finger, stellst die Helligkeit ein und siehst die Größe; es bleibt auf deinem Gerät, bis du die Datei sicherst. Ein Tipp auf <b>Hell</b> oder <b>Dunkel</b> stellt alle Farben passend um.",
                  "<b>Beispielfahrt:</b> eine erfundene Runde durch Graz mit 30er-Zone, Ampel, 50 km/h und einem Stück Stadtautobahn. <b>Warnungen zeigen</b> zeigt, wie Reifendruck und Tempo über dem Limit aussehen.",
                  "<b>Sichern:</b> als Datei für Panoptes oder als Bild (PNG) zum Herzeigen. Eine Datei lädst du hier wieder, um weiterzumachen.",
                  "<b>An mein Auto senden:</b> ein Knopf zeigt einen QR-Code und einen Link. Das Design steckt im Link selbst, nichts geht an einen Server. In Panoptes fügst du den Link unter <b>Design aus Galerie laden</b> ein.",
@@ -2517,7 +2517,7 @@ DZ = {
         "kann": ["<b>Elements:</b> speed (round or as a number), battery, range, power, consumption, tyre pressure of all 4 wheels, speed limit, media (title and artist), map, navigation arrow, clock, gear, outside temperature, odometer, app window, plus panels, gradients, rings and lines.",
                  "<b>Drag and size:</b> move with mouse or finger, pull the green corner to make it bigger. Grid and guide lines help with alignment. Exact values are in the fields.",
                  "<b>Look:</b> colour and accent colour per element, narrow, normal or wide font, alignment, needle shape, scale.",
-                 "<b>Background:</b> colour, gradient or a small picture of your own. One tap on <b>Light</b> or <b>Dark</b> switches all colours to match.",
+                 "<b>Background:</b> colour, gradient, one of 20 ready-made backgrounds (carbon, metal, wood, starry sky, aurora, retro grid …) or a picture of your own. You crop your own picture, move and zoom it with mouse or finger, set the brightness and see its size; it stays on your device until you save the file. One tap on <b>Light</b> or <b>Dark</b> switches all colours to match.",
                  "<b>Sample drive:</b> a made-up loop through Graz with a 30 zone, traffic lights, 50 km/h and a stretch of urban motorway. <b>Show warnings</b> shows how low tyre pressure and speeding look.",
                  "<b>Save:</b> as a file for Panoptes or as a picture (PNG) to share. Load a file here again to continue working on it.",
                  "<b>Send to my car:</b> one button shows a QR code and a link. The design is inside the link itself, nothing goes to a server. In Panoptes you paste the link under <b>Load design from gallery</b>.",
@@ -2606,7 +2606,7 @@ def designer_seite(t):
         text = open(os.path.join(DESIGNER_ORDNER, "beispiele", n + ".json"), encoding="utf-8").read().strip()
         o.append('<script type="application/json" data-beispiel="%s" data-name="%s" data-gruppe="%s">%s</script>'
                  % (n, html.escape(titel), html.escape(gruppe), text.replace("</", "<\\/")))
-    for js in ("tacho-designs.js", "tacho-worte.js", "designer-kern.js", "tacho-teilen.js", "qr.js", "designer.js"):
+    for js in ("tacho-designs.js", "tacho-worte.js", "designer-kern.js", "tacho-teilen.js", "qr.js", "tacho-hintergruende.js", "designer.js"):
         o.append('<script src="/panoptes/designer/%s?v=%s"></script>' % (js, designer_v(js)))
     o.append(fuss(t, andere))
     import re

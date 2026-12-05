@@ -301,5 +301,67 @@ test('QR-Erzeuger: Byte-Modus, Stufe M, Größe passt zur Version', () => {
     assert.strictEqual(Q.matrix('x'.repeat(2400)), null);
 });
 
+// ---- Fertige Hintergründe (tacho-hintergruende.js + hintergruende/*.jpg)
+
+const HG = require(path.join(DESIGNER, 'tacho-hintergruende.js'));
+const hgDaten = (h) => 'data:image/jpeg;base64,' + fs.readFileSync(path.join(DESIGNER, h.datei)).toString('base64');
+
+test('Hintergründe: 16 bis 24 Stück, Namen DE/EN, Farben, keine Orts- oder Markennamen', () => {
+    assert.ok(HG.LISTE.length >= 16 && HG.LISTE.length <= 24, 'Anzahl ' + HG.LISTE.length);
+    const ids = new Set();
+    for (const h of HG.LISTE) {
+        assert.ok(/^[a-z0-9-]{2,30}$/.test(h.id) && !ids.has(h.id), 'id ' + h.id); ids.add(h.id);
+        assert.ok(h.de && h.en, 'Namen ' + h.id);
+        assert.ok(/^#[0-9A-F]{6}$/.test(h.schleier) && /^#[0-9A-F]{6}$/.test(h.ziffern), 'Farben ' + h.id);
+        assert.ok(!/salzburg|graz|wien|byd|tesla|bmw|audi|vw|mercedes/i.test(h.id + h.de + h.en), 'Name ' + h.id);
+    }
+});
+
+test('Hintergründe: echtes Baseline-JPEG, höchstens MAX_BILD Zeichen, App nimmt das Bild ohne Warnung', () => {
+    for (const h of HG.LISTE) {
+        const b = fs.readFileSync(path.join(DESIGNER, h.datei));
+        assert.ok(b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF, h.id + ': kein JPEG');
+        assert.ok(b.includes(Buffer.from([0xFF, 0xC0])) && !b.includes(Buffer.from([0xFF, 0xC2])), h.id + ': nicht Baseline');
+        const d = hgDaten(h);
+        assert.strictEqual(d.length, h.zeichen, h.id + ': Zeichenzahl in der Liste');
+        assert.ok(d.length <= R.MAX_BILD, h.id + ': ' + d.length + ' Zeichen');
+        // Datei-Import wie die App (tacho-gestalten lokal → pruefeFrei): Bild bleibt, keine Warnung
+        const roh = { format: R.FORMAT, version: 2, basis: 'klar', hintergrund: { art: 'farbe', farbe: h.schleier }, bild: d,
+            elemente: [{ typ: 'zahl', wert: 'tempo', x: 370, y: 150, b: 260, h: 150, farbe: h.ziffern },
+                { typ: 'uhr', x: 20, y: 20, b: 200, h: 60, farbe: h.ziffern }, { typ: 'gang', x: 800, y: 20, b: 90, h: 90, farbe: h.ziffern }] };
+        const g = appImport(JSON.stringify(roh));
+        assert.ok(g, h.id + ': abgelehnt');
+        assert.deepStrictEqual(rein(g.warnungen), [], h.id + ': ' + g.warnungen.join(','));
+        assert.strictEqual(g.eigen.bild, d, h.id + ': Bild fällt weg');
+    }
+});
+
+test('Hintergründe auf jede Vorlage angewendet: Export ohne Warnung, Bild bleibt, App-Import ohne Warnung', () => {
+    let faelle = 0;
+    for (const h of HG.LISTE) {
+        const d0 = hgDaten(h);
+        for (const f of beispiele) {
+            const d = K.dateiPruefen(fs.readFileSync(path.join(DESIGNER, 'beispiele', f), 'utf8')).eigen;
+            K.hintergrundAnwenden(d, h, d0);
+            const ex = K.exportieren(d);
+            assert.deepStrictEqual(rein(ex.warnungen), [], h.id + ' auf ' + f + ': ' + ex.warnungen.join(','));
+            assert.strictEqual(ex.eigen.bild, d0, h.id + ' auf ' + f + ': Bild fällt weg');
+            const g = appImport(ex.text);
+            assert.ok(g && !g.warnungen.length, h.id + ' auf ' + f + ': App-Import');
+            faelle++;
+        }
+    }
+    assert.ok(faelle >= 16 * 30, faelle + ' Fälle');
+});
+
+test('lesbarMachen ändert nur Farben, die nicht reichen', () => {
+    const d = K.leer(); d.hintergrund = { art: 'farbe', farbe: '#000000', farbe2: '#000000', richtung: 'senkrecht' };
+    d.elemente.push({ typ: 'zahl', wert: 'akku', x: 20, y: 20, b: 180, h: 70, farbe: '#FFD54A', schrift: 'schmal', ausrichtung: 'mitte' });
+    assert.strictEqual(K.lesbarMachen(d, '#FFFFFF'), 0, 'schon lesbar');
+    d.elemente[1].farbe = '#101010';
+    assert.strictEqual(K.lesbarMachen(d, '#FFFFFF'), 1);
+    assert.strictEqual(d.elemente[1].farbe, '#FFFFFF');
+});
+
 console.log('\n' + (n - fehl) + ' von ' + n + ' Tests ok');
 process.exit(fehl ? 1 : 0);

@@ -25,7 +25,15 @@
             hinzu: 'Element hinzufügen', ebenen: 'Elemente (oben = vorne)', eigenschaften: 'Ausgewähltes Element',
             keins: 'Tippe ein Element in der Vorschau an oder wähle es in der Liste.',
             hintergrund: 'Hintergrund', art: 'Art', farbe: 'Farbe', farbe2: 'Zweite Farbe', richtung: 'Richtung',
-            bild: 'Eigenes Bild', bildWaehlen: 'Bild wählen', bildWeg: 'Bild entfernen',
+            bild: 'Eigenes Bild', bildWaehlen: 'Eigenes Bild hochladen', bildWeg: 'Bild entfernen',
+            hgSammlung: 'Fertige Hintergründe', hgSammlungInfo: 'Ein Tipp übernimmt Bild, Schleierfarbe und, wo nötig, lesbare Ziffernfarben. Alle Bilder sind für Panoptes mit Code gezeichnet.',
+            hgUebernommen: 'Hintergrund übernommen: ', hgFarben: ' – {n} Farben für die Lesbarkeit angepasst.', hgFehler: 'Der Hintergrund ließ sich nicht laden.',
+            hgKachel: 'Hintergrund {n} übernehmen', zH: 'Eigenes Bild zuschneiden', zZiehen: 'Ziehen zum Verschieben, Mausrad oder zwei Finger zum Zoomen. Tastatur: Pfeiltasten verschieben, Plus und Minus zoomen.',
+            zZoom: 'Zoom', zHell: 'Helligkeit', zSchleier: 'Zusätzlich abdunkeln', zMit: 'So im Tacho zeigen (mit Schleier)',
+            zSchleierInfo: 'Panoptes legt immer 70 % Schleier in der Hintergrundfarbe über das Bild, damit die Ziffern lesbar bleiben. Hier kannst du das Bild aufhellen oder zusätzlich abdunkeln.',
+            zGroesse: 'Größe: {a} von {b} Zeichen · {w} × {h} Punkte · JPEG-Qualität {q} %', zZuGross: 'Das Bild passt nicht unter die Grenze. Bitte stärker zoomen oder ein anderes Bild nehmen.',
+            zPrivat: 'Das Bild bleibt auf diesem Gerät und wird nirgends hochgeladen. Es steht nur im Entwurf dieses Browsers, bis du „Als Datei sichern“ tippst; mit der Datei kommt es ins Auto. Der Link von „An mein Auto senden“ trägt kein Bild.',
+            zUebernehmen: 'Übernehmen', zAbbrechen: 'Abbrechen', zBild: 'Ausschnitt des Bildes', zFehler: 'Das Bild ließ sich nicht öffnen (JPEG, PNG oder WebP).',
             bildInfo: 'Wird auf höchstens 480 × 216 Punkte verkleinert und liegt unter einem Schleier der Hintergrundfarbe.',
             datei: 'Datei', vorlage: 'Vorlage', laden: 'Laden', leer: 'Leer (nur Geschwindigkeit)',
             sichern: 'Als Datei sichern (.json)', png: 'Als Bild sichern (.png)', dateiLaden: 'Datei laden',
@@ -91,7 +99,15 @@
             hinzu: 'Add element', ebenen: 'Elements (top = front)', eigenschaften: 'Selected element',
             keins: 'Tap an element in the preview or pick it from the list.',
             hintergrund: 'Background', art: 'Type', farbe: 'Colour', farbe2: 'Second colour', richtung: 'Direction',
-            bild: 'Your own picture', bildWaehlen: 'Choose picture', bildWeg: 'Remove picture',
+            bild: 'Your own picture', bildWaehlen: 'Upload your own picture', bildWeg: 'Remove picture',
+            hgSammlung: 'Ready-made backgrounds', hgSammlungInfo: 'One tap applies the picture, the veil colour and, where needed, readable digit colours. All pictures were drawn in code for Panoptes.',
+            hgUebernommen: 'Background applied: ', hgFarben: ' – {n} colours adjusted for readability.', hgFehler: 'The background could not be loaded.',
+            hgKachel: 'Apply background {n}', zH: 'Crop your own picture', zZiehen: 'Drag to move, mouse wheel or two fingers to zoom. Keyboard: arrow keys move, plus and minus zoom.',
+            zZoom: 'Zoom', zHell: 'Brightness', zSchleier: 'Extra darkening', zMit: 'Show as in the cluster (with veil)',
+            zSchleierInfo: 'Panoptes always lays a 70 % veil in the background colour over the picture so the digits stay readable. Here you can brighten the picture or darken it further.',
+            zGroesse: 'Size: {a} of {b} characters · {w} × {h} points · JPEG quality {q} %', zZuGross: 'The picture does not fit under the limit. Please zoom in more or take another picture.',
+            zPrivat: 'The picture stays on this device and is not uploaded anywhere. It only sits in this browser\'s draft until you tap “Save as file”; the file takes it to the car. The link from “Send to my car” carries no picture.',
+            zUebernehmen: 'Apply', zAbbrechen: 'Cancel', zBild: 'Picture crop', zFehler: 'The picture could not be opened (JPEG, PNG or WebP).',
             bildInfo: 'Scaled down to at most 480 × 216 points and placed under a veil of the background colour.',
             datei: 'File', vorlage: 'Template', laden: 'Load', leer: 'Empty (speed only)',
             sichern: 'Save as file (.json)', png: 'Save as picture (.png)', dateiLaden: 'Load file',
@@ -267,7 +283,7 @@
     // Hintergrund
     var hg = el('div', { klasse: 'dz-eig' });
     var hgTeil = el('section', { klasse: 'dz-teil' }, [el('h3', { text: tx.hintergrund }), hg]);
-    var bildEingabe = el('input', { type: 'file', accept: 'image/png,image/jpeg', hidden: '', onchange: function () { bildLaden(bildEingabe.files[0]); bildEingabe.value = ''; } });
+    var bildEingabe = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', hidden: '', onchange: function () { bildLaden(bildEingabe.files[0]); bildEingabe.value = ''; } });
 
     // Datei
     var vorlageWahl = el('select', { 'aria-label': tx.vorlage });
@@ -555,9 +571,46 @@
             hg.appendChild(feld(tx.farbe2, farbwahl(h.farbe2, function (v, fertig) { if (!farbMerk) { merken(); farbMerk = true; } if (fertig) farbMerk = false; h.farbe2 = v; leicht(); speichernLokal(); })));
             hg.appendChild(feld(tx.richtung, auswahl(h.richtung, R.RICHTUNGEN, function (v) { merken(); h.richtung = v; alles(); })));
         }
-        hg.appendChild(el('div', { klasse: 'dz-reihe' }, [knopf(tx.bildWaehlen, function () { bildEingabe.click(); }, 'klein'),
+        hg.appendChild(el('div', { klasse: 'dz-reihe' }, [knopf('⤒ ' + tx.bildWaehlen, function () { bildEingabe.click(); }, 'klein'),
             design.bild ? knopf(tx.bildWeg, function () { merken(); delete design.bild; alles(); }, 'klein') : null]));
         hg.appendChild(el('small', { text: tx.bildInfo }));
+        if (hgGalerie) {
+            hg.appendChild(el('h4', { text: tx.hgSammlung }));
+            hg.appendChild(el('small', { text: tx.hgSammlungInfo }));
+            Array.prototype.forEach.call(hgGalerie.children, function (k) {
+                k.setAttribute('aria-pressed', design.bild && design.bild === hgDaten && k.getAttribute('data-hg') === hgAktiv ? 'true' : 'false');
+            });
+            hg.appendChild(hgGalerie);
+        }
+    }
+
+    // ------------------------------------------------------------ Fertige Hintergründe (tacho-hintergruende.js)
+
+    var HG = window.PanoptesTachoHintergruende, hgAktiv = '', hgDaten = '';
+    var hgBasis = (function () {
+        var s = document.querySelector('script[src*="tacho-hintergruende.js"]');
+        return s ? s.getAttribute('src').replace(/tacho-hintergruende\.js.*$/, '') : '';
+    })();
+    var hgGalerie = HG && HG.LISTE && HG.LISTE.length ? el('div', { klasse: 'dz-hg-galerie', role: 'group', 'aria-label': tx.hgSammlung }) : null;
+    if (hgGalerie) HG.LISTE.forEach(function (h) {
+        var name = LANG === 'en' ? h.en : h.de;
+        var k = el('button', { type: 'button', klasse: 'dz-hgk', 'data-hg': h.id, 'aria-pressed': 'false', title: name,
+            'aria-label': tx.hgKachel.replace('{n}', name), onclick: function () { hgWaehlen(h); } }, [
+            el('img', { src: hgBasis + h.datei, alt: '', loading: 'lazy', width: '480', height: '216' }),
+            el('span', { klasse: 'dz-hgk-schleier', style: 'background:' + h.schleier }),
+            el('span', { klasse: 'dz-hgk-ziffer', style: 'color:' + h.ziffern, text: '88' }),
+            el('span', { klasse: 'dz-hgk-name', text: name })]);
+        hgGalerie.appendChild(k);
+    });
+    function hgWaehlen(h) {
+        HG.laden(h.id, hgBasis, function (daten) {
+            if (!daten || daten.length > R.MAX_BILD) { melden(tx.hgFehler, true); return; }
+            merken();
+            var n = K.hintergrundAnwenden(design, h, daten);
+            hgAktiv = h.id; hgDaten = daten;
+            alles();
+            melden(tx.hgUebernommen + (LANG === 'en' ? h.en : h.de) + (n ? tx.hgFarben.replace('{n}', n) : '.'));
+        });
     }
 
     // ------------------------------------------------------------ Bearbeiten
@@ -828,21 +881,121 @@
         }
     }
     function bildLaden(f) {
-        if (!f || !/^image\/(png|jpeg)$/.test(f.type)) return;
-        var r = new FileReader();
+        if (!f || !/^image\/(png|jpeg|webp)$/.test(f.type)) { if (f) melden(tx.zFehler, true); return; }
+        var r = new FileReader();   // liest nur lokal; nichts geht ins Netz
         r.onload = function () {
             var im = new Image();
-            im.onload = function () {
-                var s = K.bildVerkleinern(im, document);
-                if (!s) { melden(tx.pngFehler, true); return; }
-                merken();
-                design.bild = s;
-                alles();
-            };
+            im.onload = function () { zuschneiden(im); };
+            im.onerror = function () { melden(tx.zFehler, true); };
             im.src = String(r.result);
         };
         r.readAsDataURL(f);
     }
+
+    /** Zuschneide-Dialog: Ausschnitt verschieben/zoomen (Maus, Finger, Tastatur), Helligkeit, zusätzlich abdunkeln, Größe live. */
+    var zDialog = null;
+    function zuschneiden(im) {
+        var iw = im.naturalWidth, ih = im.naturalHeight, A = R.BREITE / R.HOEHE;
+        var w0 = Math.min(iw, ih * A), h0 = w0 / A;
+        var z = { zoom: 1, mx: iw / 2, my: ih / 2, hell: 0, dunkel: 0, mit: true }, ergebnis = null, uhr = 0;
+        var arbeit = document.createElement('canvas'); arbeit.width = 480; arbeit.height = 216;
+        var vor = el('canvas', { klasse: 'dz-z-canvas', width: '960', height: '432', tabindex: '0', role: 'img', 'aria-label': tx.zBild + '. ' + tx.zZiehen });
+        var groesse = el('p', { klasse: 'dz-klein', 'aria-live': 'polite' });
+        var zoomR = el('input', { type: 'range', min: '100', max: '400', step: '5', value: '100' });
+        var hellR = el('input', { type: 'range', min: '-40', max: '60', step: '5', value: '0' });
+        var dunkelR = el('input', { type: 'range', min: '0', max: '60', step: '5', value: '0' });
+        var mitK = el('input', { type: 'checkbox', checked: '' });
+        var ok = knopf(tx.zUebernehmen, function () {
+            var e = K.bildKomprimieren(arbeit, document);
+            if (!e) { groesse.textContent = tx.zZuGross; return; }
+            merken(); design.bild = e.daten; hgAktiv = ''; zDialog.close(); alles();
+            melden(tx.zGroesse.replace('{a}', zahlText(e.zeichen)).replace('{b}', zahlText(R.MAX_BILD)).replace('{w}', e.breite).replace('{h}', e.hoehe).replace('{q}', e.qualitaet));
+        }, 'haupt');
+        if (!zDialog) { zDialog = el('dialog', { klasse: 'dz-dialog dz-z', 'aria-labelledby': 'dz-z-h' }); document.body.appendChild(zDialog); }
+        zDialog.innerHTML = '';
+        [el('h2', { id: 'dz-z-h', text: tx.zH }), el('p', { klasse: 'dz-klein', text: tx.zZiehen }), vor, groesse,
+            el('div', { klasse: 'dz-z-regler' }, [feld(tx.zZoom, zoomR), feld(tx.zHell, hellR), feld(tx.zSchleier, dunkelR)]),
+            el('label', { klasse: 'dz-schalter' }, [mitK, tx.zMit]), el('p', { klasse: 'dz-klein', text: tx.zSchleierInfo }),
+            el('p', { klasse: 'dz-privat', text: '🔒 ' + tx.zPrivat }),
+            el('div', { klasse: 'dz-reihe' }, [ok, knopf(tx.zAbbrechen, function () { zDialog.close(); })])].forEach(function (x) { zDialog.appendChild(x); });
+
+        function hex(f) { return [parseInt(f.slice(1, 3), 16), parseInt(f.slice(3, 5), 16), parseInt(f.slice(5, 7), 16)]; }
+        function grenzen() {
+            z.zoom = klemme(z.zoom, 1, 4);
+            var cw = w0 / z.zoom, ch = h0 / z.zoom;
+            z.mx = klemme(z.mx, cw / 2, iw - cw / 2); z.my = klemme(z.my, ch / 2, ih - ch / 2);
+            return { cw: cw, ch: ch };
+        }
+        function zeichnen() {
+            var g = grenzen(), a = arbeit.getContext('2d');
+            a.imageSmoothingQuality = 'high';
+            a.drawImage(im, z.mx - g.cw / 2, z.my - g.ch / 2, g.cw, g.ch, 0, 0, 480, 216);
+            if (z.hell || z.dunkel) {
+                var px = a.getImageData(0, 0, 480, 216), d = px.data, f = 1 + z.hell / 100, t = z.dunkel / 100, s = hex(design.hintergrund.farbe);
+                for (var i = 0; i < d.length; i += 4) for (var c = 0; c < 3; c++) d[i + c] = klemme(Math.round(d[i + c] * f * (1 - t) + s[c] * t), 0, 255);
+                a.putImageData(px, 0, 0);
+            }
+            var v = vor.getContext('2d');
+            v.drawImage(arbeit, 0, 0, 960, 432);
+            if (z.mit) {
+                var h = design.hintergrund;
+                v.globalAlpha = R.SCHLEIER;
+                if (h.art === 'verlauf') {
+                    var gr = h.richtung === 'waagrecht' ? v.createLinearGradient(0, 0, 960, 0) : v.createLinearGradient(0, 0, 0, 432);
+                    gr.addColorStop(0, h.farbe); gr.addColorStop(1, h.farbe2); v.fillStyle = gr;
+                } else v.fillStyle = h.farbe;
+                v.fillRect(0, 0, 960, 432);
+                v.globalAlpha = 1;
+            }
+            clearTimeout(uhr);
+            uhr = setTimeout(function () {
+                ergebnis = K.bildKomprimieren(arbeit, document);
+                groesse.textContent = ergebnis ? tx.zGroesse.replace('{a}', zahlText(ergebnis.zeichen)).replace('{b}', zahlText(R.MAX_BILD))
+                    .replace('{w}', ergebnis.breite).replace('{h}', ergebnis.hoehe).replace('{q}', ergebnis.qualitaet) : tx.zZuGross;
+                groesse.className = 'dz-klein ' + (ergebnis ? 'gut' : 'schlecht');
+                ok.disabled = !ergebnis;
+            }, 200);
+        }
+        function zoomSetzen(neu) { z.zoom = klemme(neu, 1, 4); zoomR.value = String(Math.round(z.zoom * 100)); zeichnen(); }
+        zoomR.addEventListener('input', function () { z.zoom = parseInt(zoomR.value, 10) / 100; zeichnen(); });
+        hellR.addEventListener('input', function () { z.hell = parseInt(hellR.value, 10); zeichnen(); });
+        dunkelR.addEventListener('input', function () { z.dunkel = parseInt(dunkelR.value, 10); zeichnen(); });
+        mitK.addEventListener('change', function () { z.mit = mitK.checked; zeichnen(); });
+        // Maus und Finger: ein Zeiger verschiebt, zwei Zeiger zoomen
+        var zeiger = {}, abstand = 0;
+        function bildProPunkt() { return (w0 / z.zoom) / vor.getBoundingClientRect().width; }
+        vor.addEventListener('pointerdown', function (ev) { zeiger[ev.pointerId] = { x: ev.clientX, y: ev.clientY }; vor.setPointerCapture(ev.pointerId); abstand = 0; });
+        vor.addEventListener('pointermove', function (ev) {
+            var p = zeiger[ev.pointerId]; if (!p) return;
+            var ids = Object.keys(zeiger);
+            if (ids.length === 1) {
+                var k = bildProPunkt();
+                z.mx -= (ev.clientX - p.x) * k; z.my -= (ev.clientY - p.y) * k;
+                p.x = ev.clientX; p.y = ev.clientY; zeichnen();
+            } else if (ids.length === 2) {
+                p.x = ev.clientX; p.y = ev.clientY;
+                var a = zeiger[ids[0]], b = zeiger[ids[1]], d = Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow(a.y - b.y, 2));
+                if (abstand) zoomSetzen(z.zoom * d / abstand);
+                abstand = d;
+            }
+        });
+        function los(ev) { delete zeiger[ev.pointerId]; abstand = 0; }
+        vor.addEventListener('pointerup', los); vor.addEventListener('pointercancel', los);
+        vor.addEventListener('wheel', function (ev) { ev.preventDefault(); zoomSetzen(z.zoom * Math.exp(-ev.deltaY * 0.0015)); }, { passive: false });
+        vor.addEventListener('keydown', function (ev) {
+            var g = grenzen(), schritt = g.cw * 0.05, k = ev.key;
+            if (k === 'ArrowLeft') z.mx -= schritt; else if (k === 'ArrowRight') z.mx += schritt;
+            else if (k === 'ArrowUp') z.my -= schritt; else if (k === 'ArrowDown') z.my += schritt;
+            else if (k === '+' || k === '=') { zoomSetzen(z.zoom * 1.1); ev.preventDefault(); return; }
+            else if (k === '-') { zoomSetzen(z.zoom / 1.1); ev.preventDefault(); return; }
+            else return;
+            ev.preventDefault(); zeichnen();
+        });
+        if (typeof zDialog.showModal === 'function') zDialog.showModal(); else zDialog.setAttribute('open', '');
+        zeichnen();
+        vor.focus();
+    }
+    function zahlText(n) { return LANG === 'en' ? n.toLocaleString('en-GB') : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
 
     // ------------------------------------------------------------ Beispielfahrt
 

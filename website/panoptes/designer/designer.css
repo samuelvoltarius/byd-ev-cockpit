@@ -84,3 +84,25 @@
 .dz-schritte{margin:8px 0 8px 1.2em;padding:0}.dz-schritte li{margin:.3em 0}
 .dz-code-gross{font:700 2rem/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-align:center}
 .dz-dialog .schlecht{color:var(--warn)}
+
+/* Fertige Hintergründe: Kacheln mit Schleier und Probeziffern wie im Tacho */
+.dz-hg-galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:6px 0 4px}
+.dz-hgk{position:relative;display:block;padding:0;border:2px solid var(--line-2);border-radius:10px;overflow:hidden;background:#05090D;cursor:pointer;aspect-ratio:1000/450}
+.dz-hgk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.dz-hgk-schleier{position:absolute;inset:0;opacity:.7}
+.dz-hgk-ziffer{position:absolute;left:0;right:0;top:14%;text-align:center;font:700 26px/1 var(--font-display,inherit)}
+.dz-hgk-name{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.55);text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-hgk:hover{border-color:var(--accent)}
+.dz-hgk:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.dz-hgk[aria-pressed=true]{border-color:#38BDF8;box-shadow:0 0 0 2px #38BDF8}
+/* Zuschneiden */
+.dz-z{max-width:min(760px,calc(100vw - 16px))}
+.dz-z-canvas{display:block;width:100%;height:auto;aspect-ratio:1000/450;border-radius:10px;border:1px solid var(--line-2);touch-action:none;cursor:grab;background:#05090D}
+.dz-z-canvas:active{cursor:grabbing}
+.dz-z-canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.dz-z-regler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.dz-z-regler{grid-template-columns:1fr}}
+.dz-z-regler input[type=range]{width:100%;min-height:32px;accent-color:var(--accent)}
+.dz-privat{border-left:3px solid var(--accent);padding:4px 10px;margin:8px 0;font-size:14px}
+.dz-klein.gut{color:var(--ok)}.dz-klein.schlecht{color:var(--warn)}

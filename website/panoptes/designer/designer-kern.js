@@ -287,6 +287,62 @@
         return null;
     }
 
+    /**
+     * Fertigen Hintergrund (tacho-hintergruende.js) übernehmen: Bild, Schleier = Hintergrundfarbe (einfarbig, Form bleibt) und
+     * nur die Farben, die darauf nicht lesbar wären, auf die vorgeschlagene Ziffernfarbe. Gibt die Zahl geänderter Farben zurück.
+     */
+    var FARB_FELDER = ['farbe', 'akzent', 'akzent2', 'zonenfarbe', 'randfarbe'];
+    function hintergrundAnwenden(d, h, daten) {
+        d.bild = daten;
+        d.hintergrund.art = 'farbe';
+        d.hintergrund.farbe = h.schleier;
+        return lesbarMachen(d, h.ziffern);
+    }
+    /** Jedes Farbfeld eines Elements, das gegen den Hintergrund (mit Bild: schlechtester Fall) nicht reicht, wird zu `ziel`. */
+    function lesbarMachen(d, ziel) {
+        var n = 0;
+        for (var i = 0; i < d.elemente.length; i++) {
+            var e = d.elemente[i], k = T.kontrastElement(d, i);
+            if (k === null || k >= R.MIN_KONTRAST) continue;
+            for (var f = 0; f < FARB_FELDER.length; f++) {
+                var feld = FARB_FELDER[f];
+                if (typeof e[feld] !== 'string') continue;
+                // Feld allein prüfen: alle anderen Farbfelder auf das Ziel, nur dieses wie es ist
+                var probe = {}, x;
+                for (x in e) if (e.hasOwnProperty(x)) probe[x] = FARB_FELDER.indexOf(x) >= 0 && x !== feld && typeof e[x] === 'string' ? ziel : e[x];
+                var kopie = { hintergrund: d.hintergrund, bild: d.bild, elemente: d.elemente.slice() };
+                kopie.elemente[i] = probe;
+                var kp = T.kontrastElement(kopie, i);
+                if (kp !== null && kp < R.MIN_KONTRAST) { e[feld] = ziel; n++; }
+            }
+        }
+        return n;
+    }
+
+    /**
+     * Fertig zugeschnittenes Bild (Canvas, beliebige Größe im Seitenverhältnis 1000 × 450) so als JPEG speichern, dass es
+     * unter MAX_BILD Zeichen passt: erst die beste Qualität in 480 × 216, sonst kleiner. Ergebnis { daten, zeichen, qualitaet,
+     * breite, hoehe } oder null. Nur im Browser; nichts geht ins Netz.
+     */
+    function bildKomprimieren(quelle, doc) {
+        var w = Math.min(480, quelle.width), h = Math.round(w * quelle.height / quelle.width);
+        var c = doc.createElement('canvas');
+        for (var stufe = 0; stufe < 6; stufe++) {
+            c.width = w; c.height = h;
+            var g = c.getContext('2d');
+            g.imageSmoothingQuality = 'high';
+            g.drawImage(quelle, 0, 0, w, h);
+            for (var q = 92; q >= 40; q -= 4) {
+                var s = c.toDataURL('image/jpeg', q / 100);
+                if (s.indexOf('data:image/jpeg;base64,') === 0 && s.length <= R.MAX_BILD) {
+                    return { daten: s, zeichen: s.length, qualitaet: q, breite: w, hoehe: h };
+                }
+            }
+            w = Math.max(48, Math.round(w * 0.85)); h = Math.round(w * quelle.height / quelle.width);
+        }
+        return null;
+    }
+
     // ------------------------------------------------------------ Warnungen in Worten
 
     var WARN = {
@@ -352,6 +408,9 @@
         farbschema: farbschema,
         fahrt: fahrt,
         bildVerkleinern: bildVerkleinern,
+        bildKomprimieren: bildKomprimieren,
+        hintergrundAnwenden: hintergrundAnwenden,
+        lesbarMachen: lesbarMachen,
         warnText: warnText
     };
 });
