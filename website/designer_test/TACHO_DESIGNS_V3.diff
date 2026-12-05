@@ -321,7 +321,7 @@
          return k;
      }
  
-@@ -1628,6 +1783,89 @@
+@@ -1628,6 +1783,95 @@
      /** Fertig geprüftes Design zu einer Wahl (für Vorschau und Seite). */
      function abschnitteDesign(roh) { return pruefeFrei(abschnitteFrei(abschnittePruefen(roh).wahl)).eigen; }
  
@@ -398,10 +398,16 @@
 +    }
 +
 +    /** Kamera-Feld: Rahmen und ein gedämpftes Kamerazeichen; das Bild legt die Tacho-Ansicht genau hier hinein. */
-+    function kameraZeichnen(c, e) {
++    function kameraZeichnen(c, e, d) {
 +        var r = e.rahmen || 0, g = Math.min(e.b, e.h) * 0.14, cx = e.x + e.b / 2, cy = e.y + e.h / 2;
 +        c.save();
 +        if (r > 0) { c.strokeStyle = e.akzent; c.lineWidth = r; rund(c, e.x + r / 2, e.y + r / 2, e.b - r, e.h - r, Math.min(e.b, e.h) * 0.06); c.stroke(); }
++        if (d && d.ansicht) {
++            // Kamerabild läuft: Feld innen schwarz, das Bild legt die Tacho-Ansicht genau darüber (ansichtBereich)
++            c.fillStyle = '#000000'; c.fillRect(e.x + r, e.y + r, e.b - 2 * r, e.h - 2 * r);
++            c.restore();
++            return;
++        }
 +        c.globalAlpha = 0.45; c.strokeStyle = e.farbe; c.lineWidth = Math.max(2, g * 0.14); c.lineJoin = 'round';
 +        rund(c, cx - g * 1.2, cy - g * 0.7, g * 1.7, g * 1.4, g * 0.2); c.stroke();
 +        c.beginPath(); c.moveTo(cx + g * 0.5, cy - g * 0.2); c.lineTo(cx + g * 1.2, cy - g * 0.6); c.lineTo(cx + g * 1.2, cy + g * 0.6); c.lineTo(cx + g * 0.5, cy + g * 0.2); c.stroke();
@@ -411,7 +417,7 @@
      function elementZeichnen(c, e, d, jetzt) {
          var fam = schriftFam(e.schrift);
          switch (e.typ) {
-@@ -1665,8 +1903,19 @@
+@@ -1665,8 +1909,19 @@
                  return;
              }
              case 'flaeche':
@@ -428,13 +434,37 @@
 +            case 'symbol': symbolZeichnen(c, e); return;
 +            case 'text': textBox(c, wort('w_' + e.wort).toUpperCase(), '', e.x, e.y, e.b, e.h, e.farbe, fam, e.ausrichtung); return;
 +            case 'modus': textBox(c, d.fahrmodus && E.MODI.indexOf(d.fahrmodus) >= 0 ? wort('m_' + d.fahrmodus).toUpperCase() : '–', '', e.x, e.y, e.b, e.h, e.farbe, fam, e.ausrichtung); return;
-+            case 'kamera': kameraZeichnen(c, e); return;
++            case 'kamera': kameraZeichnen(c, e, d); return;
              case 'verlauf': {
                  c.save();
                  var gr = e.richtung === 'senkrecht' ? c.createLinearGradient(0, e.y, 0, e.y + e.h) : c.createLinearGradient(e.x, 0, e.x + e.b, 0);
-@@ -1770,12 +2019,12 @@
+@@ -1745,6 +2000,20 @@
+     // und lässt darüber das Feld ansichtBereich(w, h) frei (schwarz). Das Kamera-/Videobild legt tacho-ansichten.js
+     // als eigenes Element genau über dieses Feld; Tempo bleibt immer sichtbar. Das Design selbst bleibt gewählt.
+ 
++    /** v3: Kamera-Feld des gezeigten freien Designs (oder null). */
++    function kameraElement(e) {
++        if (!frei(e) || !e.elemente) return null;
++        for (var i = 0; i < e.elemente.length; i++) if (e.elemente[i] && e.elemente[i].typ === 'kamera') return e.elemente[i];
++        return null;
++    }
++    /** Rechteck des Kamera-Felds in CSS-Pixeln des Canvas, innen am Rahmen; null ohne Kamera-Feld. */
++    function kameraBereich(e, w, h) {
++        var k = kameraElement(e);
++        if (!k) return null;
++        var s = Math.min(w / E.BREITE, h / E.HOEHE), ox = (w - E.BREITE * s) / 2, oy = (h - E.HOEHE * s) / 2, r = k.rahmen || 0;
++        return { x: ox + (k.x + r) * s, y: oy + (k.y + r) * s, w: (k.b - 2 * r) * s, h: (k.h - 2 * r) * s };
++    }
++
+     function leisteHoehe(w, h) { return Math.round(Math.min(h, w / 2.2) * 0.22); }
+ 
+     /** Freies Feld für eine Ansicht in CSS-Pixeln der Zeichenfläche: {x, y, w, h}. */
+@@ -1768,14 +2037,14 @@
+         var dsg = design(d.design);
+         // Einheit: 1 u = 1 % der Höhe, aber nie breiter als das Bild bei 2,2:1 trägt.
          var u = Math.min(h, w / 2.2) / 100;
-         if (d.ansicht) {
+-        if (d.ansicht) {
++        if (d.ansicht && !(dsg === EIGEN && kameraElement(d.eigen))) {
              var ath = dsg === ABSCHNITTE ? freiThema(d.abschnitte || abschnitteDesign(null))
 -                : dsg !== EIGEN ? THEMEN[dsg] : d.eigen && d.eigen.version === E.VERSION_FREI ? freiThema(d.eigen)
 +                : dsg !== EIGEN ? THEMEN[dsg] : d.eigen && frei(d.eigen) ? freiThema(d.eigen)
@@ -447,7 +477,7 @@
          if (dsg === ABSCHNITTE) { zeichneFrei(c, w, h, d.abschnitte || abschnitteDesign(null), d, jetzt); return; }
          if (dsg === EIGEN) { zeichneEigen(c, w, h, u, d.eigen, d, st, jetzt); return; }
          var th = THEMEN[dsg];
-@@ -1869,7 +2118,7 @@
+@@ -1869,7 +2138,7 @@
                  else d.karteBild.src = karteSrc;
              } else karteSrc = null;
              var schl = ['kmh', 'kw', 'soc', 'reichweiteKm', 'gang', 'aussenC', 'kmStand', 'navi', 'karteQuelle', 'karteBild',
@@ -456,7 +486,7 @@
              for (var i = 0; i < schl.length; i++) {
                  var n = schl[i];
                  ziel[n] = d[n];
-@@ -1891,7 +2140,7 @@
+@@ -1891,7 +2160,7 @@
           */
          function stand() {
              var e = anz.design === EIGEN ? anz.eigen : null, app = false, i;
@@ -465,7 +495,20 @@
                  for (i = 0; i < e.elemente.length; i++) if (e.elemente[i] && e.elemente[i].typ === 'app') app = true;
              }
              return { design: anz.design, eigenStand: e ? eigenStand : '', app: app };
-@@ -1936,6 +2185,7 @@
+@@ -1910,7 +2179,11 @@
+             /** 0.1.42 Einhängestelle „Ansicht“ (T3): an = nur Leiste unten, Feld darüber frei. */
+             ansicht: function (an) { anz.ansicht = !!an; neu = true; },
+             /** Freies Feld {x, y, w, h} in CSS-Pixeln des Canvas (gilt, solange die Ansicht an ist). */
+-            ansichtBereich: function () { groesse(); return ansichtBereich(w, h); },
++            ansichtBereich: function () {
++                groesse();
++                var kb = anz.design === EIGEN ? kameraBereich(anz.eigen, w, h) : null;   // v3: Bild nur im Kamera-Feld des Designs
++                return kb || ansichtBereich(w, h);
++            },
+             jetztZeichnen: function () {
+                 for (var i = 0; i < GLEITEND.length; i++) anz[GLEITEND[i]] = ziel[GLEITEND[i]];
+                 groesse();
+@@ -1936,6 +2209,7 @@
              kmh: kmh, kw: kw, soc: 64, reichweiteKm: 287, gang: 'D', aussenC: 14, kmStand: 18342,
              // 0.1.43.28: Beispielwerte der neuen Elemente (Warnungen nur mit ?warn=1 in tacho-ansicht.html)
              reifen: [2.4, 2.4, 2.3, 2.4], verbrauch: { fahrt: 14.8, gleitend: 15.6, auto: 16.1 }, limit: 50,
@@ -473,13 +516,23 @@
              medien: { titel: 'Morgenlicht', interpret: 'Die Grazer Band' },
              navi: { typ: 10, distanzM: dist, restM: 12400, restS: 900, richtung: 'NO', kurs: 35, skizze: sk },
              // Vorschau zeigt die Karte nur mit der Quelle, die auch im Auto gilt (T1)
-@@ -1982,19 +2232,23 @@
+@@ -1982,19 +2256,33 @@
          zuElementen: zuElementen,
          mischeHex: mischeHex,
          elementPruefen: elementPruefen,
 +        // v3 (05.12.2026): Braucht ein Design Version 3?
 +        istV3: function (e) { return istV3((e && e.elemente) || []); },
          // 0.1.43.9 (T2) App-Fenster: überdeckt der Kasten die Geschwindigkeit? (Editor warnt vor dem Speichern)
++        // v3: Pflicht-Tempo (nur rund/zahl) und Kamera-Feld über der Geschwindigkeit (Editor warnt vor dem Speichern)
++        istTempo: istTempo,
++        kameraUeberTempo: function (e) {
++            var el = (e && e.elemente) || [], a = null, i;
++            for (i = 0; i < el.length; i++) if (el[i].typ === 'kamera') { a = el[i]; break; }
++            if (!a) return false;
++            for (i = 0; i < el.length; i++) if (istTempo(el[i]) && ueberlappt(a, el[i])) return true;
++            return false;
++        },
++        kameraBereich: kameraBereich,
          appUeberTempo: function (e) {
              var el = e.elemente || [], a = null, i;
              for (i = 0; i < el.length; i++) if (el[i].typ === 'app') { a = el[i]; break; }

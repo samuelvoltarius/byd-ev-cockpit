@@ -1856,10 +1856,16 @@
     }
 
     /** Kamera-Feld: Rahmen und ein gedämpftes Kamerazeichen; das Bild legt die Tacho-Ansicht genau hier hinein. */
-    function kameraZeichnen(c, e) {
+    function kameraZeichnen(c, e, d) {
         var r = e.rahmen || 0, g = Math.min(e.b, e.h) * 0.14, cx = e.x + e.b / 2, cy = e.y + e.h / 2;
         c.save();
         if (r > 0) { c.strokeStyle = e.akzent; c.lineWidth = r; rund(c, e.x + r / 2, e.y + r / 2, e.b - r, e.h - r, Math.min(e.b, e.h) * 0.06); c.stroke(); }
+        if (d && d.ansicht) {
+            // Kamerabild läuft: Feld innen schwarz, das Bild legt die Tacho-Ansicht genau darüber (ansichtBereich)
+            c.fillStyle = '#000000'; c.fillRect(e.x + r, e.y + r, e.b - 2 * r, e.h - 2 * r);
+            c.restore();
+            return;
+        }
         c.globalAlpha = 0.45; c.strokeStyle = e.farbe; c.lineWidth = Math.max(2, g * 0.14); c.lineJoin = 'round';
         rund(c, cx - g * 1.2, cy - g * 0.7, g * 1.7, g * 1.4, g * 0.2); c.stroke();
         c.beginPath(); c.moveTo(cx + g * 0.5, cy - g * 0.2); c.lineTo(cx + g * 1.2, cy - g * 0.6); c.lineTo(cx + g * 1.2, cy + g * 0.6); c.lineTo(cx + g * 0.5, cy + g * 0.2); c.stroke();
@@ -1915,7 +1921,7 @@
             case 'symbol': symbolZeichnen(c, e); return;
             case 'text': textBox(c, wort('w_' + e.wort).toUpperCase(), '', e.x, e.y, e.b, e.h, e.farbe, fam, e.ausrichtung); return;
             case 'modus': textBox(c, d.fahrmodus && E.MODI.indexOf(d.fahrmodus) >= 0 ? wort('m_' + d.fahrmodus).toUpperCase() : '–', '', e.x, e.y, e.b, e.h, e.farbe, fam, e.ausrichtung); return;
-            case 'kamera': kameraZeichnen(c, e); return;
+            case 'kamera': kameraZeichnen(c, e, d); return;
             case 'verlauf': {
                 c.save();
                 var gr = e.richtung === 'senkrecht' ? c.createLinearGradient(0, e.y, 0, e.y + e.h) : c.createLinearGradient(e.x, 0, e.x + e.b, 0);
@@ -1994,6 +2000,20 @@
     // und lässt darüber das Feld ansichtBereich(w, h) frei (schwarz). Das Kamera-/Videobild legt tacho-ansichten.js
     // als eigenes Element genau über dieses Feld; Tempo bleibt immer sichtbar. Das Design selbst bleibt gewählt.
 
+    /** v3: Kamera-Feld des gezeigten freien Designs (oder null). */
+    function kameraElement(e) {
+        if (!frei(e) || !e.elemente) return null;
+        for (var i = 0; i < e.elemente.length; i++) if (e.elemente[i] && e.elemente[i].typ === 'kamera') return e.elemente[i];
+        return null;
+    }
+    /** Rechteck des Kamera-Felds in CSS-Pixeln des Canvas, innen am Rahmen; null ohne Kamera-Feld. */
+    function kameraBereich(e, w, h) {
+        var k = kameraElement(e);
+        if (!k) return null;
+        var s = Math.min(w / E.BREITE, h / E.HOEHE), ox = (w - E.BREITE * s) / 2, oy = (h - E.HOEHE * s) / 2, r = k.rahmen || 0;
+        return { x: ox + (k.x + r) * s, y: oy + (k.y + r) * s, w: (k.b - 2 * r) * s, h: (k.h - 2 * r) * s };
+    }
+
     function leisteHoehe(w, h) { return Math.round(Math.min(h, w / 2.2) * 0.22); }
 
     /** Freies Feld für eine Ansicht in CSS-Pixeln der Zeichenfläche: {x, y, w, h}. */
@@ -2017,7 +2037,7 @@
         var dsg = design(d.design);
         // Einheit: 1 u = 1 % der Höhe, aber nie breiter als das Bild bei 2,2:1 trägt.
         var u = Math.min(h, w / 2.2) / 100;
-        if (d.ansicht) {
+        if (d.ansicht && !(dsg === EIGEN && kameraElement(d.eigen))) {
             var ath = dsg === ABSCHNITTE ? freiThema(d.abschnitte || abschnitteDesign(null))
                 : dsg !== EIGEN ? THEMEN[dsg] : d.eigen && frei(d.eigen) ? freiThema(d.eigen)
                 : eigenThema(d.eigen && d.eigen.farben ? d.eigen : standardEigen());
@@ -2159,7 +2179,11 @@
             /** 0.1.42 Einhängestelle „Ansicht“ (T3): an = nur Leiste unten, Feld darüber frei. */
             ansicht: function (an) { anz.ansicht = !!an; neu = true; },
             /** Freies Feld {x, y, w, h} in CSS-Pixeln des Canvas (gilt, solange die Ansicht an ist). */
-            ansichtBereich: function () { groesse(); return ansichtBereich(w, h); },
+            ansichtBereich: function () {
+                groesse();
+                var kb = anz.design === EIGEN ? kameraBereich(anz.eigen, w, h) : null;   // v3: Bild nur im Kamera-Feld des Designs
+                return kb || ansichtBereich(w, h);
+            },
             jetztZeichnen: function () {
                 for (var i = 0; i < GLEITEND.length; i++) anz[GLEITEND[i]] = ziel[GLEITEND[i]];
                 groesse();
@@ -2235,6 +2259,16 @@
         // v3 (05.12.2026): Braucht ein Design Version 3?
         istV3: function (e) { return istV3((e && e.elemente) || []); },
         // 0.1.43.9 (T2) App-Fenster: überdeckt der Kasten die Geschwindigkeit? (Editor warnt vor dem Speichern)
+        // v3: Pflicht-Tempo (nur rund/zahl) und Kamera-Feld über der Geschwindigkeit (Editor warnt vor dem Speichern)
+        istTempo: istTempo,
+        kameraUeberTempo: function (e) {
+            var el = (e && e.elemente) || [], a = null, i;
+            for (i = 0; i < el.length; i++) if (el[i].typ === 'kamera') { a = el[i]; break; }
+            if (!a) return false;
+            for (i = 0; i < el.length; i++) if (istTempo(el[i]) && ueberlappt(a, el[i])) return true;
+            return false;
+        },
+        kameraBereich: kameraBereich,
         appUeberTempo: function (e) {
             var el = e.elemente || [], a = null, i;
             for (i = 0; i < el.length; i++) if (el[i].typ === 'app') { a = el[i]; break; }
