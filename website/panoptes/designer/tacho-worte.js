@@ -1,4 +1,4 @@
-/* Wörter im Tacho-Bild (Panoptes 6361f7d7b, web/i18n/<sprache>.json, Abschnitt "tacho_bild").
+/* Wörter im Tacho-Bild (Panoptes e9f9a39c7, web/i18n/<sprache>.json, Abschnitt "tacho_bild").
    Erzeugt von website/designer_test/app_uebernehmen.js, nicht von Hand ändern. */
 window.PanoptesTachoWorte = {
  "de": {
@@ -71,7 +71,7 @@ window.PanoptesTachoWorte = {
   "m_normal": "Normal",
   "m_sport": "Sport",
   "m_schnee": "Snow",
-  "ausfahrt": ". exit",
+  "ausfahrt": "{n_en} exit",
   "blitzer": "Speed camera",
   "waechter_n": "{0} recordings",
   "waechter_1": "1 recording",

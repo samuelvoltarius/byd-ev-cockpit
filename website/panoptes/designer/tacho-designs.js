@@ -698,6 +698,10 @@
         RICHTUNGEN: ['waagrecht', 'senkrecht'],
         AUSRICHTUNGEN: ['links', 'mitte', 'rechts'],
         HG_ARTEN: ['farbe', 'verlauf'],
+        // 0.1.43.31 Hintergrund-Vorlagen (Designer-Kit Satz 1, tacho-hintergruende.js; Kern TachoHintergruende.NAMEN gleich).
+        // Namen nie umbenennen oder neu belegen, neue hinten anhängen.
+        HG_VORLAGEN: ['carbon', 'metall', 'leder', 'riffelblech', 'granit', 'holz', 'hoehenlinien', 'berge', 'sterne', 'nachtstrasse',
+            'aurora', 'nebel', 'hexagon', 'rennstreifen', 'retro', 'punktraster', 'wellen', 'platine', 'facetten', 'dunkelblau'],
         // Stil-Paket (05.12.2026, Alfred nach DashArc-Vergleich: „alles einbauen was uns fehlt“), alles statisch, Format v3:
         // leuchten 1–3 (ruhiger Schein), rund.stil metall + rund.striche fein, Schrift sport (kursiv, fett), Hintergrund-Form
         // kombi (Umriss eines Kombi-Instruments), flaeche.schraeg (schräge Kachel), reifen.form auto (Auto-Draufsicht).
@@ -1226,8 +1230,23 @@
         return m;
     }
 
-    /** Prüft ein Design der Version 2. Ergebnis wie pruefeEigen: { eigen, warnungen }. */
-    function pruefeFrei(roh) {
+    /**
+     * 0.1.43.31 Hintergrund-Vorlagen: gebündelte Bilder als data-URL je Name (hintergrundBilder setzt sie, z. B. nach dem
+     * Laden mit PanoptesTachoHintergruende.laden). Ohne Bild bleibt eine Vorlage unbekannt und fällt still weg.
+     */
+    var HG_BILDER = {}, HG_VORLAGE_RE = /^[a-z0-9-]{2,30}$/;
+    function hgVorlage(v) { return typeof v === 'string' && HG_VORLAGE_RE.test(v) && E.HG_VORLAGEN.indexOf(v) >= 0 ? v : null; }
+    function hintergrundBilder(m) {
+        for (var k in m) if (Object.prototype.hasOwnProperty.call(m, k) && hgVorlage(k) && typeof m[k] === 'string') HG_BILDER[k] = m[k];
+    }
+
+    /**
+     * Prüft ein Design der Version 2. Ergebnis wie pruefeEigen: { eigen, warnungen }.
+     * 0.1.43.31: vorlagenBild (optional) = Bild der genannten Hintergrund-Vorlage, sonst aus hintergrundBilder. Regeln wie
+     * TachoFrei: eigenes Bild gewinnt; sonst kommt das Vorlagen-Bild VOR der Prüfung als bild hinein; fällt das Bild weg
+     * (ungültig, bild_kontrast), fällt auch die Vorlage weg; die Version ändert sich nicht.
+     */
+    function pruefeFrei(roh, vorlagenBild) {
         var warn = [], i;
         var rh = roh.hintergrund && typeof roh.hintergrund === 'object' ? roh.hintergrund : null;
         var hg = {
@@ -1237,8 +1256,12 @@
             richtung: liste2(rh ? rh.richtung : '', E.RICHTUNGEN, 'senkrecht')
         };
         if (liste2(rh ? rh.form : '', E.HG_FORMEN, 'rechteck') === 'kombi') hg.form = 'kombi';
-        var bild = null;
-        if (typeof roh.bild === 'string' && roh.bild.length > 0) { if (bildOk(roh.bild)) bild = roh.bild; else warn.push('bild_ungueltig'); }
+        var bild = null, rb = roh.bild, vorlage = hgVorlage(rh ? rh.vorlage : null);
+        if (vorlage && !(typeof rb === 'string' && rb.length > 0)) {
+            var vb = typeof vorlagenBild === 'string' && vorlagenBild ? vorlagenBild : HG_BILDER[vorlage];
+            if (typeof vb === 'string' && vb) rb = vb; else vorlage = null;
+        }
+        if (typeof rb === 'string' && rb.length > 0) { if (bildOk(rb)) bild = rb; else warn.push('bild_ungueltig'); }
         var re = Object.prototype.toString.call(roh.elemente) === '[object Array]' ? roh.elemente : [], el = [];
         if (re.length > E.MAX_ELEMENTE) warn.push('zu_viele');
         for (i = 0; i < re.length && el.length < E.MAX_ELEMENTE; i++) {
@@ -1319,6 +1342,7 @@
         if (kw) warn.push('kontrast');
         var o = { format: E.FORMAT, version: istV3(el) || hg.form ? E.VERSION_V3 : E.VERSION_FREI, basis: liste2(roh.basis, DESIGNS, 'klar'), hintergrund: hg };
         if (bild) o.bild = bild;
+        if (vorlage && bild) hg.vorlage = vorlage;
         o.elemente = el;
         return { eigen: o, warnungen: warn };
     }
@@ -1803,7 +1827,7 @@
         text(c, passend(c, entfernung(n.distanzM), br), x, e.y + e.h * 0.3, px, e.farbe, { ausrichtung: al, gewicht: '700', familie: fam });
         // Zweite Zeile: Ausfahrt im Kreisverkehr und Straßenname (beides nur, wenn bekannt)
         var z2 = [];
-        if (zahl(n.ausfahrt) && n.ausfahrt > 0) z2.push(n.ausfahrt + wort('ausfahrt'));
+        if (zahl(n.ausfahrt) && n.ausfahrt > 0) z2.push(ausfahrtText(Math.round(n.ausfahrt)));
         if (typeof n.strasse === 'string' && n.strasse) z2.push(n.strasse);
         if (z2.length) {
             c.font = '600 ' + Math.round(px * 0.58) + 'px ' + fam;
@@ -1842,6 +1866,14 @@
     }
 
     /** 0.1.43.30: Text mit Zahl („{0} Aufnahmen“). */
+    /** Kreisverkehr-Ausfahrt: Wort mit {n_en} (englische Ordnungszahl 1st/2nd/3rd/4th) oder {n} (Zahl);
+     *  ohne Platzhalter wie bisher Zahl + Wort ("2. Ausfahrt", "2e sortie"). */
+    function ordnungEn(n) { var h = n % 100, z = n % 10; return n + (h >= 11 && h <= 13 ? 'th' : z === 1 ? 'st' : z === 2 ? 'nd' : z === 3 ? 'rd' : 'th'); }
+    function ausfahrtText(n) {
+        var w = wort('ausfahrt');
+        if (w.indexOf('{n_en}') >= 0 || w.indexOf('{n}') >= 0) return w.replace('{n_en}', ordnungEn(n)).replace('{n}', String(n));
+        return n + w;
+    }
     function wortN(k1, kn, n) { return n === 1 ? wort(k1) : wort(kn).replace('{0}', String(n)); }
 
     /** Kleines Schild (Wächter-Zeichen), ruhig, ohne Bewegung. */
@@ -2597,6 +2629,9 @@
         kontrast: kontrast,
         // 0.1.44 (E1) freier Editor
         pruefeFrei: pruefeFrei,
+        // 0.1.43.31 Hintergrund-Vorlagen
+        hintergrundBilder: hintergrundBilder,
+        hgVorlage: hgVorlage,
         // 0.1.43.28 (Punkt 3) „3 Abschnitte“ (Regeln wie TachoAbschnitte.java)
         ABSCHNITTE: ABSCHNITTE,
         ABSCHNITTE_WAHL: AB.WAHL.slice(),

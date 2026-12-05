@@ -13,7 +13,8 @@ const path = require('path');
 const assert = require('assert');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
-const { lade, DESIGNER } = require('./lade');
+const { lade, ladeAlt030, DESIGNER } = require('./lade');
+const T030 = ladeAlt030();   // so prüft ein Auto mit Panoptes 0.1.43.30
 const { T, K } = lade();
 const R = T.REGELN;
 
@@ -377,7 +378,7 @@ test('Vorlage: Datei hat Bild UND Namen; Panoptes 0.1.43.30 (pruefeFrei) lässt 
         assert.strictEqual(ex.eigen.hintergrund.vorlage, h.id);
         assert.strictEqual(ex.eigen.bild, hgDaten(h));
         assert.strictEqual(ex.eigen.version, 2, 'Vorlage ändert die Version nicht');
-        const alt = rein(T.pruefeFrei(JSON.parse(ex.text)));
+        const alt = rein(T030.pruefeFrei(JSON.parse(ex.text)));
         assert.deepStrictEqual(alt.warnungen, [], h.id);
         assert.strictEqual(alt.eigen.hintergrund.vorlage, undefined, h.id + ': 0.1.43.30 kennt das Feld nicht');
         assert.strictEqual(alt.eigen.bild, ex.eigen.bild, h.id + ': Bild bleibt in 0.1.43.30');
@@ -405,7 +406,7 @@ test('Vorlage im Link: nur der Name geht mit, passt in den QR; mit Bild aus der 
             assert.deepStrictEqual(rein(g.warnungen), [], h.id + ' auf ' + f);
             assert.deepStrictEqual(rein(g.eigen), rein(ex.eigen), h.id + ' auf ' + f + ': Rückweg');
             // Empfänger ohne Sammlung (Panoptes 0.1.43.30): Farbe, kein Bild, keine Warnung (lesbar auch ohne Bild)
-            const alt = rein(T.pruefeFrei(JSON.parse(text)));
+            const alt = rein(T030.pruefeFrei(JSON.parse(text)));
             assert.deepStrictEqual(alt.warnungen, [], h.id + ' auf ' + f + ': 0.1.43.30');
             assert.strictEqual(alt.eigen.bild, undefined);
             n++;
@@ -444,7 +445,7 @@ test('Vertragsfälle Hintergrund-Vorlagen für die App (tacho-hg-vorlage-faelle.
         if (aus.bild) aus.bild = 'sha256:' + crypto.createHash('sha256').update(aus.bild).digest('hex');
         assert.deepStrictEqual(aus, f.aus_031, f.name + ' (ab 0.1.43.31)');
         assert.deepStrictEqual(rein(g.warnungen), f.warnungen_031, f.name);
-        const alt = rein(T.pruefeFrei(f.ein));
+        const alt = rein(T030.pruefeFrei(f.ein));
         if (alt.eigen.bild) alt.eigen.bild = 'sha256:' + crypto.createHash('sha256').update(alt.eigen.bild).digest('hex');
         assert.deepStrictEqual(alt.eigen, f.aus_030, f.name + ' (0.1.43.30)');
     }
