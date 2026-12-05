@@ -2,22 +2,20 @@
  * Test des Tacho-Designer-Kits: exportierte Designs gegen die Prüfregeln der App.
  * Aufruf: node website/designer_test/test_tacho_designer.js   (Exit 0 = alles gut)
  *
- * Geprüft wird mit tacho-designs.js aus Panoptes v0.1.43.29 (unverändert, Prüfsumme fest) und dem Weg, den
+ * Geprüft wird mit tacho-designs.js aus Panoptes v0.1.43.29 plus Erweiterung v3 (TACHO_DESIGNS_V3.diff) und dem Weg, den
  * tacho-gestalten.js beim Datei-Import geht (lokal(): Länge, JSON, format, version, pruefeEigen → pruefeFrei).
  * Die gemeinsamen Vertragsfälle der App (tacho-frei-faelle.json, tacho-frei-app-faelle.json, dieselben wie im
- * Java-Test TachoFreiTest) belegen, dass die Kopie hier genauso prüft wie der Kern im Auto.
+ * Java-Test TachoFreiTest) belegen, dass v2 unverändert geprüft wird; tacho-v3-faelle.json ist der Vertrag für die App (v3).
  */
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 const assert = require('assert');
 const { execFileSync } = require('child_process');
 const { lade, DESIGNER } = require('./lade');
 const { T, K } = lade();
 const R = T.REGELN;
 
-const SHA_V014329 = '43e609d1cfa23ace190afcb2e022498c11baf8848a2a05fbfbd0217c7ef1739b';
 let n = 0, fehl = 0;
 function test(name, f) {
     n++;
@@ -31,21 +29,36 @@ const beispiele = fs.readdirSync(path.join(DESIGNER, 'beispiele')).filter((f) =>
 
 // ---- Renderer = App
 
-test('tacho-designs.js ist unverändert aus Panoptes v0.1.43.29', () => {
-    const sha = crypto.createHash('sha256').update(lf(fs.readFileSync(path.join(DESIGNER, 'tacho-designs.js')))).digest('hex');
-    assert.strictEqual(sha, SHA_V014329);
-});
-
-test('gleicher Stand wie im Panoptes-Repo (nur wenn F:/surfmate da ist)', () => {
+test('tacho-designs.js = Panoptes v0.1.43.29 + Erweiterung v3 (TACHO_DESIGNS_V3.diff), nur wenn F:/surfmate da ist', () => {
     const repo = process.env.SURFMATE_REPO || 'F:/surfmate';
     if (!fs.existsSync(repo)) { console.log('     (übersprungen: kein Panoptes-Repo)'); return; }
-    const app = execFileSync('git', ['-C', repo, 'show', 'v0.1.43.29:app/src/main/assets/web/shared/tacho-designs.js']);
-    assert.ok(lf(app).equals(lf(fs.readFileSync(path.join(DESIGNER, 'tacho-designs.js')))), 'Datei weicht vom Tag ab');
+    const alt = lf(execFileSync('git', ['-C', repo, 'show', 'v0.1.43.29:app/src/main/assets/web/shared/tacho-designs.js'])).toString('utf8');
+    const neu = lf(fs.readFileSync(path.join(DESIGNER, 'tacho-designs.js'))).toString('utf8');
+    // Diff anwenden (einfacher Unified-Diff-Leser): Ergebnis muss die Datei hier sein
+    const NL = String.fromCharCode(10);
+    const diff = lf(fs.readFileSync(path.join(__dirname, 'TACHO_DESIGNS_V3.diff'))).toString('utf8').split(NL);
+    const a = alt.split(NL), o = [];
+    let pos = 0;
+    for (let i = 0; i < diff.length; i++) {
+        const m = /^@@ -(\d+)(?:,\d+)? \+\d+(?:,\d+)? @@/.exec(diff[i]);
+        if (!m) continue;
+        const start = parseInt(m[1], 10) - 1;
+        while (pos < start) o.push(a[pos++]);
+        for (i++; i < diff.length && !diff[i].startsWith('@@'); i++) {
+            const z = diff[i], k = z.charAt(0), t = z.slice(1);
+            if (k === ' ') { assert.strictEqual(a[pos], t, 'Kontext passt nicht bei Zeile ' + (pos + 1)); o.push(t); pos++; }
+            else if (k === '-') { assert.strictEqual(a[pos], t, 'Entfernte Zeile passt nicht bei ' + (pos + 1)); pos++; }
+            else if (k === '+') o.push(t);
+        }
+        i--;
+    }
+    while (pos < a.length) o.push(a[pos++]);
+    assert.ok(o.join(NL) === neu, 'tacho-designs.js weicht von Basis + Diff ab (Diff neu erzeugen)');
 });
 
-for (const datei of ['tacho-frei-faelle.json', 'tacho-frei-app-faelle.json']) {
+for (const datei of ['tacho-frei-faelle.json', 'tacho-frei-app-faelle.json', 'tacho-v3-faelle.json']) {
     const faelle = JSON.parse(fs.readFileSync(path.join(__dirname, datei), 'utf8'));
-    test('Vertragsfälle der App ' + datei + ' (' + faelle.length + ')', () => {
+    test('Vertragsfälle ' + datei + ' (' + faelle.length + ')', () => {
         for (const f of faelle) {
             const g = rein(T.pruefeFrei(rein(f.ein)));
             assert.deepStrictEqual(g.eigen, f.aus, 'Fall ' + f.name + ': Ergebnis');
@@ -60,7 +73,7 @@ for (const datei of ['tacho-frei-faelle.json', 'tacho-frei-app-faelle.json']) {
 function appImport(text) {
     if (text.length > R.MAX_ZEICHEN) return null;
     const o = JSON.parse(text);
-    if (!o || typeof o !== 'object' || o.format !== R.FORMAT || (o.version !== R.VERSION && o.version !== R.VERSION_FREI)) return null;
+    if (!o || typeof o !== 'object' || o.format !== R.FORMAT || [R.VERSION, R.VERSION_FREI, R.VERSION_V3].indexOf(o.version) < 0) return null;
     return T.pruefeEigen(o);
 }
 
@@ -68,7 +81,7 @@ function sauber(text, name) {
     assert.ok(text.length <= R.MAX_ZEICHEN, name + ': zu lang (' + text.length + ')');
     const roh = JSON.parse(text);
     assert.strictEqual(roh.format, 'panoptes-tacho-design', name + ': format');
-    assert.strictEqual(roh.version, 2, name + ': version');
+    assert.strictEqual(roh.version, T.istV3(roh) ? 3 : 2, name + ': version');
     const g = appImport(text);
     assert.ok(g, name + ': App nimmt die Datei nicht an');
     assert.deepStrictEqual(rein(g.warnungen), [], name + ': App ändert etwas: ' + g.warnungen.join(', '));
@@ -149,7 +162,7 @@ test('Import lehnt Fremdes ab wie die App', () => {
     const gut = K.exportieren(K.leer()).text;
     assert.ok(K.dateiPruefen(gut));
     for (const t of ['{"foo":1}', '[]', 'kein json', '', '{"format":"panoptes-tacho-design"}',
-        '{"format":"panoptes-tacho-design","version":3,"elemente":[]}', '{"format":"anderes","version":2,"elemente":[]}',
+        '{"format":"panoptes-tacho-design","version":4,"elemente":[]}', '{"format":"anderes","version":2,"elemente":[]}',
         '{"format":"panoptes-tacho-design","version":"2","elemente":[]}', gut.replace('{', '{"x":"' + 'a'.repeat(R.MAX_ZEICHEN) + '",')]) {
         assert.strictEqual(K.dateiPruefen(t), null, 'angenommen: ' + t.slice(0, 60));
         let app = null;

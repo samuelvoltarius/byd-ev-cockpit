@@ -23,7 +23,7 @@
     /** Version 1 (feste Plätze) wird beim Laden in Elemente zerlegt; Version 2 bleibt, wie sie ist (wie die App). */
     function alsFrei(g) {
         if (!g || !g.eigen) return null;
-        if (g.eigen.version === R.VERSION_FREI) return { eigen: g.eigen, warnungen: g.warnungen || [] };
+        if (g.eigen.version === R.VERSION_FREI || g.eigen.version === R.VERSION_V3) return { eigen: g.eigen, warnungen: g.warnungen || [] };
         var z = T.zuElementen(g.eigen, 'eigen');
         return { eigen: z.eigen, warnungen: (g.warnungen || []).concat(z.warnungen) };
     }
@@ -37,7 +37,7 @@
             text = String(text == null ? '' : text);
             if (text.length > R.MAX_ZEICHEN) return null;
             var o = JSON.parse(text);
-            if (!o || typeof o !== 'object' || o.format !== R.FORMAT || (o.version !== R.VERSION && o.version !== R.VERSION_FREI)) return null;
+            if (!o || typeof o !== 'object' || o.format !== R.FORMAT || [R.VERSION, R.VERSION_FREI, R.VERSION_V3].indexOf(o.version) < 0) return null;
             return alsFrei(T.pruefeEigen(o));
         } catch (x) { return null; }
     }
