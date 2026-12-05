@@ -42,7 +42,7 @@
          if (roh.version !== undefined && roh.version !== E.VERSION) return null;
          var std = standardEigen(), warn = [], i;
          var f = {}, rf = roh.farben && typeof roh.farben === 'object' ? roh.farben : null, falsch = false;
-@@ -917,8 +932,33 @@
+@@ -917,8 +932,35 @@
          }
          return s;
      }
@@ -50,6 +50,8 @@
 -    function infoTyp(t) { return E.FORMEN.indexOf(t) < 0 && t !== 'app'; }
 +    function skalaStd(w) { return w === 'tempo' ? [0, 200] : w === 'leistung' ? [-50, 150] : w === 'akkutemp' ? [-20, 60] : w === 'reichweite' ? [0, 500] : [0, 100]; }
 +    /** Die Pflicht-Geschwindigkeit ist ein Rundinstrument oder eine Zahl (v3: Segmente/LEDs mit Tempo zählen nicht). */
++    /** Freies Design (Version 2 oder 3, Elemente statt fester Plätze)? */
++    function frei(e) { return !!e && (e.version === E.VERSION_FREI || e.version === E.VERSION_V3); }
 +    function istTempo(e) { return e.wert === 'tempo' && (e.typ === 'rund' || e.typ === 'zahl'); }
 +    function infoTyp(t) { return E.FORMEN.indexOf(t) < 0 && t !== 'app' && t !== 'kamera'; }
 +    /** Farbfelder mit Information je Element (Kontrastprüfung). v3: segmente/leds prüfen akzent und akzent2. */
@@ -78,7 +80,7 @@
      var PAKET_RE = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$/;
      function paketName(p) {
          var s = typeof p === 'string' ? p.replace(/^\s+|\s+$/g, '') : '';
-@@ -945,13 +985,40 @@
+@@ -945,13 +987,40 @@
              warn.push('app_groesse');
          }
          for (i = 0; i < el.length; i++) {
@@ -120,7 +122,7 @@
      var BILD_RE = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/]+={0,2}$/;
      function bildOk(s) {
          if (typeof s !== 'string' || s.length > E.MAX_BILD || !BILD_RE.test(s)) return false;
-@@ -967,8 +1034,9 @@
+@@ -967,8 +1036,9 @@
          var typ = liste2(r.typ, E.TYPEN, '');
          if (!typ) return null;
          var e = { typ: typ };
@@ -132,7 +134,7 @@
              if (!w) return null;
              e.wert = w;
          }
-@@ -986,6 +1054,50 @@
+@@ -986,6 +1056,50 @@
              if (typ === 'rund') e.drehung = klemme(ganz(r, 'drehung', 0), -180, 180);
              e.akzent = farbe2(r, 'akzent', '#B5F23D', warn);
              if (typ === 'rund') e.schrift = liste2(r.schrift, E.SCHRIFTEN, 'schmal');
@@ -183,7 +185,7 @@
          } else if (typ === 'zahl' || typ === 'gang' || typ === 'uhr') {
              e.schrift = liste2(r.schrift, E.SCHRIFTEN, 'schmal');
              e.ausrichtung = liste2(r.ausrichtung, E.AUSRICHTUNGEN, 'mitte');
-@@ -1007,6 +1119,9 @@
+@@ -1007,6 +1121,9 @@
              e.dicke = klemme(ganz(r, 'dicke', 4), 1, 60);
          } else if (typ === 'flaeche') {
              e.ecken = klemme(ganz(r, 'ecken', 0), 0, 100);
@@ -193,7 +195,7 @@
          } else if (typ === 'verlauf') {
              e.farbe2 = farbe2(r, 'farbe2', '#000000', warn);
              e.richtung = liste2(r.richtung, E.RICHTUNGEN, 'waagrecht');
-@@ -1078,7 +1193,7 @@
+@@ -1078,7 +1195,7 @@
          }
          var tempo = -1;
          for (i = 0; i < el.length; i++) {
@@ -202,7 +204,7 @@
              if (tempo < 0) { tempo = i; continue; }
              el.splice(i--, 1);
              if (warn.indexOf('tempo_einmal') < 0) warn.push('tempo_einmal');
-@@ -1117,26 +1232,38 @@
+@@ -1117,26 +1234,38 @@
              }
          }
          appPruefen(el, warn);
@@ -248,7 +250,7 @@
          if (bild) o.bild = bild;
          o.elemente = el;
          return { eigen: o, warnungen: warn };
-@@ -1207,6 +1334,7 @@
+@@ -1207,6 +1336,7 @@
              case 'reichweite': return { v: zahl(d.reichweiteKm) ? d.reichweiteKm : null, t: zahl(d.reichweiteKm) ? String(Math.round(d.reichweiteKm)) : '–', e: 'km' };
              case 'aussen': return { v: null, t: zahl(d.aussenC) ? Math.round(d.aussenC) + '°' : '–', e: 'C' };
              case 'kmstand': return { v: null, t: zahl(d.kmStand) ? tausender(d.kmStand) : '–', e: 'km' };
@@ -256,7 +258,7 @@
              default: return { v: null, t: '–', e: '' };
          }
      }
-@@ -1248,6 +1376,20 @@
+@@ -1248,6 +1378,20 @@
              c.stroke();
          }
          c.globalAlpha = 1;
@@ -277,7 +279,7 @@
          if (a !== null) {
              var wa = von + spanne * n0, wb = von + spanne * a;
              c.strokeStyle = e.akzent;
-@@ -1274,6 +1416,16 @@
+@@ -1274,6 +1418,16 @@
                          c.arc(cx, cy, r, Math.max(sa, lo), Math.min(sb, hi));
                          c.stroke();
                      }
@@ -294,7 +296,7 @@
                  } else {
                      c.lineWidth = r * 0.1;
                      c.beginPath();
-@@ -1418,11 +1570,11 @@
+@@ -1418,11 +1572,11 @@
  
      /** Kurze Wörter im Bild (Sprache der Seite, sonst Deutsch). Nur Beschriftung, keine Werte. */
      var WORTE = {
@@ -311,7 +313,7 @@
      };
      function wort(k) {
          var l = String((document.documentElement && document.documentElement.lang) || navigator.language || 'de').slice(0, 2).toLowerCase();
-@@ -1566,6 +1718,7 @@
+@@ -1566,6 +1720,7 @@
          for (var s in e) if (e.hasOwnProperty(s)) k[s] = e[s];
          k.farbe = wf;
          if (k.akzent) k.akzent = wf;
@@ -319,7 +321,7 @@
          return k;
      }
  
-@@ -1628,6 +1781,89 @@
+@@ -1628,6 +1783,89 @@
      /** Fertig geprüftes Design zu einer Wahl (für Vorschau und Seite). */
      function abschnitteDesign(roh) { return pruefeFrei(abschnitteFrei(abschnittePruefen(roh).wahl)).eigen; }
  
@@ -409,7 +411,7 @@
      function elementZeichnen(c, e, d, jetzt) {
          var fam = schriftFam(e.schrift);
          switch (e.typ) {
-@@ -1665,8 +1901,19 @@
+@@ -1665,8 +1903,19 @@
                  return;
              }
              case 'flaeche':
@@ -430,7 +432,22 @@
              case 'verlauf': {
                  c.save();
                  var gr = e.richtung === 'senkrecht' ? c.createLinearGradient(0, e.y, 0, e.y + e.h) : c.createLinearGradient(e.x, 0, e.x + e.b, 0);
-@@ -1869,7 +2116,7 @@
+@@ -1770,12 +2019,12 @@
+         var u = Math.min(h, w / 2.2) / 100;
+         if (d.ansicht) {
+             var ath = dsg === ABSCHNITTE ? freiThema(d.abschnitte || abschnitteDesign(null))
+-                : dsg !== EIGEN ? THEMEN[dsg] : d.eigen && d.eigen.version === E.VERSION_FREI ? freiThema(d.eigen)
++                : dsg !== EIGEN ? THEMEN[dsg] : d.eigen && frei(d.eigen) ? freiThema(d.eigen)
+                 : eigenThema(d.eigen && d.eigen.farben ? d.eigen : standardEigen());
+             zeichneAnsichtLeiste(c, w, h, u, ath, d, jetzt);
+             return;
+         }
+-        if (dsg === EIGEN && d.eigen && d.eigen.version === E.VERSION_FREI) { zeichneFrei(c, w, h, d.eigen, d, jetzt); return; }
++        if (dsg === EIGEN && d.eigen && frei(d.eigen)) { zeichneFrei(c, w, h, d.eigen, d, jetzt); return; }
+         if (dsg === ABSCHNITTE) { zeichneFrei(c, w, h, d.abschnitte || abschnitteDesign(null), d, jetzt); return; }
+         if (dsg === EIGEN) { zeichneEigen(c, w, h, u, d.eigen, d, st, jetzt); return; }
+         var th = THEMEN[dsg];
+@@ -1869,7 +2118,7 @@
                  else d.karteBild.src = karteSrc;
              } else karteSrc = null;
              var schl = ['kmh', 'kw', 'soc', 'reichweiteKm', 'gang', 'aussenC', 'kmStand', 'navi', 'karteQuelle', 'karteBild',
@@ -439,7 +456,16 @@
              for (var i = 0; i < schl.length; i++) {
                  var n = schl[i];
                  ziel[n] = d[n];
-@@ -1936,6 +2183,7 @@
+@@ -1891,7 +2140,7 @@
+          */
+         function stand() {
+             var e = anz.design === EIGEN ? anz.eigen : null, app = false, i;
+-            if (e && e.version === E.VERSION_FREI && !anz.ansicht && e.elemente) {
++            if (e && frei(e) && !anz.ansicht && e.elemente) {
+                 for (i = 0; i < e.elemente.length; i++) if (e.elemente[i] && e.elemente[i].typ === 'app') app = true;
+             }
+             return { design: anz.design, eigenStand: e ? eigenStand : '', app: app };
+@@ -1936,6 +2185,7 @@
              kmh: kmh, kw: kw, soc: 64, reichweiteKm: 287, gang: 'D', aussenC: 14, kmStand: 18342,
              // 0.1.43.28: Beispielwerte der neuen Elemente (Warnungen nur mit ?warn=1 in tacho-ansicht.html)
              reifen: [2.4, 2.4, 2.3, 2.4], verbrauch: { fahrt: 14.8, gleitend: 15.6, auto: 16.1 }, limit: 50,
@@ -447,7 +473,7 @@
              medien: { titel: 'Morgenlicht', interpret: 'Die Grazer Band' },
              navi: { typ: 10, distanzM: dist, restM: 12400, restS: 900, richtung: 'NO', kurs: 35, skizze: sk },
              // Vorschau zeigt die Karte nur mit der Quelle, die auch im Auto gilt (T1)
-@@ -1982,19 +2230,23 @@
+@@ -1982,19 +2232,23 @@
          zuElementen: zuElementen,
          mischeHex: mischeHex,
          elementPruefen: elementPruefen,

@@ -2388,7 +2388,7 @@ def launcher_seite(t):
 # Rein statisch: kein Zählskript (zaehler=False), keine fremden Quellen, kein Konto. Dateien in panoptes/designer/.
 # ---------------------------------------------------------------------------
 DESIGNER_ORDNER = os.path.join(HIER, "panoptes", "designer")
-DESIGNER_BEISPIELE = ("graz-klassik", "stadt-hell", "nacht-ruhig", "karte-kombi")
+DESIGNER_BEISPIELE = ("graz-klassik", "stadt-hell", "nacht-ruhig", "karte-kombi", "sport-kacheln", "kamera-reifen")
 DZ = {
     "de": {
         "title": "Tacho-Designer – Panoptes",
@@ -2423,7 +2423,9 @@ DZ = {
         "beispiele": {"graz-klassik": ("Graz klassisch", "Dunkel, Leistung links, Tempo rechts, Navi und Reichweite in der Mitte."),
                       "stadt-hell": ("Stadt hell", "Hell für Sonne: großes Tempo mit Limit, Verbrauch, Reifen und Medien."),
                       "nacht-ruhig": ("Nacht ruhig", "Schwarz mit gedämpftem Bernstein, nur das Nötigste."),
-                      "karte-kombi": ("Karte Kombi", "Rundinstrument links, Karte rechts, Navi-Pfeil und Limit darüber.")},
+                      "karte-kombi": ("Karte Kombi", "Rundinstrument links, Karte rechts, Navi-Pfeil und Limit darüber."),
+                      "sport-kacheln": ("Sport mit Kacheln (Format 3)", "Großer Tacho mit Skala und roter Zone, LED-Säule, Segment-Leiste und Kacheln mit Symbol und Beschriftung."),
+                      "kamera-reifen": ("Kamera und Reifen (Format 3)", "Kamera-Feld links, Tacho mit Skala in der Mitte, Reifendruck aller 4 Räder rechts.")},
         "format_h": "Das Dateiformat",
         "format": "Eine Datei <code>panoptes-tacho-design</code> in Version 2, genau so, wie Panoptes sie beim Import annimmt. Höchstens 40 000 Zeichen. Die Fläche hat 1000 × 450 Einheiten. Es gibt keine Orte, keine Pfade und keine Zugangsdaten in der Datei.",
         "privat_h": "Privat",
@@ -2463,7 +2465,9 @@ DZ = {
         "beispiele": {"graz-klassik": ("Graz classic", "Dark, power on the left, speed on the right, navigation and range in the middle."),
                       "stadt-hell": ("City light", "Light for sunshine: large speed with limit, consumption, tyres and media."),
                       "nacht-ruhig": ("Calm night", "Black with muted amber, only the essentials."),
-                      "karte-kombi": ("Map combo", "Round gauge on the left, map on the right, navigation arrow and limit on top.")},
+                      "karte-kombi": ("Map combo", "Round gauge on the left, map on the right, navigation arrow and limit on top."),
+                      "sport-kacheln": ("Sport with tiles (format 3)", "Large gauge with scale and red zone, LED column, segment strip and tiles with symbol and label."),
+                      "kamera-reifen": ("Camera and tyres (format 3)", "Camera field on the left, gauge with scale in the middle, tyre pressure of all 4 wheels on the right.")},
         "format_h": "The file format",
         "format": "A <code>panoptes-tacho-design</code> file in version 2, exactly as Panoptes accepts it on import. At most 40,000 characters. The area is 1000 × 450 units. The file contains no places, no paths and no credentials.",
         "privat_h": "Private",
@@ -2511,18 +2515,64 @@ def designer_seite(t):
     for n in DESIGNER_BEISPIELE:
         text = open(os.path.join(DESIGNER_ORDNER, "beispiele", n + ".json"), encoding="utf-8").read().strip()
         o.append('<script type="application/json" data-beispiel="%s">%s</script>' % (n, text.replace("</", "<\\/")))
-    for js in ("tacho-designs.js", "designer-kern.js", "designer.js"):
+    for js in ("tacho-designs.js", "designer-kern.js", "tacho-teilen.js", "qr.js", "designer.js"):
         o.append('<script src="/panoptes/designer/%s?v=%s"></script>' % (js, designer_v(js)))
     o.append(fuss(t, andere))
     import re
     return re.sub(r' data-umami-event(-[a-z]+)?="[^"]*"', "", "\n".join(o))   # hier wird nichts gezählt
 
 
+DZE = {
+    "de": {"title": "Tacho-Design empfangen – Panoptes", "desc": "Ein geteiltes Panoptes-Tacho-Design ansehen und in Panoptes übernehmen.",
+           "h1": "Tacho-Design empfangen", "lead": "Jemand hat dir ein Tacho-Design geschickt. Das Design steckt im Link selbst; es geht an keinen Server.",
+           "noscript": "Diese Seite braucht JavaScript, um das Design aus dem Link zu lesen.",
+           "schritte_h": "So kommt es in Panoptes",
+           "schritte": ["Link kopieren (Knopf oben).",
+                        "In Panoptes: <b>Apps &amp; Display</b> → <b>Display</b> → <b>Tacho</b> → <b>Erweitert</b> → <b>Tacho gestalten</b> → <b>Design aus Galerie laden</b>.",
+                        "Link einfügen, <b>Laden</b> tippen. Die Vorschau erscheint direkt darunter.",
+                        "<b>Übernehmen und am Tacho zeigen</b> tippen. Das geht nur im Stand; Panoptes prüft das Design noch einmal."],
+           "ehrlich": "Am einfachsten geht das Einfügen in der Panoptes-Oberfläche am Handy. Beim Dolphin Surf erscheint ein eigenes Tacho-Design auf dem Bildschirm in der Mitte und als Vorschau, nicht auf dem Fahrerdisplay.",
+           "designer": "Selbst gestalten: <a href=\"../\">Tacho-Designer</a>"},
+    "en": {"title": "Receive a cluster design – Panoptes", "desc": "View a shared Panoptes cluster design and apply it in Panoptes.",
+           "h1": "Receive a cluster design", "lead": "Someone sent you a cluster design. The design is inside the link itself; it does not go to any server.",
+           "noscript": "This page needs JavaScript to read the design from the link.",
+           "schritte_h": "How it gets into Panoptes",
+           "schritte": ["Copy the link (button above).",
+                        "In Panoptes: <b>Apps &amp; display</b> → <b>Display</b> → <b>Cluster</b> → <b>Advanced</b> → <b>Design cluster</b> → <b>Load design from gallery</b>.",
+                        "Paste the link, tap <b>Load</b>. The preview appears right below.",
+                        "Tap <b>Apply and show in cluster</b>. This only works when parked; Panoptes checks the design again."],
+           "ehrlich": "Pasting is easiest in the Panoptes interface on your phone. On the Dolphin Surf your own cluster design shows on the centre screen and as a preview, not on the driver display.",
+           "designer": "Design your own: <a href=\"../\">cluster designer</a>"},
+}
+
+
+def empfang_seite(t):
+    import re
+    de = t["lang"] == "de"
+    g = DZE[t["lang"]]
+    kanon = BASIS + ("" if de else "en/") + "designer/empfang/"
+    andere = "/panoptes/en/designer/empfang/" if de else "/panoptes/designer/empfang/"
+    o = [kopf(t, g["title"], g["desc"], BASIS + "designer/empfang/", BASIS + "en/designer/empfang/", kanon,
+              "/panoptes/" if de else "/panoptes/en/", andere, zaehler=False)]
+    o[0] = o[0].replace('<meta name="color-scheme"', '<meta name="robots" content="noindex">\n<meta name="color-scheme"', 1)
+    o.append('<link rel="stylesheet" href="/panoptes/designer/designer.css?v=%s">' % designer_v("designer.css"))
+    o.append('  <h1 style="font-size:clamp(28px,5vw,40px);margin-top:18px">%s</h1><p class="lead">%s</p>' % (g["h1"], g["lead"]))
+    o.append('  <div id="empfang" class="dz"><noscript><p class="dz-noscript">%s</p></noscript></div>' % g["noscript"])
+    o.append('  <h2 id="schritte">%s</h2>\n  <ol class="liste">%s</ol>\n  <p>%s</p>\n  <p>%s</p>'
+             % (g["schritte_h"], "".join("<li>%s</li>" % x for x in g["schritte"]), g["ehrlich"], g["designer"]))
+    for js in ("tacho-designs.js", "designer-kern.js", "tacho-teilen.js", "empfang.js"):
+        o.append('<script src="/panoptes/designer/%s?v=%s"></script>' % (js, designer_v(js)))
+    o.append(fuss(t, andere))
+    return re.sub(r' data-umami-event(-[a-z]+)?="[^"]*"', "", "\n".join(o))
+
+
 def designer_schreiben(t, unter):
     ordner = os.path.join(ZIEL, unter, "designer")
-    os.makedirs(ordner, exist_ok=True)
+    os.makedirs(os.path.join(ordner, "empfang"), exist_ok=True)
     with open(os.path.join(ordner, "index.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(designer_seite(t))
+    with open(os.path.join(ordner, "empfang", "index.html"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(empfang_seite(t))
 
 
 def hinweise(t):

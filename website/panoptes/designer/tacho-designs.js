@@ -934,6 +934,8 @@
     }
     function skalaStd(w) { return w === 'tempo' ? [0, 200] : w === 'leistung' ? [-50, 150] : w === 'akkutemp' ? [-20, 60] : w === 'reichweite' ? [0, 500] : [0, 100]; }
     /** Die Pflicht-Geschwindigkeit ist ein Rundinstrument oder eine Zahl (v3: Segmente/LEDs mit Tempo zählen nicht). */
+    /** Freies Design (Version 2 oder 3, Elemente statt fester Plätze)? */
+    function frei(e) { return !!e && (e.version === E.VERSION_FREI || e.version === E.VERSION_V3); }
     function istTempo(e) { return e.wert === 'tempo' && (e.typ === 'rund' || e.typ === 'zahl'); }
     function infoTyp(t) { return E.FORMEN.indexOf(t) < 0 && t !== 'app' && t !== 'kamera'; }
     /** Farbfelder mit Information je Element (Kontrastprüfung). v3: segmente/leds prüfen akzent und akzent2. */
@@ -2017,12 +2019,12 @@
         var u = Math.min(h, w / 2.2) / 100;
         if (d.ansicht) {
             var ath = dsg === ABSCHNITTE ? freiThema(d.abschnitte || abschnitteDesign(null))
-                : dsg !== EIGEN ? THEMEN[dsg] : d.eigen && d.eigen.version === E.VERSION_FREI ? freiThema(d.eigen)
+                : dsg !== EIGEN ? THEMEN[dsg] : d.eigen && frei(d.eigen) ? freiThema(d.eigen)
                 : eigenThema(d.eigen && d.eigen.farben ? d.eigen : standardEigen());
             zeichneAnsichtLeiste(c, w, h, u, ath, d, jetzt);
             return;
         }
-        if (dsg === EIGEN && d.eigen && d.eigen.version === E.VERSION_FREI) { zeichneFrei(c, w, h, d.eigen, d, jetzt); return; }
+        if (dsg === EIGEN && d.eigen && frei(d.eigen)) { zeichneFrei(c, w, h, d.eigen, d, jetzt); return; }
         if (dsg === ABSCHNITTE) { zeichneFrei(c, w, h, d.abschnitte || abschnitteDesign(null), d, jetzt); return; }
         if (dsg === EIGEN) { zeichneEigen(c, w, h, u, d.eigen, d, st, jetzt); return; }
         var th = THEMEN[dsg];
@@ -2138,7 +2140,7 @@
          */
         function stand() {
             var e = anz.design === EIGEN ? anz.eigen : null, app = false, i;
-            if (e && e.version === E.VERSION_FREI && !anz.ansicht && e.elemente) {
+            if (e && frei(e) && !anz.ansicht && e.elemente) {
                 for (i = 0; i < e.elemente.length; i++) if (e.elemente[i] && e.elemente[i].typ === 'app') app = true;
             }
             return { design: anz.design, eigenStand: e ? eigenStand : '', app: app };

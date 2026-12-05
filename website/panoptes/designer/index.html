@@ -98,7 +98,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
 </header>
 <div class="wrap">
 
-<link rel="stylesheet" href="/panoptes/designer/designer.css?v=d06dd499">
+<link rel="stylesheet" href="/panoptes/designer/designer.css?v=feb896fb">
   <p style="margin:18px 0 0"><a href="../">← Zurück zu Panoptes</a></p>
   <h1 style="font-size:clamp(30px,5vw,44px)">Tacho-Designer</h1><p class="lead">Gestalte deinen eigenen Panoptes-Tacho direkt hier im Browser, am PC oder am Handy. Ziehen, Farben wählen, als Datei sichern und in Panoptes laden. Ohne Konto und ohne Server: alles bleibt in deinem Browser.</p>
   <div class="bd-hinweis"><p><b>Wo du deinen Tacho siehst:</b> Beim <b>Dolphin Surf</b> zeigt Panoptes eigene Tacho-Designs auf dem Bildschirm in der Mitte und als Vorschau, nicht auf dem Fahrerdisplay. Das Fahrerdisplay des Surf lässt keine Anzeige von Panoptes zu. Auf das Fahrerdisplay kommt dein Design nur bei Modellen mit Tacho-Projektion, also bei Autos, deren Tacho Panoptes-Anzeigen erlaubt.</p><p>Die Vorschau hier zeichnet derselbe Programmteil wie Panoptes 0.1.43.29. Am Auto noch nicht angesehen ist, wie gut die Schriften auf einem echten Fahrerdisplay zu lesen sind.</p></div>
@@ -117,6 +117,8 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
     <li><b>Stadt hell</b><br><span class="dz-klein">Hell für Sonne: großes Tempo mit Limit, Verbrauch, Reifen und Medien.</span><br><a href="/panoptes/designer/beispiele/stadt-hell.json" download="stadt-hell.json">Herunterladen (.json)</a></li>
     <li><b>Nacht ruhig</b><br><span class="dz-klein">Schwarz mit gedämpftem Bernstein, nur das Nötigste.</span><br><a href="/panoptes/designer/beispiele/nacht-ruhig.json" download="nacht-ruhig.json">Herunterladen (.json)</a></li>
     <li><b>Karte Kombi</b><br><span class="dz-klein">Rundinstrument links, Karte rechts, Navi-Pfeil und Limit darüber.</span><br><a href="/panoptes/designer/beispiele/karte-kombi.json" download="karte-kombi.json">Herunterladen (.json)</a></li>
+    <li><b>Sport mit Kacheln (Format 3)</b><br><span class="dz-klein">Großer Tacho mit Skala und roter Zone, LED-Säule, Segment-Leiste und Kacheln mit Symbol und Beschriftung.</span><br><a href="/panoptes/designer/beispiele/sport-kacheln.json" download="sport-kacheln.json">Herunterladen (.json)</a></li>
+    <li><b>Kamera und Reifen (Format 3)</b><br><span class="dz-klein">Kamera-Feld links, Tacho mit Skala in der Mitte, Reifendruck aller 4 Räder rechts.</span><br><a href="/panoptes/designer/beispiele/kamera-reifen.json" download="kamera-reifen.json">Herunterladen (.json)</a></li>
   </ul>
   <h2 id="format">Das Dateiformat</h2>
   <p>Eine Datei <code>panoptes-tacho-design</code> in Version 2, genau so, wie Panoptes sie beim Import annimmt. Höchstens 40 000 Zeichen. Die Fläche hat 1000 × 450 Einheiten. Es gibt keine Orte, keine Pfade und keine Zugangsdaten in der Datei.</p>
@@ -576,9 +578,446 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script src="/panoptes/designer/tacho-designs.js?v=43e609d1"></script>
-<script src="/panoptes/designer/designer-kern.js?v=17a2a455"></script>
-<script src="/panoptes/designer/designer.js?v=49688751"></script>
+<script type="application/json" data-beispiel="sport-kacheln">{
+ "format": "panoptes-tacho-design",
+ "version": 3,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "verlauf",
+  "farbe": "#1A1D22",
+  "farbe2": "#08090B",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "leds",
+   "wert": "leistung",
+   "x": 14,
+   "y": 90,
+   "b": 30,
+   "h": 250,
+   "farbe": "#5A6470",
+   "min": 0,
+   "max": 150,
+   "anzahl": 7,
+   "richtung": "senkrecht",
+   "akzent": "#3DD66B",
+   "akzent2": "#FF4B3E"
+  },
+  {
+   "typ": "rund",
+   "wert": "tempo",
+   "x": 50,
+   "y": 30,
+   "b": 380,
+   "h": 380,
+   "farbe": "#FFFFFF",
+   "form": "nadel",
+   "min": 0,
+   "max": 240,
+   "drehung": 0,
+   "akzent": "#FF8A3D",
+   "schrift": "schmal",
+   "zahlen": true,
+   "zone": 180,
+   "zonenfarbe": "#FF4B3E"
+  },
+  {
+   "typ": "flaeche",
+   "x": 205,
+   "y": 378,
+   "b": 70,
+   "h": 60,
+   "farbe": "#20242B",
+   "ecken": 20,
+   "rand": 2,
+   "randfarbe": "#FFB020"
+  },
+  {
+   "typ": "gang",
+   "x": 210,
+   "y": 381,
+   "b": 60,
+   "h": 54,
+   "farbe": "#FFB020",
+   "schrift": "breit",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "modus",
+   "x": 290,
+   "y": 393,
+   "b": 120,
+   "h": 30,
+   "farbe": "#3DD66B",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "flaeche",
+   "x": 445,
+   "y": 40,
+   "b": 265,
+   "h": 330,
+   "farbe": "#11161C",
+   "ecken": 6,
+   "rand": 3,
+   "randfarbe": "#2F7DF6"
+  },
+  {
+   "typ": "navi",
+   "x": 470,
+   "y": 60,
+   "b": 120,
+   "h": 120,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "limit",
+   "x": 615,
+   "y": 60,
+   "b": 80,
+   "h": 80,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "uhr",
+   "x": 465,
+   "y": 200,
+   "b": 225,
+   "h": 60,
+   "farbe": "#FFFFFF",
+   "schrift": "breit",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "zahl",
+   "wert": "aussen",
+   "x": 465,
+   "y": 270,
+   "b": 225,
+   "h": 44,
+   "farbe": "#C9D3DD",
+   "schrift": "schmal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "text",
+   "x": 730,
+   "y": 22,
+   "b": 150,
+   "h": 22,
+   "farbe": "#FF4B3E",
+   "wort": "leistung",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "leistung",
+   "x": 880,
+   "y": 18,
+   "b": 106,
+   "h": 30,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "segmente",
+   "wert": "leistung",
+   "x": 730,
+   "y": 52,
+   "b": 256,
+   "h": 20,
+   "farbe": "#5A6470",
+   "min": 0,
+   "max": 150,
+   "anzahl": 12,
+   "richtung": "waagrecht",
+   "luecke": 25,
+   "akzent": "#FF3B1F",
+   "akzent2": "#FFB020"
+  },
+  {
+   "typ": "symbol",
+   "x": 730,
+   "y": 90,
+   "b": 62,
+   "h": 62,
+   "farbe": "#35D0E6",
+   "zeichen": "akkutemp",
+   "form": "kachel",
+   "rahmen": 3,
+   "akzent": "#35D0E6"
+  },
+  {
+   "typ": "text",
+   "x": 806,
+   "y": 92,
+   "b": 180,
+   "h": 22,
+   "farbe": "#35D0E6",
+   "wort": "akkutemp",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akkutemp",
+   "x": 806,
+   "y": 114,
+   "b": 180,
+   "h": 40,
+   "farbe": "#FFFFFF",
+   "schrift": "breit",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "symbol",
+   "x": 730,
+   "y": 160,
+   "b": 62,
+   "h": 62,
+   "farbe": "#FF4B3E",
+   "zeichen": "akku",
+   "form": "kachel",
+   "rahmen": 3,
+   "akzent": "#FF4B3E"
+  },
+  {
+   "typ": "text",
+   "x": 806,
+   "y": 162,
+   "b": 180,
+   "h": 22,
+   "farbe": "#FF4B3E",
+   "wort": "akku",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akku",
+   "x": 806,
+   "y": 184,
+   "b": 180,
+   "h": 40,
+   "farbe": "#FFFFFF",
+   "schrift": "breit",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "symbol",
+   "x": 730,
+   "y": 230,
+   "b": 62,
+   "h": 62,
+   "farbe": "#FFD54A",
+   "zeichen": "blitz",
+   "form": "kachel",
+   "rahmen": 3,
+   "akzent": "#FFD54A"
+  },
+  {
+   "typ": "text",
+   "x": 806,
+   "y": 232,
+   "b": 180,
+   "h": 22,
+   "farbe": "#FFD54A",
+   "wort": "reichweite",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 806,
+   "y": 254,
+   "b": 180,
+   "h": 40,
+   "farbe": "#FFFFFF",
+   "schrift": "breit",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "text",
+   "x": 470,
+   "y": 400,
+   "b": 90,
+   "h": 30,
+   "farbe": "#9AA9B6",
+   "wort": "kmstand",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "kmstand",
+   "x": 560,
+   "y": 398,
+   "b": 200,
+   "h": 34,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "verbrauch",
+   "x": 790,
+   "y": 310,
+   "b": 196,
+   "h": 120,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal",
+   "ausrichtung": "mitte",
+   "art": "fahrt"
+  }
+ ]
+}</script>
+<script type="application/json" data-beispiel="kamera-reifen">{
+ "format": "panoptes-tacho-design",
+ "version": 3,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "farbe",
+  "farbe": "#0B0F14",
+  "farbe2": "#0B0F14",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "kamera",
+   "x": 20,
+   "y": 20,
+   "b": 320,
+   "h": 200,
+   "farbe": "#FFFFFF",
+   "rahmen": 3,
+   "akzent": "#FF4B3E"
+  },
+  {
+   "typ": "medien",
+   "x": 20,
+   "y": 240,
+   "b": 320,
+   "h": 80,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "segmente",
+   "wert": "akku",
+   "x": 20,
+   "y": 400,
+   "b": 320,
+   "h": 22,
+   "farbe": "#5A6470",
+   "min": 0,
+   "max": 100,
+   "anzahl": 10,
+   "richtung": "waagrecht",
+   "luecke": 25,
+   "akzent": "#FF8A3D"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 20,
+   "y": 340,
+   "b": 200,
+   "h": 50,
+   "farbe": "#FF8A3D",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "rund",
+   "wert": "tempo",
+   "x": 360,
+   "y": 20,
+   "b": 300,
+   "h": 300,
+   "farbe": "#FFFFFF",
+   "form": "balken",
+   "min": 0,
+   "max": 200,
+   "drehung": 0,
+   "akzent": "#FF3B1F",
+   "schrift": "schmal",
+   "zahlen": true
+  },
+  {
+   "typ": "gang",
+   "x": 460,
+   "y": 330,
+   "b": 100,
+   "h": 80,
+   "farbe": "#FFFFFF",
+   "schrift": "breit",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "flaeche",
+   "x": 680,
+   "y": 20,
+   "b": 300,
+   "h": 300,
+   "farbe": "#141A21",
+   "ecken": 6,
+   "rand": 1,
+   "randfarbe": "#3A4552"
+  },
+  {
+   "typ": "text",
+   "x": 690,
+   "y": 286,
+   "b": 280,
+   "h": 26,
+   "farbe": "#9AA9B6",
+   "wort": "reifendruck",
+   "schrift": "schmal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "reifen",
+   "x": 700,
+   "y": 30,
+   "b": 260,
+   "h": 250,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "limit",
+   "x": 880,
+   "y": 340,
+   "b": 90,
+   "h": 90,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "uhr",
+   "x": 680,
+   "y": 350,
+   "b": 180,
+   "h": 60,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal",
+   "ausrichtung": "mitte"
+  }
+ ]
+}</script>
+<script src="/panoptes/designer/tacho-designs.js?v=02112a27"></script>
+<script src="/panoptes/designer/designer-kern.js?v=7808546e"></script>
+<script src="/panoptes/designer/tacho-teilen.js?v=308364e1"></script>
+<script src="/panoptes/designer/qr.js?v=4823f621"></script>
+<script src="/panoptes/designer/designer.js?v=9058838a"></script>
 </div>
 <script>document.addEventListener('click',function(e){var a=e.target.closest('a');var i=a&&a.querySelector('picture img');
   if(i&&i.currentSrc){e.preventDefault();window.open(i.currentSrc,'_blank','noopener');}});</script>

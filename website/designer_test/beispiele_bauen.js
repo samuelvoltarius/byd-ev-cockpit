@@ -64,6 +64,46 @@ const BEISPIELE = {
     ])
 };
 
+// ---- Format 3 (neue Elemente, 05.12.2026): eigene Gestaltung
+function kachel(y, sym, wort, wert, f) {
+    return [
+        { typ: 'symbol', zeichen: sym, form: 'kachel', rahmen: 3, x: 730, y: y, b: 62, h: 62, farbe: f, akzent: f },
+        { typ: 'text', wort: wort, x: 806, y: y + 2, b: 180, h: 22, farbe: f, ausrichtung: 'links' },
+        { typ: 'zahl', wert: wert, x: 806, y: y + 24, b: 180, h: 40, farbe: '#FFFFFF', ausrichtung: 'links', schrift: 'breit' }];
+}
+BEISPIELE['sport-kacheln'] = Object.assign(d({ art: 'verlauf', farbe: '#1A1D22', farbe2: '#08090B', richtung: 'senkrecht' }, [
+    { typ: 'leds', wert: 'leistung', x: 14, y: 90, b: 30, h: 250, anzahl: 7, min: 0, max: 150, farbe: '#5A6470', akzent: '#3DD66B', akzent2: '#FF4B3E' },
+    { typ: 'rund', wert: 'tempo', form: 'nadel', x: 50, y: 30, b: 380, h: 380, farbe: '#FFFFFF', akzent: '#FF8A3D', max: 240, zahlen: true, zone: 180, zonenfarbe: '#FF4B3E' },
+    { typ: 'flaeche', x: 205, y: 378, b: 70, h: 60, farbe: '#20242B', ecken: 20, rand: 2, randfarbe: '#FFB020' },
+    { typ: 'gang', x: 210, y: 381, b: 60, h: 54, farbe: '#FFB020', schrift: 'breit' },
+    { typ: 'modus', x: 290, y: 393, b: 120, h: 30, farbe: '#3DD66B', ausrichtung: 'links' },
+    { typ: 'flaeche', x: 445, y: 40, b: 265, h: 330, farbe: '#11161C', ecken: 6, rand: 3, randfarbe: '#2F7DF6' },
+    { typ: 'navi', x: 470, y: 60, b: 120, h: 120, farbe: '#FFFFFF' },
+    { typ: 'limit', x: 615, y: 60, b: 80, h: 80, farbe: '#FFFFFF' },
+    { typ: 'uhr', x: 465, y: 200, b: 225, h: 60, farbe: '#FFFFFF', schrift: 'breit' },
+    { typ: 'zahl', wert: 'aussen', x: 465, y: 270, b: 225, h: 44, farbe: '#C9D3DD' },
+    { typ: 'text', wort: 'leistung', x: 730, y: 22, b: 150, h: 22, farbe: '#FF4B3E', ausrichtung: 'links' },
+    { typ: 'zahl', wert: 'leistung', x: 880, y: 18, b: 106, h: 30, farbe: '#FFFFFF', ausrichtung: 'rechts' },
+    { typ: 'segmente', wert: 'leistung', x: 730, y: 52, b: 256, h: 20, anzahl: 12, min: 0, max: 150, farbe: '#5A6470', akzent: '#FF3B1F', akzent2: '#FFB020' }]
+    .concat(kachel(90, 'akkutemp', 'akkutemp', 'akkutemp', '#35D0E6'), kachel(160, 'akku', 'akku', 'akku', '#FF4B3E'),
+        kachel(230, 'blitz', 'reichweite', 'reichweite', '#FFD54A'))
+    .concat([
+        { typ: 'text', wort: 'kmstand', x: 470, y: 400, b: 90, h: 30, farbe: '#9AA9B6', ausrichtung: 'links' },
+        { typ: 'zahl', wert: 'kmstand', x: 560, y: 398, b: 200, h: 34, farbe: '#FFFFFF', ausrichtung: 'links' },
+        { typ: 'verbrauch', art: 'fahrt', x: 790, y: 310, b: 196, h: 120, farbe: '#FFFFFF' }])), { version: 3 });
+BEISPIELE['kamera-reifen'] = Object.assign(d({ art: 'farbe', farbe: '#0B0F14', farbe2: '#0B0F14', richtung: 'senkrecht' }, [
+    { typ: 'kamera', x: 20, y: 20, b: 320, h: 200, rahmen: 3, akzent: '#FF4B3E' },
+    { typ: 'medien', x: 20, y: 240, b: 320, h: 80, farbe: '#FFFFFF', ausrichtung: 'links' },
+    { typ: 'segmente', wert: 'akku', x: 20, y: 400, b: 320, h: 22, anzahl: 10, farbe: '#5A6470', akzent: '#FF8A3D' },
+    { typ: 'zahl', wert: 'reichweite', x: 20, y: 340, b: 200, h: 50, farbe: '#FF8A3D', ausrichtung: 'links' },
+    { typ: 'rund', wert: 'tempo', form: 'balken', x: 360, y: 20, b: 300, h: 300, farbe: '#FFFFFF', akzent: '#FF3B1F', max: 200, zahlen: true },
+    { typ: 'gang', x: 460, y: 330, b: 100, h: 80, farbe: '#FFFFFF', schrift: 'breit' },
+    { typ: 'flaeche', x: 680, y: 20, b: 300, h: 300, farbe: '#141A21', ecken: 6, rand: 1, randfarbe: '#3A4552' },
+    { typ: 'text', wort: 'reifendruck', x: 690, y: 286, b: 280, h: 26, farbe: '#9AA9B6', ausrichtung: 'mitte' },
+    { typ: 'reifen', x: 700, y: 30, b: 260, h: 250, farbe: '#FFFFFF' },
+    { typ: 'limit', x: 880, y: 340, b: 90, h: 90, farbe: '#FFFFFF' },
+    { typ: 'uhr', x: 680, y: 350, b: 180, h: 60, farbe: '#FFFFFF' }]), { version: 3 });
+
 let fehler = 0;
 for (const [name, roh] of Object.entries(BEISPIELE)) {
     const ex = K.exportieren(roh);

@@ -114,11 +114,29 @@ test('Export des Designers = App-Format (leer, alle Elementarten, hell und dunke
     sauber(K.exportieren(K.leer()).text, 'leer');
     let d = K.leer();
     const ohne = ['tempo_rund', 'tempo_zahl'];   // Tempo gibt es schon (Pflicht), App-Fenster einzeln unten
-    for (const art of K.ARTEN) if (ohne.indexOf(art) < 0 && art !== 'app') d.elemente.push(K.neuesElement(art));
+    for (const art of K.ARTEN) if (ohne.indexOf(art) < 0 && art !== 'app' && art !== 'kamera') d.elemente.push(K.neuesElement(art));
     for (const schema of ['dunkel', 'hell']) {
         const ex = K.exportieren(K.farbschema(d, schema));
         assert.deepStrictEqual(rein(ex.warnungen), [], schema + ': ' + ex.warnungen.join(', '));
         sauber(ex.text, 'alle Arten ' + schema);
+    }
+});
+
+test('Bausteine (Kacheln, Leisten, Gang-Box, Sport-Tacho) gehen sauber durch die Prüfung', () => {
+    assert.ok(K.BAUSTEINE.length >= 8);
+    for (const name of K.BAUSTEINE) {
+        const d = K.leer();
+        d.elemente[0].x = 0; d.elemente[0].y = 0;   // Tempo in die Ecke
+        let neu = K.baustein(name, d);
+        if (neu === null) {   // Baustein bringt eigenes Tempo mit
+            d.elemente = [];
+            neu = K.baustein(name, d);
+        }
+        assert.ok(neu && neu.length, name);
+        d.elemente = d.elemente.concat(neu);
+        const ex = K.exportieren(d);
+        assert.deepStrictEqual(rein(ex.warnungen), [], name + ': ' + ex.warnungen.join(', '));
+        sauber(ex.text, 'Baustein ' + name);
     }
 });
 
@@ -201,8 +219,8 @@ test('Beispielfahrt: Graz, plausible Werte, kein Salzburg', () => {
     assert.ok(K.fahrt(60, true).warn.tempo === false || K.fahrt(60, true).kmh > K.fahrt(60, true).limit + 5);
 });
 
-test('Seiten DE/EN laden nichts von außen und haben den ehrlichen Hinweis', () => {
-    const seiten = [path.join(DESIGNER, 'index.html'), path.join(DESIGNER, '..', 'en', 'designer', 'index.html')];
+test('Seiten DE/EN (Designer, Empfang) laden nichts von außen und haben den ehrlichen Hinweis', () => {
+    const seiten = ['designer', 'designer/empfang'].reduce((l, u) => l.concat([path.join(DESIGNER, '..', u, 'index.html'), path.join(DESIGNER, '..', 'en', u, 'index.html')]), []);
     for (const s of seiten) {
         if (!fs.existsSync(s)) throw new Error('fehlt: ' + s);
         const h = fs.readFileSync(s, 'utf8');
@@ -212,10 +230,61 @@ test('Seiten DE/EN laden nichts von außen und haben den ehrlichen Hinweis', () 
         assert.ok(/Dolphin Surf/.test(h), s + ': Hinweis zum Dolphin Surf fehlt');
         assert.ok(!/Erprobung|Testversion|Salzburg/.test(h), s + ': verbotenes Wort');
     }
-    for (const js of ['designer.js', 'designer-kern.js']) {
-        const q = fs.readFileSync(path.join(DESIGNER, js), 'utf8');
-        assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|https?:\/\//.test(q.replace(/\/\*[\s\S]*?\*\//g, '')), js + ': Netzzugriff');
+    for (const js of ['designer.js', 'designer-kern.js', 'empfang.js', 'qr.js']) {
+        let q = fs.readFileSync(path.join(DESIGNER, js), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+        if (js === 'designer.js') {
+            // Einziger Netzweg: kurzer Code über den Galerie-Server, AUS bis Alfred den Server freigibt
+            assert.ok(/var CODE_WEG = false;/.test(q), 'CODE_WEG muss aus sein');
+            q = q.replace("fetch('/tacho-galerie/api/senden'", '');
+        }
+        q = q.replace(/'https:\/\/byd\.serveone\.at\/panoptes\/designer\/empfang\/#pt1\.'/g, '').replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '');
+        assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|https?:\/\//.test(q), js + ': Netzzugriff');
     }
+});
+
+test('An mein Auto senden: pt1-Link wie Panoptes, passt in den QR, Rückweg ergibt dasselbe Design', () => {
+    const Teilen = require(path.join(DESIGNER, 'tacho-teilen.js'));
+    const Q = require(path.join(DESIGNER, 'qr.js'));
+    const zlib = require('zlib');
+    const designs = beispiele.map((b) => K.dateiPruefen(fs.readFileSync(path.join(DESIGNER, 'beispiele', b), 'utf8')).eigen);
+    const v3 = K.leer(); v3.elemente.push(...K.baustein('kachel_akku', v3), ...K.baustein('leiste_leistung', v3));
+    designs.push(K.exportieren(v3).eigen);
+    for (const e of designs) {
+        const t = Teilen.teilLink(rein(e));
+        assert.ok(t && t.link.length <= 1800, 'zu lang');
+        assert.ok(t.link.indexOf('https://byd.serveone.at/panoptes/designer/empfang/#pt1.') === 0, t.link.slice(0, 60));
+        const code = t.link.split('#pt1.')[1];
+        const text = zlib.inflateRawSync(Buffer.from(code.replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString('utf8');
+        assert.strictEqual(Teilen.ausPt1(code), text);
+        assert.ok(Teilen.pruefeGeteilt(text).ok, 'pruefeGeteilt lehnt ab');
+        const g = K.dateiPruefen(text);
+        assert.deepStrictEqual(rein(g.eigen), rein(e));
+        assert.deepStrictEqual(rein(g.warnungen), []);
+        const q = Q.matrix(t.link);
+        assert.ok(q && q.version <= 35, 'QR-Version ' + (q && q.version));
+    }
+    // Bild kommt nie in den Link
+    const mit = K.leer(); mit.bild = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC';
+    const tb = Teilen.teilLink(rein(K.exportieren(mit).eigen));
+    assert.ok(tb.ohneBild && tb.link.indexOf('iVBOR') < 0);
+});
+
+test('tacho-teilen.js = Stand der Galerie-Sitzung (nur wenn ihr Worktree da ist)', () => {
+    const fremd = 'F:/surfmate/.claude/worktrees/tacho-galerie-teilen-014330-2b78e9/app/src/main/assets/web/shared/tacho-teilen.js';
+    if (!fs.existsSync(fremd)) { console.log('     (übersprungen: Worktree der Galerie-Sitzung fehlt)'); return; }
+    assert.ok(lf(fs.readFileSync(fremd)).equals(lf(fs.readFileSync(path.join(DESIGNER, 'tacho-teilen.js')))), 'tacho-teilen.js neu übernehmen');
+});
+
+test('QR-Erzeuger: Byte-Modus, Stufe M, Größe passt zur Version', () => {
+    const Q = require(path.join(DESIGNER, 'qr.js'));
+    for (const [text, v] of [['Graz', 1], ['x'.repeat(100), 6], ['x'.repeat(620), 19], ['x'.repeat(1800), 35]]) {
+        const q = Q.matrix(text);
+        assert.strictEqual(q.version, v, text.length + ' Zeichen');
+        assert.strictEqual(q.groesse, 17 + 4 * v);
+        // Suchmuster links oben: dunkler Rand, heller Ring, dunkler Kern
+        assert.ok(q.punkt(0, 0) && q.punkt(6, 6) && !q.punkt(1, 1) && q.punkt(3, 3) && !q.punkt(7, 7));
+    }
+    assert.strictEqual(Q.matrix('x'.repeat(2400)), null);
 });
 
 console.log('\n' + (n - fehl) + ' von ' + n + ' Tests ok');

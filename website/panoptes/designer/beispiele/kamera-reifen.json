@@ -1,0 +1,135 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 3,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "farbe",
+  "farbe": "#0B0F14",
+  "farbe2": "#0B0F14",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "kamera",
+   "x": 20,
+   "y": 20,
+   "b": 320,
+   "h": 200,
+   "farbe": "#FFFFFF",
+   "rahmen": 3,
+   "akzent": "#FF4B3E"
+  },
+  {
+   "typ": "medien",
+   "x": 20,
+   "y": 240,
+   "b": 320,
+   "h": 80,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "segmente",
+   "wert": "akku",
+   "x": 20,
+   "y": 400,
+   "b": 320,
+   "h": 22,
+   "farbe": "#5A6470",
+   "min": 0,
+   "max": 100,
+   "anzahl": 10,
+   "richtung": "waagrecht",
+   "luecke": 25,
+   "akzent": "#FF8A3D"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 20,
+   "y": 340,
+   "b": 200,
+   "h": 50,
+   "farbe": "#FF8A3D",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "rund",
+   "wert": "tempo",
+   "x": 360,
+   "y": 20,
+   "b": 300,
+   "h": 300,
+   "farbe": "#FFFFFF",
+   "form": "balken",
+   "min": 0,
+   "max": 200,
+   "drehung": 0,
+   "akzent": "#FF3B1F",
+   "schrift": "schmal",
+   "zahlen": true
+  },
+  {
+   "typ": "gang",
+   "x": 460,
+   "y": 330,
+   "b": 100,
+   "h": 80,
+   "farbe": "#FFFFFF",
+   "schrift": "breit",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "flaeche",
+   "x": 680,
+   "y": 20,
+   "b": 300,
+   "h": 300,
+   "farbe": "#141A21",
+   "ecken": 6,
+   "rand": 1,
+   "randfarbe": "#3A4552"
+  },
+  {
+   "typ": "text",
+   "x": 690,
+   "y": 286,
+   "b": 280,
+   "h": 26,
+   "farbe": "#9AA9B6",
+   "wort": "reifendruck",
+   "schrift": "schmal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "reifen",
+   "x": 700,
+   "y": 30,
+   "b": 260,
+   "h": 250,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "limit",
+   "x": 880,
+   "y": 340,
+   "b": 90,
+   "h": 90,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "uhr",
+   "x": 680,
+   "y": 350,
+   "b": 180,
+   "h": 60,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal",
+   "ausrichtung": "mitte"
+  }
+ ]
+}

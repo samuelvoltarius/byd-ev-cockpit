@@ -73,3 +73,14 @@
 .dz-beispiele{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:8px 0 0;padding:0;list-style:none}
 .dz-beispiele li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .dz-code{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre}
+/* An mein Auto senden */
+.dz-k.gross{min-height:48px;padding:.6rem 1.3rem;font-size:1.05rem}
+.dz-dialog{max-width:min(560px,calc(100vw - 24px));border:1px solid var(--line-2);border-radius:16px;background:var(--panel);color:var(--text);padding:18px 20px}
+.dz-dialog::backdrop{background:rgba(0,0,0,.6)}
+.dz-dialog h2{margin:.1em 0 .5em;font-size:22px}
+.dz-qr{width:min(440px,100%);margin:6px auto 10px;background:#fff;border-radius:10px;padding:0}
+.dz-qr svg{display:block;width:100%;height:auto}
+.dz-link{flex:1;min-width:0;min-height:40px;border-radius:9px;border:1px solid var(--line-2);background:var(--bg-2,var(--bg));color:var(--text);padding:.3rem .55rem;font:13px ui-monospace,Consolas,monospace}
+.dz-schritte{margin:8px 0 8px 1.2em;padding:0}.dz-schritte li{margin:.3em 0}
+.dz-code-gross{font:700 2rem/1.2 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-align:center}
+.dz-dialog .schlecht{color:var(--warn)}

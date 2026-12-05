@@ -82,9 +82,74 @@
         flaeche: { typ: 'flaeche', ecken: 12, b: 300, h: 200, farbe: '#18232E' },
         verlauf: { typ: 'verlauf', richtung: 'senkrecht', b: 300, h: 200, farbe: '#18232E', farbe2: '#05090D' },
         ring: { typ: 'ring', dicke: 6, b: 200, h: 200, farbe: '#2A3846' },
-        linie: { typ: 'linie', dicke: 4, b: 300, h: 12, farbe: '#2A3846' }
+        linie: { typ: 'linie', dicke: 4, b: 300, h: 12, farbe: '#2A3846' },
+        // Version 3 (05.12.2026)
+        akkutemp: { typ: 'zahl', wert: 'akkutemp', b: 160, h: 60 },
+        segmente_leistung: { typ: 'segmente', wert: 'leistung', anzahl: 12, b: 300, h: 26, akzent: '#FF3B1F', akzent2: '#FFB020', min: 0, max: 150 },
+        segmente_akku: { typ: 'segmente', wert: 'akku', anzahl: 10, b: 300, h: 26, akzent: '#B5F23D' },
+        leds: { typ: 'leds', wert: 'leistung', anzahl: 7, b: 36, h: 260, min: 0, max: 150 },
+        symbol: { typ: 'symbol', zeichen: 'akku', form: 'kachel', rahmen: 3, b: 80, h: 80, akzent: '#35D0E6' },
+        text: { typ: 'text', wort: 'akku', b: 220, h: 30, farbe: '#FF4B3E' },
+        modus: { typ: 'modus', b: 160, h: 44, farbe: '#3DD66B' },
+        kamera: { typ: 'kamera', rahmen: 4, b: 320, h: 180, akzent: '#35D0E6' },
+        kachel: { typ: 'flaeche', ecken: 10, rand: 2, randfarbe: '#35D0E6', b: 300, h: 200, farbe: '#111C24' }
     };
+    var V3_ARTEN = ['akkutemp', 'segmente_leistung', 'segmente_akku', 'leds', 'symbol', 'text', 'modus', 'kamera', 'kachel'];
+
+    /**
+     * Bausteine: mehrere Elemente auf einmal (eigene Gestaltung). Lage relativ zur linken oberen Ecke, Größe des Bausteins in b/h.
+     * Alles aus Elementen von Version 2/3, danach einzeln weiter bearbeitbar.
+     */
+    function infoKachel(sym, wort, wert, rand) {
+        return { b: 300, h: 84, el: [
+            { typ: 'flaeche', x: 0, y: 0, b: 300, h: 84, farbe: '#111C24', ecken: 14 },
+            { typ: 'symbol', zeichen: sym, form: 'kachel', rahmen: 3, x: 8, y: 8, b: 68, h: 68, farbe: rand, akzent: rand },
+            { typ: 'text', wort: wort, x: 90, y: 8, b: 200, h: 24, farbe: rand, ausrichtung: 'links' },
+            { typ: 'zahl', wert: wert, x: 90, y: 32, b: 200, h: 48, farbe: '#FFFFFF', ausrichtung: 'links', schrift: 'breit' }] };
+    }
+    var BAUSTEINE = {
+        kachel_akku: infoKachel('akku', 'akku', 'akku', '#FF4B3E'),
+        kachel_reichweite: infoKachel('blitz', 'reichweite', 'reichweite', '#FFD54A'),
+        kachel_akkutemp: infoKachel('akkutemp', 'akkutemp', 'akkutemp', '#35D0E6'),
+        kachel_leistung: infoKachel('tacho', 'leistung', 'leistung', '#3DD66B'),
+        leiste_leistung: { b: 320, h: 80, el: [
+            { typ: 'text', wort: 'leistung', x: 0, y: 0, b: 200, h: 24, farbe: '#FF4B3E', ausrichtung: 'links' },
+            { typ: 'zahl', wert: 'leistung', x: 200, y: 0, b: 120, h: 30, farbe: '#FFFFFF', ausrichtung: 'rechts' },
+            { typ: 'segmente', wert: 'leistung', x: 0, y: 40, b: 320, h: 26, anzahl: 12, akzent: '#FF3B1F', akzent2: '#FFB020', min: 0, max: 150 }] },
+        leiste_akku: { b: 320, h: 80, el: [
+            { typ: 'symbol', zeichen: 'akku', x: 0, y: 0, b: 34, h: 30, farbe: '#FF4B3E' },
+            { typ: 'zahl', wert: 'akku', x: 200, y: 0, b: 120, h: 30, farbe: '#FFFFFF', ausrichtung: 'rechts' },
+            { typ: 'segmente', wert: 'akku', x: 0, y: 40, b: 320, h: 26, anzahl: 10, akzent: '#FF4B3E', akzent2: '#FFC2BC' }] },
+        gang_box: { b: 120, h: 130, el: [
+            { typ: 'flaeche', x: 0, y: 0, b: 120, h: 130, farbe: '#111C24', ecken: 14, rand: 2, randfarbe: '#FFB020' },
+            { typ: 'gang', x: 10, y: 8, b: 100, h: 80, farbe: '#FFB020', schrift: 'breit' },
+            { typ: 'modus', x: 10, y: 92, b: 100, h: 28, farbe: '#3DD66B' }] },
+        led_saeule: { b: 40, h: 300, el: [
+            { typ: 'leds', wert: 'leistung', x: 0, y: 0, b: 40, h: 300, anzahl: 7, min: 0, max: 150 }] },
+        tacho_sport: { b: 340, h: 340, el: [
+            { typ: 'rund', wert: 'tempo', form: 'nadel', x: 0, y: 0, b: 340, h: 340, farbe: '#FFFFFF', akzent: '#FF6D00', max: 240, zahlen: true, zone: 200, zonenfarbe: '#FF3B1F' }] },
+        tacho_bogen: { b: 340, h: 340, el: [
+            { typ: 'rund', wert: 'tempo', form: 'ring', x: 0, y: 0, b: 340, h: 340, farbe: '#FFFFFF', akzent: '#7C4DFF', akzent2: '#FF9100', max: 200, zahlen: true }] },
+        odo_zeile: { b: 360, h: 40, el: [
+            { typ: 'text', wort: 'kmstand', x: 0, y: 0, b: 150, h: 40, farbe: '#9AA9B6', ausrichtung: 'links' },
+            { typ: 'zahl', wert: 'kmstand', x: 150, y: 0, b: 210, h: 40, farbe: '#FFFFFF', ausrichtung: 'links' }] }
+    };
+
+    /** Elemente eines Bausteins, mittig gesetzt und geprüft. Tempo nur, wenn es noch keins gibt (sonst null). */
+    function baustein(name, design) {
+        var b = BAUSTEINE[name];
+        if (!b) return null;
+        var ox = Math.round((R.BREITE - b.b) / 2), oy = Math.round((R.HOEHE - b.h) / 2), o = [];
+        for (var i = 0; i < b.el.length; i++) {
+            var r = kopie(b.el[i]);
+            if (r.wert === 'tempo' && (r.typ === 'rund' || r.typ === 'zahl') && hat(design, function (x) { return x.wert === 'tempo' && (x.typ === 'rund' || x.typ === 'zahl'); }) >= 0) return null;
+            r.x += ox; r.y += oy;
+            o.push(T.elementPruefen(r, []));
+        }
+        return o;
+    }
     var ARTEN = Object.keys(NEU);
+    var BAUSTEIN_NAMEN = Object.keys(BAUSTEINE);
 
     /** Neues Element mittig, Werte wie die Prüfung sie auffüllt. */
     function neuesElement(art, farbe) {
@@ -105,8 +170,8 @@
     // ------------------------------------------------------------ Hell / Dunkel
 
     var SCHEMA = {
-        dunkel: { hg: '#0E1620', hg2: '#05090D', info: '#FFFFFF', flaeche: '#18232E', form: '#2A3846', balken: '#B5F23D', rund: '#B5F23D', rundKw: '#3DD6C6' },
-        hell: { hg: '#F2F5F8', hg2: '#D9E1E8', info: '#0B1117', flaeche: '#FFFFFF', form: '#9AA9B6', balken: '#1F6F43', rund: '#1F8A4C', rundKw: '#0E7C86' }
+        dunkel: { hg: '#0E1620', hg2: '#05090D', info: '#FFFFFF', flaeche: '#18232E', form: '#2A3846', balken: '#B5F23D', rund: '#B5F23D', rundKw: '#3DD6C6', warm: '#FF6D3A' },
+        hell: { hg: '#F2F5F8', hg2: '#D9E1E8', info: '#0B1117', flaeche: '#FFFFFF', form: '#9AA9B6', balken: '#1F6F43', rund: '#1F8A4C', rundKw: '#0E7C86', warm: '#B3261E' }
     };
     function istForm(t) { return R.FORMEN.indexOf(t) >= 0; }
 
@@ -122,6 +187,9 @@
             else if (istForm(e.typ)) e.farbe = s.form;
             else e.farbe = s.info;
             if (e.typ === 'balken') e.akzent = s.balken;
+            if (e.typ === 'flaeche' && e.rand) e.randfarbe = s.form;
+            if (e.typ === 'segmente') { e.akzent = s.balken; if (e.akzent2) e.akzent2 = s.warm; }
+            if (e.typ === 'leds') { e.akzent = s.balken; e.akzent2 = s.warm; }
             // Zeiger und Bogen: kräftig genug für den neuen Grund (sie tragen keine Zahl, die Prüfung lässt sie frei)
             if (e.typ === 'rund') e.akzent = e.wert === 'leistung' ? s.rundKw : s.rund;
         });
@@ -178,6 +246,7 @@
             reifen: warn ? [2.4, 2.4, 1.8, 2.4] : [2.4, 2.4, 2.3, 2.4],
             verbrauch: { fahrt: 14.8 + Math.round(Math.sin(s / 15) * 8) / 10, gleitend: 15.6, auto: 16.1 },
             limit: t.limit,
+            akkuTempC: 27 + Math.round(s / 24), fahrmodus: t.limit >= 100 ? 'sport' : 'normal',
             medien: { titel: 'Morgenlicht am Murufer', interpret: 'Die Grazer Band' },
             navi: { typ: m[1], distanzM: dist, restM: Math.max(300, 6400 - Math.round(weg)), restS: Math.max(60, 780 - Math.round(s * 7)),
                 richtung: 'NO', kurs: 35, skizze: sk },
@@ -215,6 +284,10 @@
 
     var WARN = {
         de: {
+            kamera_einmal: 'Nur ein Kamera-Feld ist erlaubt; das zweite fällt weg.',
+            kamera_groesse: 'Das Kamera-Feld muss mindestens 240 × 135 groß sein; es wurde vergrößert.',
+            kamera_tempo: 'Das Kamera-Feld lag über der Geschwindigkeit und fällt weg.',
+            text_zu_viele: 'Mehr als 20 Beschriftungen: der Rest fällt weg.',
             farbe_ungueltig: 'Eine Farbe war ungültig und wurde ersetzt.',
             zu_viele: 'Mehr als 40 Elemente: der Rest fällt weg.',
             tempo_einmal: 'Die Geschwindigkeit darf nur einmal vorkommen; die zweite fällt weg.',
@@ -230,6 +303,10 @@
             kontrast: 'Zu wenig Kontrast: betroffene Werte werden weiß oder schwarz.'
         },
         en: {
+            kamera_einmal: 'Only one camera field is allowed; the second one is dropped.',
+            kamera_groesse: 'The camera field must be at least 240 × 135; it has been enlarged.',
+            kamera_tempo: 'The camera field covered the speed and is dropped.',
+            text_zu_viele: 'More than 20 labels: the rest is dropped.',
             farbe_ungueltig: 'A colour was invalid and has been replaced.',
             zu_viele: 'More than 40 elements: the rest is dropped.',
             tempo_einmal: 'Speed may appear only once; the second one is dropped.',
@@ -255,6 +332,9 @@
         DATEINAME: DATEINAME,
         REGELN: R,
         ARTEN: ARTEN,
+        V3_ARTEN: V3_ARTEN,
+        BAUSTEINE: BAUSTEIN_NAMEN,
+        baustein: baustein,
         DAUER: DAUER,
         kopie: kopie,
         dateiPruefen: dateiPruefen,

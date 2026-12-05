@@ -10,6 +10,9 @@
     if (!T || !K || !wurzel) return;
     var LANG = (document.documentElement.lang || 'de').slice(0, 2) === 'en' ? 'en' : 'de';
     var SPEICHER = 'panoptes-tacho-designer-entwurf';
+    var TEILEN = window.PanoptesTachoTeilen, QR = window.PanoptesQr;
+    // Kurzer Code (TG-XXXXXX) über den Galerie-Server: erst einschalten, wenn Alfred den Server freigegeben hat.
+    var CODE_WEG = false;
 
     // ------------------------------------------------------------ Texte
 
@@ -24,6 +27,14 @@
             bildInfo: 'Wird auf höchstens 480 × 216 Punkte verkleinert und liegt unter einem Schleier der Hintergrundfarbe.',
             datei: 'Datei', vorlage: 'Vorlage', laden: 'Laden', leer: 'Leer (nur Geschwindigkeit)',
             sichern: 'Als Datei sichern (.json)', png: 'Als Bild sichern (.png)', dateiLaden: 'Datei laden',
+            senden: 'An mein Auto senden', sendenH: 'An mein Auto senden', schliessen: 'Schließen', kopieren: 'Link kopieren', kopiert: 'Kopiert.',
+            sendenSchritte: ['QR-Code mit dem Handy scannen. Die Seite zeigt das Design zur Kontrolle.',
+                'In Panoptes: Tacho gestalten → „Design aus Galerie laden“ → Link einfügen → „Laden“.',
+                '„Übernehmen und am Tacho zeigen“ tippen (nur im Stand). Panoptes prüft das Design noch einmal.'],
+            sendenEhrlich: 'Am einfachsten geht das Einfügen in der Panoptes-Oberfläche am Handy. Ein kurzer Code zum Eintippen im Auto kommt, sobald die Tacho-Galerie online ist.',
+            ohneBild: 'Das Hintergrundbild passt nicht in den Link; es bleibt nur in der Datei.',
+            zuLang: 'Dieses Design ist zu groß für einen Link. Bitte als Datei sichern.',
+            codeH: 'Kurzer Code', codeFehler: 'Der Code ließ sich gerade nicht holen. Der Link oben geht immer.',
             sichernInfo: 'Die Datei enthält nur Elemente, Farben und höchstens ein kleines Bild. Keine Orte, Pfade oder Zugangsdaten.',
             lage: 'Lage und Größe', wert: 'Wert', form: 'Form', schrift: 'Schrift', ausrichtung: 'Ausrichtung', akzent: 'Akzentfarbe',
             min: 'Skala von', max: 'Skala bis', drehung: 'Drehung (°)', blick: 'Blick', rahmen: 'Rahmen', dicke: 'Dicke', ecken: 'Ecken (%)',
@@ -40,16 +51,32 @@
             sel: { links: 'links', mitte: 'mitte', rechts: 'rechts', waagrecht: 'waagrecht', senkrecht: 'senkrecht', farbe: 'Farbe', verlauf: 'Verlauf',
                 schmal: 'schmal', normal: 'normal', breit: 'breit', nadel: 'Nadel', balken: 'Balken', ring: 'Ring', fahrt: 'in Fahrtrichtung', nord: 'Norden oben',
                 beide: 'Fahrt und Ø 10 km', gleitend: 'Ø 10 km',
-                tempo: 'Geschwindigkeit', leistung: 'Leistung (kW)', akku: 'Akku (%)', reichweite: 'Reichweite', aussen: 'Außentemperatur', kmstand: 'km-Stand' },
+                tempo: 'Geschwindigkeit', leistung: 'Leistung (kW)', akku: 'Akku (%)', reichweite: 'Reichweite', aussen: 'Außentemperatur', kmstand: 'km-Stand',
+                akkutemp: 'Akku-Temperatur', frei: 'frei', kachel: 'Kachel', kreis: 'Kreis',
+                thermometer: 'Thermometer', blitz: 'Blitz', blatt: 'Blatt', stecker: 'Stecker', reifen: 'Reifen', tacho: 'Tacho', uhr: 'Uhr', navi: 'Navi',
+                musik: 'Musik', auto: 'Auto', gang: 'Gang', limit: 'Limit', verbrauch: 'Verbrauch', reifendruck: 'Reifendruck', medien: 'Medien',
+                laden: 'Laden', rekuperation: 'Rekuperation', fahrmodus: 'Fahrmodus' },
             typ: { rund: 'Rundinstrument', zahl: 'Zahl', balken: 'Balken', gang: 'Gang', navi: 'Navi-Pfeil', uhr: 'Uhr', karte: 'Karte', app: 'App-Fenster',
-                ring: 'Ring', linie: 'Linie', flaeche: 'Fläche', verlauf: 'Verlauf', reifen: 'Reifen (4 Räder)', verbrauch: 'Verbrauch', limit: 'Tempolimit', medien: 'Medien' },
-            neu: { tempo_rund: 'Tempo rund', tempo_zahl: 'Tempo Zahl', leistung_rund: 'Leistung rund', akku_rund: 'Akku rund', akku_balken: 'Akku Balken',
+                ring: 'Ring', linie: 'Linie', flaeche: 'Fläche', verlauf: 'Verlauf', reifen: 'Reifen (4 Räder)', verbrauch: 'Verbrauch', limit: 'Tempolimit', medien: 'Medien',
+                segmente: 'Segment-Balken', leds: 'LED-Reihe', symbol: 'Symbol', text: 'Beschriftung', modus: 'Fahrmodus', kamera: 'Kamera-Feld' },
+            neu: {
+                akkutemp: 'Akku-Temp.', segmente_leistung: 'Segmente Leistung', segmente_akku: 'Segmente Akku', leds: 'LED-Reihe', symbol: 'Symbol',
+                text: 'Beschriftung', modus: 'Fahrmodus', kamera: 'Kamera-Feld', kachel: 'Kachel mit Rahmen',
+                b_kachel_akku: 'Kachel Akku', b_kachel_reichweite: 'Kachel Reichweite', b_kachel_akkutemp: 'Kachel Akku-Temp.', b_kachel_leistung: 'Kachel Leistung',
+                b_leiste_leistung: 'Leiste Leistung', b_leiste_akku: 'Leiste Akku', b_gang_box: 'Gang-Box', b_led_saeule: 'LED-Säule',
+                b_tacho_sport: 'Sport-Tacho mit Skala', b_tacho_bogen: 'Bogen-Tacho mit Verlauf', b_odo_zeile: 'km-Stand-Zeile', tempo_rund: 'Tempo rund', tempo_zahl: 'Tempo Zahl', leistung_rund: 'Leistung rund', akku_rund: 'Akku rund', akku_balken: 'Akku Balken',
                 leistung_balken: 'Leistung Balken', akku_zahl: 'Akku %', reichweite: 'Reichweite', leistung_zahl: 'kW Zahl', aussen: 'Außentemp.', kmstand: 'km-Stand',
                 verbrauch: 'Verbrauch', reifen: 'Reifen', limit: 'Tempolimit', medien: 'Medien', karte: 'Karte', navi: 'Navi-Pfeil', uhr: 'Uhr', gang: 'Gang',
                 app: 'App-Fenster', flaeche: 'Fläche', verlauf: 'Verlauf', ring: 'Ring', linie: 'Linie' },
             gruppen: [['Werte', ['tempo_rund', 'tempo_zahl', 'leistung_rund', 'akku_rund', 'akku_balken', 'leistung_balken', 'akku_zahl', 'reichweite', 'leistung_zahl', 'verbrauch', 'aussen', 'kmstand']],
-                ['Fahrt', ['reifen', 'limit', 'navi', 'karte', 'medien', 'uhr', 'gang', 'app']], ['Formen', ['flaeche', 'verlauf', 'ring', 'linie']]],
-            beispiele: { 'graz-klassik': 'Graz klassisch (dunkel)', 'stadt-hell': 'Stadt hell', 'nacht-ruhig': 'Nacht ruhig', 'karte-kombi': 'Karte Kombi' }
+                ['Fahrt', ['reifen', 'limit', 'navi', 'karte', 'medien', 'uhr', 'gang', 'app']], ['Formen', ['flaeche', 'verlauf', 'ring', 'linie']],
+                ['Neu: Format 3', ['segmente_leistung', 'segmente_akku', 'leds', 'symbol', 'text', 'modus', 'akkutemp', 'kamera', 'kachel']],
+                ['Bausteine (Format 3)', ['b_kachel_akku', 'b_kachel_reichweite', 'b_kachel_akkutemp', 'b_kachel_leistung', 'b_leiste_leistung', 'b_leiste_akku',
+                    'b_gang_box', 'b_led_saeule', 'b_tacho_sport', 'b_tacho_bogen', 'b_odo_zeile']]],
+            v3: 'Dieses Design nutzt neue Elemente (Format 3). Panoptes lädt es ab der Version, die Format 3 kann; ältere Versionen sagen „kein Panoptes-Tacho-Design“.',
+            anzahl: 'Anzahl', luecke: 'Lücke (%)', zeichen: 'Zeichen', wort: 'Wort', zahlen: 'Zahlen an der Skala', zone: 'Farbzone ab', zonenfarbe: 'Zonenfarbe',
+            verlauf2: 'Verlauf bis', rand: 'Rand', randfarbe: 'Randfarbe', mitVerlauf: 'mit Verlauf', mitZone: 'mit Farbzone',
+            beispiele: { 'graz-klassik': 'Graz klassisch (dunkel)', 'stadt-hell': 'Stadt hell', 'nacht-ruhig': 'Nacht ruhig', 'karte-kombi': 'Karte Kombi', 'sport-kacheln': 'Sport mit Kacheln (Format 3)', 'kamera-reifen': 'Kamera und Reifen (Format 3)' }
         },
         en: {
             fahrt: 'Sample drive', pause: 'Stop', weiter: 'Drive on', warnungen: 'Show warnings', raster: 'Grid',
@@ -61,6 +88,14 @@
             bildInfo: 'Scaled down to at most 480 × 216 points and placed under a veil of the background colour.',
             datei: 'File', vorlage: 'Template', laden: 'Load', leer: 'Empty (speed only)',
             sichern: 'Save as file (.json)', png: 'Save as picture (.png)', dateiLaden: 'Load file',
+            senden: 'Send to my car', sendenH: 'Send to my car', schliessen: 'Close', kopieren: 'Copy link', kopiert: 'Copied.',
+            sendenSchritte: ['Scan the QR code with your phone. The page shows the design so you can check it.',
+                'In Panoptes: Design cluster → “Load design from gallery” → paste the link → “Load”.',
+                'Tap “Apply and show in cluster” (only when parked). Panoptes checks the design again.'],
+            sendenEhrlich: 'Pasting is easiest in the Panoptes interface on your phone. A short code to type in the car will come as soon as the cluster gallery is online.',
+            ohneBild: 'The background picture does not fit into the link; it stays in the file only.',
+            zuLang: 'This design is too large for a link. Please save it as a file.',
+            codeH: 'Short code', codeFehler: 'The code could not be fetched right now. The link above always works.',
             sichernInfo: 'The file only contains elements, colours and at most one small picture. No places, paths or credentials.',
             lage: 'Position and size', wert: 'Value', form: 'Shape', schrift: 'Font', ausrichtung: 'Alignment', akzent: 'Accent colour',
             min: 'Scale from', max: 'Scale to', drehung: 'Rotation (°)', blick: 'View', rahmen: 'Frame', dicke: 'Thickness', ecken: 'Corners (%)',
@@ -77,16 +112,32 @@
             sel: { links: 'left', mitte: 'centre', rechts: 'right', waagrecht: 'horizontal', senkrecht: 'vertical', farbe: 'Colour', verlauf: 'Gradient',
                 schmal: 'narrow', normal: 'normal', breit: 'wide', nadel: 'Needle', balken: 'Bar', ring: 'Ring', fahrt: 'driving direction', nord: 'north up',
                 beide: 'trip and Ø 10 km', gleitend: 'Ø 10 km',
-                tempo: 'Speed', leistung: 'Power (kW)', akku: 'Battery (%)', reichweite: 'Range', aussen: 'Outside temperature', kmstand: 'Odometer' },
+                tempo: 'Speed', leistung: 'Power (kW)', akku: 'Battery (%)', reichweite: 'Range', aussen: 'Outside temperature', kmstand: 'Odometer',
+                akkutemp: 'Battery temperature', frei: 'free', kachel: 'Tile', kreis: 'Circle',
+                thermometer: 'Thermometer', blitz: 'Lightning', blatt: 'Leaf', stecker: 'Plug', reifen: 'Tyre', tacho: 'Gauge', uhr: 'Clock', navi: 'Navigation',
+                musik: 'Music', auto: 'Car', gang: 'Gear', limit: 'Limit', verbrauch: 'Consumption', reifendruck: 'Tyre pressure', medien: 'Media',
+                laden: 'Charging', rekuperation: 'Regen', fahrmodus: 'Drive mode' },
             typ: { rund: 'Round gauge', zahl: 'Number', balken: 'Bar', gang: 'Gear', navi: 'Navigation arrow', uhr: 'Clock', karte: 'Map', app: 'App window',
-                ring: 'Ring', linie: 'Line', flaeche: 'Panel', verlauf: 'Gradient', reifen: 'Tyres (4 wheels)', verbrauch: 'Consumption', limit: 'Speed limit', medien: 'Media' },
-            neu: { tempo_rund: 'Speed round', tempo_zahl: 'Speed number', leistung_rund: 'Power round', akku_rund: 'Battery round', akku_balken: 'Battery bar',
+                ring: 'Ring', linie: 'Line', flaeche: 'Panel', verlauf: 'Gradient', reifen: 'Tyres (4 wheels)', verbrauch: 'Consumption', limit: 'Speed limit', medien: 'Media',
+                segmente: 'Segment bar', leds: 'LED row', symbol: 'Symbol', text: 'Label', modus: 'Drive mode', kamera: 'Camera field' },
+            neu: {
+                akkutemp: 'Battery temp.', segmente_leistung: 'Segments power', segmente_akku: 'Segments battery', leds: 'LED row', symbol: 'Symbol',
+                text: 'Label', modus: 'Drive mode', kamera: 'Camera field', kachel: 'Tile with border',
+                b_kachel_akku: 'Tile battery', b_kachel_reichweite: 'Tile range', b_kachel_akkutemp: 'Tile battery temp.', b_kachel_leistung: 'Tile power',
+                b_leiste_leistung: 'Strip power', b_leiste_akku: 'Strip battery', b_gang_box: 'Gear box', b_led_saeule: 'LED column',
+                b_tacho_sport: 'Sport gauge with scale', b_tacho_bogen: 'Arc gauge with gradient', b_odo_zeile: 'Odometer line', tempo_rund: 'Speed round', tempo_zahl: 'Speed number', leistung_rund: 'Power round', akku_rund: 'Battery round', akku_balken: 'Battery bar',
                 leistung_balken: 'Power bar', akku_zahl: 'Battery %', reichweite: 'Range', leistung_zahl: 'kW number', aussen: 'Outside temp.', kmstand: 'Odometer',
                 verbrauch: 'Consumption', reifen: 'Tyres', limit: 'Speed limit', medien: 'Media', karte: 'Map', navi: 'Nav arrow', uhr: 'Clock', gang: 'Gear',
                 app: 'App window', flaeche: 'Panel', verlauf: 'Gradient', ring: 'Ring', linie: 'Line' },
             gruppen: [['Values', ['tempo_rund', 'tempo_zahl', 'leistung_rund', 'akku_rund', 'akku_balken', 'leistung_balken', 'akku_zahl', 'reichweite', 'leistung_zahl', 'verbrauch', 'aussen', 'kmstand']],
-                ['Driving', ['reifen', 'limit', 'navi', 'karte', 'medien', 'uhr', 'gang', 'app']], ['Shapes', ['flaeche', 'verlauf', 'ring', 'linie']]],
-            beispiele: { 'graz-klassik': 'Graz classic (dark)', 'stadt-hell': 'City light', 'nacht-ruhig': 'Calm night', 'karte-kombi': 'Map combo' }
+                ['Driving', ['reifen', 'limit', 'navi', 'karte', 'medien', 'uhr', 'gang', 'app']], ['Shapes', ['flaeche', 'verlauf', 'ring', 'linie']],
+                ['New: format 3', ['segmente_leistung', 'segmente_akku', 'leds', 'symbol', 'text', 'modus', 'akkutemp', 'kamera', 'kachel']],
+                ['Building blocks (format 3)', ['b_kachel_akku', 'b_kachel_reichweite', 'b_kachel_akkutemp', 'b_kachel_leistung', 'b_leiste_leistung', 'b_leiste_akku',
+                    'b_gang_box', 'b_led_saeule', 'b_tacho_sport', 'b_tacho_bogen', 'b_odo_zeile']]],
+            v3: 'This design uses new elements (format 3). Panoptes loads it from the version that supports format 3; older versions say “not a Panoptes cluster design”.',
+            anzahl: 'Count', luecke: 'Gap (%)', zeichen: 'Symbol', wort: 'Word', zahlen: 'Numbers on the scale', zone: 'Colour zone from', zonenfarbe: 'Zone colour',
+            verlauf2: 'Gradient to', rand: 'Border', randfarbe: 'Border colour', mitVerlauf: 'with gradient', mitZone: 'with colour zone',
+            beispiele: { 'graz-klassik': 'Graz classic (dark)', 'stadt-hell': 'City light', 'nacht-ruhig': 'Calm night', 'karte-kombi': 'Map combo', 'sport-kacheln': 'Sport with tiles (format 3)', 'kamera-reifen': 'Camera and tyres (format 3)' }
         }
     };
     var tx = TX[LANG];
@@ -142,7 +193,8 @@
 
     /** Mindestgrößen wie die Prüfung, damit Editor und App dasselbe zeigen. */
     function mindest(e) {
-        if (e.wert === 'tempo') return [R.TEMPO_MIN_BREITE, R.TEMPO_MIN_HOEHE];
+        if (e.wert === 'tempo' && (e.typ === 'rund' || e.typ === 'zahl')) return [R.TEMPO_MIN_BREITE, R.TEMPO_MIN_HOEHE];
+        if (e.typ === 'kamera') return [R.KAMERA_MIN_BREITE, R.KAMERA_MIN_HOEHE];
         if (e.typ === 'karte') return [R.KARTE_MIN_BREITE, R.KARTE_MIN_HOEHE];
         if (e.typ === 'app') return [R.APP_MIN_BREITE, R.APP_MIN_HOEHE];
         return [R.MIN_GROESSE, R.MIN_GROESSE];
@@ -218,7 +270,8 @@
     var dateiTeil = el('section', { klasse: 'dz-teil dz-datei' }, [
         el('h3', { text: tx.datei }),
         el('div', { klasse: 'dz-reihe' }, [feld(tx.vorlage, vorlageWahl), knopf(tx.laden, vorlageLaden)]),
-        el('div', { klasse: 'dz-reihe' }, [knopf('⤓ ' + tx.sichern, sichern, 'haupt'), knopf('🖼 ' + tx.png, pngSichern), knopf('⤒ ' + tx.dateiLaden, function () { dateiEingabe.click(); })]),
+        el('div', { klasse: 'dz-reihe' }, [knopf('📲 ' + tx.senden, senden, 'haupt gross'), knopf('⤓ ' + tx.sichern, sichern), knopf('🖼 ' + tx.png, pngSichern),
+            knopf('⤒ ' + tx.dateiLaden, function () { dateiEingabe.click(); })]),
         el('small', { text: tx.sichernInfo }), dateiEingabe, bildEingabe]);
 
     var links = el('div', { klasse: 'dz-spalte' }, [hinzu, hgTeil]);
@@ -269,12 +322,14 @@
         pruefung.innerHTML = '';
         if (!ex) return;
         var w = K.warnText(ex.warnungen, LANG);
-        if (!w.length) { pruefung.appendChild(el('p', { klasse: 'gut', text: '✓ ' + tx.alles_ok })); pruefung.className = 'dz-pruefung gut'; return; }
+        var v3 = T.istV3 && T.istV3(ex.eigen) ? el('p', { klasse: 'dz-klein', text: 'ℹ ' + tx.v3 }) : null;
+        if (!w.length) { pruefung.appendChild(el('p', { klasse: 'gut', text: '✓ ' + tx.alles_ok })); if (v3) pruefung.appendChild(v3); pruefung.className = 'dz-pruefung gut'; return; }
         pruefung.className = 'dz-pruefung schlecht';
         pruefung.appendChild(el('p', { text: '⚠ ' + tx.beimSichern }));
         var ul = el('ul');
         w.forEach(function (s) { ul.appendChild(el('li', { text: s })); });
         pruefung.appendChild(ul);
+        if (v3) pruefung.appendChild(v3);
     }
 
     function boxen() {
@@ -368,13 +423,15 @@
             feld('y', zahlFeld(e.y, 0, R.HOEHE, function (v) { setze('y', v); eigZeigen(); })),
             feld(LANG === 'de' ? 'Breite' : 'Width', zahlFeld(e.b, m[0], R.BREITE, function (v) { setze('b', v); eigZeigen(); })),
             feld(LANG === 'de' ? 'Höhe' : 'Height', zahlFeld(e.h, m[1], R.HOEHE, function (v) { setze('h', v); eigZeigen(); }))]));
-        if (t === 'rund' || t === 'zahl' || t === 'balken') {
-            var werte = t === 'rund' ? R.RUND_WERTE : t === 'zahl' ? R.ZAHL_WERTE : R.BALKEN_WERTE;
+        if (t === 'rund' || t === 'zahl' || t === 'balken' || t === 'segmente' || t === 'leds') {
+            var werte = t === 'rund' ? R.RUND_WERTE : t === 'zahl' ? R.ZAHL_WERTE : t === 'balken' ? R.BALKEN_WERTE : t === 'segmente' ? R.SEGMENT_WERTE : R.LED_WERTE;
+            var pflicht = t === 'rund' || t === 'zahl';
             eig.appendChild(feld(tx.wert, auswahl(e.wert, werte, function (v) {
-                if (v === 'tempo' && K.hat(design, function (x) { return x.wert === 'tempo'; }) >= 0) { melden(tx.tempoDa, true); eigZeigen(); return; }
-                if (e.wert === 'tempo') { melden(tx.tempoBleibt, true); eigZeigen(); return; }
+                var istT = function (x) { return x.wert === 'tempo' && (x.typ === 'rund' || x.typ === 'zahl'); };
+                if (pflicht && v === 'tempo' && K.hat(design, istT) >= 0) { melden(tx.tempoDa, true); eigZeigen(); return; }
+                if (pflicht && e.wert === 'tempo') { melden(tx.tempoBleibt, true); eigZeigen(); return; }
                 merken(); e.wert = v;
-                if (t !== 'zahl') { var s = v === 'leistung' ? [-50, 150] : v === 'tempo' ? [0, 200] : [0, 100]; e.min = s[0]; e.max = s[1]; }
+                if (t !== 'zahl') { var s = v === 'leistung' ? [-50, 150] : v === 'tempo' ? [0, 200] : v === 'akkutemp' ? [-20, 60] : v === 'reichweite' ? [0, 500] : [0, 100]; e.min = s[0]; e.max = s[1]; }
                 einpassen(e); alles();
             })));
         }
@@ -386,7 +443,51 @@
         if (e.ausrichtung !== undefined) eig.appendChild(feld(tx.ausrichtung, auswahl(e.ausrichtung, R.AUSRICHTUNGEN, function (v) { setze('ausrichtung', v); })));
         if (e.richtung !== undefined) eig.appendChild(feld(tx.richtung, auswahl(e.richtung, R.RICHTUNGEN, function (v) { setze('richtung', v); })));
         if (t === 'verbrauch') eig.appendChild(feld(tx.art, auswahl(e.art, R.VERBRAUCH_ARTEN, function (v) { setze('art', v); })));
-        if (t === 'rund' || t === 'balken') {
+        if (t === 'symbol') {
+            eig.appendChild(feld(tx.zeichen, auswahl(e.zeichen, R.SYMBOLE, function (v) { setze('zeichen', v); })));
+            eig.appendChild(feld(tx.form, auswahl(e.form, R.SYMBOL_FORMEN, function (v) { setze('form', v); })));
+        }
+        if (t === 'text') eig.appendChild(feld(tx.wort, auswahl(e.wort, R.WOERTER, function (v) { setze('wort', v, true); })));
+        if (t === 'segmente' || t === 'leds') {
+            eig.appendChild(el('div', { klasse: 'dz-vier' }, [
+                feld(tx.anzahl, zahlFeld(e.anzahl, t === 'segmente' ? 4 : 3, t === 'segmente' ? 40 : 12, function (v) { setze('anzahl', v); })),
+                t === 'segmente' ? feld(tx.luecke, zahlFeld(e.luecke, 0, 60, function (v) { setze('luecke', v); })) : null]));
+        }
+        if (t === 'leds') eig.appendChild(feld(tx.verlauf2, farbwahl(e.akzent2, farbeSetzen('akzent2'))));
+        if (t === 'segmente' || t === 'rund') {
+            var cv = el('input', { type: 'checkbox' });
+            cv.checked = !!e.akzent2;
+            cv.addEventListener('change', function () { merken(); if (cv.checked) e.akzent2 = '#FFB020'; else delete e.akzent2; alles(); });
+            eig.appendChild(el('label', { klasse: 'dz-schalter' }, [cv, ' ' + tx.mitVerlauf]));
+            if (e.akzent2) eig.appendChild(feld(tx.verlauf2, farbwahl(e.akzent2, farbeSetzen('akzent2'))));
+        }
+        if (t === 'rund') {
+            var cz = el('input', { type: 'checkbox' });
+            cz.checked = !!e.zahlen;
+            cz.addEventListener('change', function () { merken(); if (cz.checked) e.zahlen = true; else delete e.zahlen; alles(); });
+            eig.appendChild(el('label', { klasse: 'dz-schalter' }, [cz, ' ' + tx.zahlen]));
+            var co = el('input', { type: 'checkbox' });
+            co.checked = e.zone !== undefined;
+            co.addEventListener('change', function () {
+                merken();
+                if (co.checked) { e.zone = Math.round(e.min + (e.max - e.min) * 0.8); e.zonenfarbe = '#FF4B3E'; } else { delete e.zone; delete e.zonenfarbe; }
+                alles();
+            });
+            eig.appendChild(el('label', { klasse: 'dz-schalter' }, [co, ' ' + tx.mitZone]));
+            if (e.zone !== undefined) {
+                eig.appendChild(el('div', { klasse: 'dz-vier' }, [feld(tx.zone, zahlFeld(e.zone, e.min, e.max, function (v) { setze('zone', v); }))]));
+                eig.appendChild(feld(tx.zonenfarbe, farbwahl(e.zonenfarbe, farbeSetzen('zonenfarbe'))));
+            }
+        }
+        if (t === 'flaeche') {
+            eig.appendChild(feld(tx.rand, zahlFeld(e.rand || 0, 0, 12, function (v) {
+                merken();
+                if (v > 0) { e.rand = v; if (!e.randfarbe) e.randfarbe = '#35D0E6'; } else { delete e.rand; delete e.randfarbe; }
+                alles();
+            })));
+            if (e.rand) eig.appendChild(feld(tx.randfarbe, farbwahl(e.randfarbe, farbeSetzen('randfarbe'))));
+        }
+        if (t === 'rund' || t === 'balken' || t === 'segmente' || t === 'leds') {
             eig.appendChild(el('div', { klasse: 'dz-vier' }, [
                 feld(tx.min, zahlFeld(e.min, -1000, 1000, function (v) { setze('min', v); eigZeigen(); })),
                 feld(tx.max, zahlFeld(e.max, -1000, 1000, function (v) { setze('max', v); eigZeigen(); })),
@@ -428,11 +529,22 @@
     // ------------------------------------------------------------ Bearbeiten
 
     function hinzufuegen(art) {
+        if (art.indexOf('b_') === 0) {
+            var teile = K.baustein(art.slice(2), design);
+            if (!teile) { melden(tx.tempoDa, true); return; }
+            if (design.elemente.length + teile.length > R.MAX_ELEMENTE) { melden(tx.voll, true); return; }
+            merken();
+            design.elemente = design.elemente.concat(teile);
+            sel = design.elemente.length - 1;
+            alles();
+            melden('');
+            return;
+        }
         if (design.elemente.length >= R.MAX_ELEMENTE) { melden(tx.voll, true); return; }
         var n = K.neuesElement(art, design.hintergrund && T.kontrast('#FFFFFF', design.hintergrund.farbe) < 4.5 ? '#0B1117' : '#FFFFFF');
         var vorhanden = -1;
         if (n.wert === 'tempo') vorhanden = K.hat(design, function (x) { return x.wert === 'tempo'; });
-        else if (n.typ === 'karte' || n.typ === 'app') vorhanden = K.hat(design, function (x) { return x.typ === n.typ; });
+        else if (n.typ === 'karte' || n.typ === 'app' || n.typ === 'kamera') vorhanden = K.hat(design, function (x) { return x.typ === n.typ; });
         if (vorhanden >= 0) { waehlen(vorhanden); melden(n.wert === 'tempo' ? tx.tempoDa : tx.einmal, true); return; }
         merken();
         if (R.FORMEN.indexOf(n.typ) >= 0) { design.elemente.unshift(n); sel = 0; }   // Formen nach hinten
@@ -442,7 +554,8 @@
     }
     function loeschen() {
         if (sel < 0) return;
-        if (design.elemente[sel].wert === 'tempo') { melden(tx.tempoBleibt, true); return; }
+        var weg = design.elemente[sel];
+        if (weg.wert === 'tempo' && (weg.typ === 'rund' || weg.typ === 'zahl')) { melden(tx.tempoBleibt, true); return; }
         merken();
         design.elemente.splice(sel, 1);
         sel = -1;
@@ -451,7 +564,7 @@
     function doppeln() {
         if (sel < 0) return;
         var e = design.elemente[sel];
-        if (e.wert === 'tempo' || e.typ === 'karte' || e.typ === 'app') { melden(e.wert === 'tempo' ? tx.tempoDa : tx.einmal, true); return; }
+        if ((e.wert === 'tempo' && (e.typ === 'rund' || e.typ === 'zahl')) || e.typ === 'karte' || e.typ === 'app' || e.typ === 'kamera') { melden(e.wert === 'tempo' ? tx.tempoDa : tx.einmal, true); return; }
         if (design.elemente.length >= R.MAX_ELEMENTE) { melden(tx.voll, true); return; }
         merken();
         var k = K.kopie(e);
@@ -608,6 +721,54 @@
         var w = K.warnText(ex.warnungen, LANG);
         melden(tx.gesichert + K.DATEINAME + (w.length ? ' — ' + w.join(' ') : ''), w.length > 0);
     }
+    /** „An mein Auto senden“: QR-Code und Link im Format pt1 (Design im Anker, nichts wird hochgeladen). */
+    var dialog = null;
+    function senden() {
+        var ex = K.exportieren(design);
+        if (!ex || !TEILEN || !QR) return;
+        if (ex.warnungen.length) { merken(); design = K.kopie(ex.eigen); sel = -1; alles(); }
+        var t = TEILEN.teilLink(ex.eigen);
+        if (!dialog) {
+            dialog = el('dialog', { klasse: 'dz-dialog', 'aria-labelledby': 'dz-senden-h' });
+            document.body.appendChild(dialog);
+        }
+        dialog.innerHTML = '';
+        dialog.appendChild(el('h2', { id: 'dz-senden-h', text: tx.sendenH }));
+        if (!t) {
+            dialog.appendChild(el('p', { klasse: 'schlecht', text: tx.zuLang }));
+        } else {
+            var bild = el('div', { klasse: 'dz-qr', role: 'img', 'aria-label': 'QR' });
+            bild.innerHTML = QR.svg(t.link, 4);
+            dialog.appendChild(bild);
+            var feldLink = el('input', { type: 'text', readonly: '', value: t.link, 'aria-label': 'Link', klasse: 'dz-link' });
+            var meld = el('span', { klasse: 'dz-klein', 'aria-live': 'polite' });
+            dialog.appendChild(el('div', { klasse: 'dz-reihe' }, [feldLink, knopf('⧉ ' + tx.kopieren, function () {
+                feldLink.select();
+                var ok = function () { meld.textContent = tx.kopiert; };
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.link).then(ok, function () { document.execCommand('copy'); ok(); });
+                else { document.execCommand('copy'); ok(); }
+            }), meld]));
+            if (t.ohneBild) dialog.appendChild(el('p', { klasse: 'dz-klein', text: tx.ohneBild }));
+            var ol = el('ol', { klasse: 'dz-schritte' });
+            tx.sendenSchritte.forEach(function (x) { ol.appendChild(el('li', { text: x })); });
+            dialog.appendChild(ol);
+            if (CODE_WEG) codeHolen(ex.text);
+            else dialog.appendChild(el('p', { klasse: 'dz-klein', text: tx.sendenEhrlich }));
+        }
+        dialog.appendChild(el('div', { klasse: 'dz-reihe' }, [knopf(tx.schliessen, function () { dialog.close(); })]));
+        if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+    }
+    /** Nur mit CODE_WEG (Galerie-Server freigegeben): kurzer Code TG-XXXXXX, gilt 24 h, nicht gelistet. */
+    function codeHolen(text) {
+        var z = el('p', { klasse: 'dz-code-gross', 'aria-live': 'polite', text: '…' });
+        dialog.appendChild(el('h3', { text: tx.codeH }));
+        dialog.appendChild(z);
+        fetch('/tacho-galerie/api/senden', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ design: text }) })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { z.textContent = j && j.ok && /^TG-[A-Z0-9]{6}$/.test(j.code) ? j.code : tx.codeFehler; },
+                function () { z.textContent = tx.codeFehler; });
+    }
+
     function pngSichern() {
         var ex = K.exportieren(design);
         if (!ex) return;
@@ -661,6 +822,31 @@
 
     // ------------------------------------------------------------ Start
 
+    /** pt1-Code lesen: erst ohne Netz (feste Huffman-Blöcke), sonst DecompressionStream. Ergebnis: Text oder null. */
+    function pt1Text(code) {
+        if (!/^[A-Za-z0-9_-]{1,3000}$/.test(code)) return Promise.resolve(null);
+        var t = TEILEN ? TEILEN.ausPt1(code) : null;
+        if (t) return Promise.resolve(t);
+        if (typeof DecompressionStream !== 'function') return Promise.resolve(null);
+        try {
+            var b = atob(code.replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length);
+            for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+            return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()
+                .then(function (s) { return s.length <= R.MAX_ZEICHEN ? s : null; }, function () { return null; });
+        } catch (x) { return Promise.resolve(null); }
+    }
+    window.addEventListener('hashchange', ausAnker);
+    function ausAnker() {
+        var h = String(location.hash || '');
+        if (h.indexOf('#pt1.') !== 0) return;
+        pt1Text(h.slice(5)).then(function (text) {
+            var ok = text && TEILEN && TEILEN.pruefeGeteilt(text).ok ? K.dateiPruefen(text) : null;
+            if (!ok) { melden(tx.kaputt, true); return; }
+            laden(ok.eigen, tx.geladen);
+            try { history.replaceState(null, '', location.pathname); } catch (x) { /* egal */ }
+        });
+    }
+
     (function start() {
         var g = null;
         try { var s = localStorage.getItem(SPEICHER); if (s) g = K.dateiPruefen(s); } catch (x) { g = null; }
@@ -672,5 +858,6 @@
         }
         daten();
         alles();
+        ausAnker();
     })();
 })();
