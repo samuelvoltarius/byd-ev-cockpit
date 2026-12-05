@@ -435,10 +435,10 @@
             var rest = [];
             if (zahl(n.restM)) rest.push(entfernung(n.restM));
             if (zahl(n.restS)) rest.push(dauer(n.restS));
-            if (rest.length) text(c, 'Ziel  ' + rest.join('  ·  '), x, y + bh * 0.42, u * 5.4, th.dim);
+            if (rest.length) text(c, wort('ziel') + '  ' + rest.join('  ·  '), x, y + bh * 0.42, u * 5.4, th.dim);
         } else {
             text(c, 'PANOPTES', x, y - bh * 0.05, u * 5, th.leise, { gewicht: '600', familie: SANS });
-            text(c, 'keine Route', x, y + bh * 0.12, u * 4.2, th.leise);
+            text(c, wort('keine_route'), x, y + bh * 0.12, u * 4.2, th.leise);
         }
     }
 
@@ -517,7 +517,7 @@
             linie(c, pts);
             c.shadowBlur = 0;
         } else if (!d.navi) {
-            text(c, 'keine Route', cx, y0 + bh * 0.45, u * 4.4, th.dim);
+            text(c, wort('keine_route'), cx, y0 + bh * 0.45, u * 4.4, th.dim);
         }
         // Auto-Pfeil unten
         var ap = proj(0, 0);
@@ -665,9 +665,11 @@
         TEMPO_MIN_HOEHE: 90,
         TEMPO_MIN_BREITE: 150,
         TYPEN: ['rund', 'zahl', 'balken', 'gang', 'navi', 'uhr', 'karte', 'app', 'ring', 'linie', 'flaeche', 'verlauf',
-            'reifen', 'verbrauch', 'limit', 'medien',
+            'reifen', 'verbrauch', 'limit', 'medien', 'naviinfo', 'blitzer', 'waechter',
             // Version 3 (05.12.2026, TACHO_FORMAT_V3_ELEMENTE.md): neue Elemente
             'segmente', 'leds', 'symbol', 'text', 'modus', 'kamera'],
+        // 0.1.43.30 Navi im Tacho: naviinfo (Pfeil, Entfernung, Straße, Quelle) und blitzer, gleiche Regeln wie TachoFrei.java (Format 2)
+        // 0.1.43.30: 'waechter' = Meldung „Während du weg warst“ (TachoWaechter.java)
         VERSION_V3: 3,
         V3_TYPEN: ['segmente', 'leds', 'symbol', 'text', 'modus', 'kamera'],
         SEGMENT_WERTE: ['leistung', 'akku', 'tempo', 'reichweite', 'akkutemp'],
@@ -1150,9 +1152,9 @@
         } else if (typ === 'zahl' || typ === 'gang' || typ === 'uhr') {
             e.schrift = liste2(r.schrift, E.SCHRIFTEN_FREI, 'schmal');
             e.ausrichtung = liste2(r.ausrichtung, E.AUSRICHTUNGEN, 'mitte');
-        } else if (typ === 'navi' || typ === 'reifen' || typ === 'limit') {
+        } else if (typ === 'navi' || typ === 'reifen' || typ === 'limit' || typ === 'blitzer' || typ === 'waechter') {
             e.schrift = liste2(r.schrift, E.SCHRIFTEN_FREI, 'schmal');
-        } else if (typ === 'medien' || typ === 'verbrauch') {
+        } else if (typ === 'medien' || typ === 'verbrauch' || typ === 'naviinfo') {
             e.schrift = liste2(r.schrift, E.SCHRIFTEN_FREI, 'schmal');
             e.ausrichtung = liste2(r.ausrichtung, E.AUSRICHTUNGEN, 'mitte');
             if (typ === 'verbrauch') e.art = liste2(r.art, E.VERBRAUCH_ARTEN, 'beide');
@@ -1627,23 +1629,36 @@
 
     // ------------------------------------------------------------ 0.1.43.28 neue Werte und Warnhervorhebung
 
-    /** Kurze Wörter im Bild (Sprache der Seite, sonst Deutsch). Nur Beschriftung, keine Werte. */
-    var WORTE = {
-        de: { fahrt: 'Fahrt', gleitend: 'Ø 10 km', auto: 'Ø gesamt', reifen: 'Reifendruck prüfen', akku: 'Akku unter 15 %', tempo: 'Tempo über Limit', medien: 'Keine Wiedergabe', w_akku: 'Akku', w_reichweite: 'Reichweite', w_leistung: 'Leistung', w_verbrauch: 'Verbrauch', w_tempo: 'Tempo', w_limit: 'Limit', w_gang: 'Gang', w_uhr: 'Zeit', w_aussen: 'Außen', w_akkutemp: 'Akku-Temp.', w_reifendruck: 'Reifendruck', w_kmstand: 'km-Stand', w_navi: 'Navi', w_medien: 'Medien', w_laden: 'Laden', w_rekuperation: 'Rekuperation', w_fahrmodus: 'Fahrmodus', m_eco: 'Eco', m_normal: 'Normal', m_sport: 'Sport', m_schnee: 'Schnee' },
-        en: { fahrt: 'Trip', gleitend: 'Ø 10 km', auto: 'Ø total', reifen: 'Check tyre pressure', akku: 'Battery below 15 %', tempo: 'Speed above limit', medien: 'Nothing playing', w_akku: 'Battery', w_reichweite: 'Range', w_leistung: 'Power', w_verbrauch: 'Consumption', w_tempo: 'Speed', w_limit: 'Limit', w_gang: 'Gear', w_uhr: 'Time', w_aussen: 'Outside', w_akkutemp: 'Battery temp.', w_reifendruck: 'Tyre pressure', w_kmstand: 'Odo', w_navi: 'Navigation', w_medien: 'Media', w_laden: 'Charging', w_rekuperation: 'Regen', w_fahrmodus: 'Drive mode', m_eco: 'Eco', m_normal: 'Normal', m_sport: 'Sport', m_schnee: 'Snow' },
-        fr: { fahrt: 'Trajet', gleitend: 'Ø 10 km', auto: 'Ø total', reifen: 'Vérifier la pression', akku: 'Batterie sous 15 %', tempo: 'Vitesse au-dessus de la limite', medien: 'Aucune lecture', w_akku: 'Batterie', w_reichweite: 'Autonomie', w_leistung: 'Puissance', w_verbrauch: 'Conso', w_tempo: 'Vitesse', w_limit: 'Limite', w_gang: 'Rapport', w_uhr: 'Heure', w_aussen: 'Extérieur', w_akkutemp: 'Temp. batterie', w_reifendruck: 'Pression pneus', w_kmstand: 'Compteur', w_navi: 'Navigation', w_medien: 'Médias', w_laden: 'Charge', w_rekuperation: 'Récup.', w_fahrmodus: 'Mode', m_eco: 'Éco', m_normal: 'Normal', m_sport: 'Sport', m_schnee: 'Neige' },
-        it: { fahrt: 'Viaggio', gleitend: 'Ø 10 km', auto: 'Ø totale', reifen: 'Controllare pressione', akku: 'Batteria sotto 15 %', tempo: 'Velocità oltre il limite', medien: 'Nessuna riproduzione', w_akku: 'Batteria', w_reichweite: 'Autonomia', w_leistung: 'Potenza', w_verbrauch: 'Consumo', w_tempo: 'Velocità', w_limit: 'Limite', w_gang: 'Marcia', w_uhr: 'Ora', w_aussen: 'Esterno', w_akkutemp: 'Temp. batteria', w_reifendruck: 'Pressione gomme', w_kmstand: 'Contachilometri', w_navi: 'Navigazione', w_medien: 'Media', w_laden: 'Ricarica', w_rekuperation: 'Recupero', w_fahrmodus: 'Modalità', m_eco: 'Eco', m_normal: 'Normale', m_sport: 'Sport', m_schnee: 'Neve' },
-        nl: { fahrt: 'Rit', gleitend: 'Ø 10 km', auto: 'Ø totaal', reifen: 'Bandenspanning controleren', akku: 'Accu onder 15 %', tempo: 'Snelheid boven limiet', medien: 'Niets speelt', w_akku: 'Accu', w_reichweite: 'Bereik', w_leistung: 'Vermogen', w_verbrauch: 'Verbruik', w_tempo: 'Snelheid', w_limit: 'Limiet', w_gang: 'Versnelling', w_uhr: 'Tijd', w_aussen: 'Buiten', w_akkutemp: 'Accutemp.', w_reifendruck: 'Bandenspanning', w_kmstand: 'Km-stand', w_navi: 'Navigatie', w_medien: 'Media', w_laden: 'Laden', w_rekuperation: 'Recuperatie', w_fahrmodus: 'Rijmodus', m_eco: 'Eco', m_normal: 'Normaal', m_sport: 'Sport', m_schnee: 'Sneeuw' }
-    };
+    /**
+     * Wörter im Bild (0.1.43.30): Der Renderer hat keine festen Texte mehr. Sie stehen in den Sprachdateien
+     * (web/i18n/<sprache>.json, Abschnitt "tacho_bild") und kommen so herein:
+     *   - Tacho-Ansicht (App, Fahrerdisplay/Mittelbildschirm): die App setzt Sprache und Wörter mit PanoptesTacho.sprache();
+     *   - Web-Oberfläche (Vorschau, Galerie): über BYD.i18n der Seite;
+     *   - Browser-Vorschau tacho-ansicht.html: die einbettende Seite ruft tachoSprache(sprache, wörter).
+     * Ohne Wörter bleibt die Beschriftung leer – nie eine fremde Sprache. Nur Beschriftung, keine Werte.
+     */
+    var SPRACHE = { lang: '', worte: null };
+    function sprache(lang, worte) {
+        SPRACHE.lang = String(lang || '').slice(0, 2).toLowerCase();
+        SPRACHE.worte = worte && typeof worte === 'object' ? worte : null;
+        return SPRACHE.lang;
+    }
+    function i18n() { return window.BYD && window.BYD.i18n && typeof window.BYD.i18n.t === 'function' ? window.BYD.i18n : null; }
     function wort(k) {
-        var l = String((document.documentElement && document.documentElement.lang) || navigator.language || 'de').slice(0, 2).toLowerCase();
-        var t = WORTE[l] || WORTE.de;
-        return t[k] || WORTE.de[k] || '';
+        if (SPRACHE.worte) { var v = SPRACHE.worte[k]; return typeof v === 'string' ? v : ''; }
+        var i = i18n();
+        if (i) { var s = i.t('tacho_bild.' + k); if (typeof s === 'string' && s !== 'tacho_bild.' + k) return s; }
+        return '';
+    }
+    function spracheJetzt() {
+        if (SPRACHE.lang) return SPRACHE.lang;
+        var i = i18n();
+        if (i && typeof i.getLang === 'function' && i.getLang()) return String(i.getLang()).slice(0, 2).toLowerCase();
+        return String((typeof navigator !== 'undefined' && navigator.language) || 'de').slice(0, 2).toLowerCase();
     }
     function komma(v) {
-        var l = String(navigator.language || 'de').slice(0, 2).toLowerCase();
         var s = (Math.round(v * 10) / 10).toFixed(1);
-        return l === 'en' ? s : s.replace('.', ',');
+        return spracheJetzt() === 'en' ? s : s.replace('.', ',');
     }
 
     /** Warnfarbe mit dem besseren Kontrast zur Fläche dahinter (hell bernstein oder dunkel braun). Nie blinkend. */
@@ -1760,6 +1775,148 @@
             var i = passend(c, m.interpret, e.b);
             text(c, i, x, e.y + e.h * 0.72, px * 0.8, e.farbe, { ausrichtung: al, gewicht: '500', familie: fam });
         }
+    }
+
+    // ------------------------------------------------------------ 0.1.43.30 Navi im Tacho
+
+    /** Quelle des Hinweises als kurzer Name (nur Maps/Waze; Panoptes-eigene Navigation braucht keinen). */
+    function naviQuelle(n) { return n && n.quelle === 'waze' ? 'Waze' : n && n.quelle === 'maps' ? 'Google Maps' : ''; }
+
+    /**
+     * Element „Navi“: Pfeil links, rechts Entfernung, Straßenname und Quelle (Panoptes-Navigation oder Google Maps/Waze).
+     * Ohne Hinweis nur ein leiser Strich: nichts vortäuschen.
+     */
+    function naviinfoZeichnen(c, e, d) {
+        var n = d.navi, fam = schriftFam(e.schrift);
+        if (!n) {
+            c.save(); c.globalAlpha = 0.3;
+            text(c, '–', e.x + e.b / 2, e.y + e.h / 2, Math.min(e.h * 0.5, e.b * 0.2), e.farbe, { gewicht: '700', familie: fam });
+            c.restore();
+            return;
+        }
+        var g = Math.min(e.h * 0.82, e.b * 0.34);
+        pfeil(c, e.x + g * 0.58, e.y + e.h / 2, g, n.typ, e.farbe, true);
+        var x0 = e.x + g * 1.22, br = Math.max(10, e.x + e.b - x0), px = Math.min(e.h * 0.34, br * 0.24);
+        var aus = e.ausrichtung, x = aus === 'mitte' ? x0 + br / 2 : aus === 'rechts' ? x0 + br : x0;
+        var al = aus === 'mitte' ? 'center' : aus === 'rechts' ? 'right' : 'left';
+        c.font = '700 ' + Math.round(px) + 'px ' + fam;
+        text(c, passend(c, entfernung(n.distanzM), br), x, e.y + e.h * 0.3, px, e.farbe, { ausrichtung: al, gewicht: '700', familie: fam });
+        // Zweite Zeile: Ausfahrt im Kreisverkehr und Straßenname (beides nur, wenn bekannt)
+        var z2 = [];
+        if (zahl(n.ausfahrt) && n.ausfahrt > 0) z2.push(n.ausfahrt + wort('ausfahrt'));
+        if (typeof n.strasse === 'string' && n.strasse) z2.push(n.strasse);
+        if (z2.length) {
+            c.font = '600 ' + Math.round(px * 0.58) + 'px ' + fam;
+            text(c, passend(c, z2.join('  ·  '), br), x, e.y + e.h * 0.62, px * 0.58, e.farbe, { ausrichtung: al, gewicht: '600', familie: fam });
+        }
+        var q = naviQuelle(n);
+        if (q) {
+            c.save(); c.globalAlpha = 0.75;
+            text(c, q, x, e.y + e.h * 0.87, px * 0.36, e.farbe, { ausrichtung: al, gewicht: '500', familie: fam });
+            c.restore();
+        }
+    }
+
+    /** Kleine Kamera (Blitzer), ruhig, in der Elementfarbe. */
+    function blitzerZeichen(c, x, y, g, farbe) {
+        c.save();
+        c.fillStyle = farbe; c.strokeStyle = farbe; c.lineWidth = Math.max(2, g * 0.08);
+        rund(c, x - g * 0.45, y - g * 0.28, g * 0.9, g * 0.6, g * 0.1); c.stroke();
+        c.beginPath(); c.arc(x, y + g * 0.02, g * 0.17, 0, TAU); c.fill();
+        c.fillRect(x - g * 0.3, y - g * 0.42, g * 0.26, g * 0.14);
+        c.restore();
+    }
+
+    /** Element „Blitzer“: nur während einer Blitzer-Warnung (Kern), sonst leer. Entfernung und Limit am Blitzer. */
+    function blitzerElement(c, e, d) {
+        var b = d.blitzer, fam = schriftFam(e.schrift);
+        if (!b || !zahl(b.meter)) return;
+        var g = Math.min(e.h * 0.8, e.b * 0.36);
+        blitzerZeichen(c, e.x + g * 0.6, e.y + e.h / 2, g, e.farbe);
+        var x0 = e.x + g * 1.25, br = Math.max(10, e.x + e.b - x0), px = Math.min(e.h * 0.36, br * 0.26);
+        text(c, entfernung(b.meter), x0, e.y + e.h * (zahl(b.limit) ? 0.36 : 0.5), px, e.farbe, { ausrichtung: 'left', gewicht: '700', familie: fam });
+        if (zahl(b.limit) && b.limit > 0) {
+            text(c, wort('blitzer') + '  ' + Math.round(b.limit) + ' km/h', x0, e.y + e.h * 0.72, px * 0.5, e.farbe,
+                { ausrichtung: 'left', gewicht: '600', familie: fam });
+        }
+    }
+
+    /** 0.1.43.30: Text mit Zahl („{0} Aufnahmen“). */
+    function wortN(k1, kn, n) { return n === 1 ? wort(k1) : wort(kn).replace('{0}', String(n)); }
+
+    /** Kleines Schild (Wächter-Zeichen), ruhig, ohne Bewegung. */
+    function schild(c, cx, cy, g, farbe) {
+        c.save(); c.fillStyle = farbe; c.beginPath();
+        c.moveTo(cx, cy - g * 0.5);
+        c.lineTo(cx + g * 0.42, cy - g * 0.34);
+        c.lineTo(cx + g * 0.38, cy + g * 0.08);
+        c.quadraticCurveTo(cx + g * 0.3, cy + g * 0.36, cx, cy + g * 0.5);
+        c.quadraticCurveTo(cx - g * 0.3, cy + g * 0.36, cx - g * 0.38, cy + g * 0.08);
+        c.lineTo(cx - g * 0.42, cy - g * 0.34);
+        c.closePath(); c.fill(); c.restore();
+    }
+
+    /**
+     * 0.1.43.30 Element „Wächter“: nach dem Parken „n Aufnahmen – während du weg warst“, dazu „Abschreckung lief“ und
+     * in P das Vorschaubild der ersten Aufnahme (nur das, was der Kern schickt). Ohne Meldung: ruhiges Schild mit „–“.
+     */
+    function waechterZeichnen(c, e, d) {
+        var w = d.waechter, fam = schriftFam(e.schrift);
+        var g = Math.min(e.h * 0.5, e.b * 0.2);
+        if (!w || !(w.n > 0)) {
+            c.save(); c.globalAlpha = 0.5;
+            schild(c, e.x + g * 0.6, e.y + e.h / 2, g, e.farbe);
+            text(c, wort('waechter') + '  –', e.x + g * 1.3, e.y + e.h / 2, Math.min(e.h * 0.3, e.b * 0.1), e.farbe, { ausrichtung: 'left', gewicht: '600', familie: fam });
+            c.restore();
+            return;
+        }
+        var x = e.x, b = e.b;
+        var img = w.p && w.img && w.img.complete && w.img.naturalWidth > 0 ? w.img : null;
+        if (img) {
+            var ih = e.h, iw = Math.min(b * 0.5, ih * img.naturalWidth / img.naturalHeight);
+            ih = iw * img.naturalHeight / img.naturalWidth;
+            c.save(); rund(c, x, e.y + (e.h - ih) / 2, iw, ih, Math.min(iw, ih) * 0.08); c.clip();
+            c.drawImage(img, x, e.y + (e.h - ih) / 2, iw, ih); c.restore();
+            x += iw + 12; b -= iw + 12;
+        } else {
+            schild(c, x + g * 0.6, e.y + e.h / 2, g, e.farbe);
+            x += g * 1.3; b -= g * 1.3;
+        }
+        if (b <= 20) return;
+        var px = Math.min(e.h * 0.3, b * 0.16);
+        c.font = '700 ' + Math.round(px) + 'px ' + fam;
+        var zeilen = w.abschreckung > 0 ? 3 : 2;
+        var y0 = e.y + e.h / 2 - (zeilen - 1) * px * 0.6;
+        text(c, passend(c, wortN('waechter_1', 'waechter_n', w.n), b), x, y0, px, e.farbe, { ausrichtung: 'left', gewicht: '700', familie: fam });
+        c.font = '500 ' + Math.round(px * 0.7) + 'px ' + fam;
+        text(c, passend(c, wort('waechter_weg'), b), x, y0 + px * 1.2, px * 0.7, e.farbe, { ausrichtung: 'left', gewicht: '500', familie: fam });
+        if (w.abschreckung > 0) text(c, passend(c, wort('waechter_abschr') + (w.abschreckung > 1 ? ' ' + w.abschreckung + '×' : ''), b),
+            x, y0 + px * 2.3, px * 0.7, e.farbe, { ausrichtung: 'left', gewicht: '500', familie: fam });
+    }
+
+    /** Hat das gezeichnete Design ein Wächter-Element (dann keine eigene Zeile)? */
+    function hatWaechterElement(d) {
+        var e = d.design === EIGEN && d.eigen && d.eigen.version === E.VERSION_FREI ? d.eigen
+            : d.design === ABSCHNITTE ? d.abschnitte : null;
+        if (!e || !e.elemente) return false;
+        for (var i = 0; i < e.elemente.length; i++) if (e.elemente[i] && e.elemente[i].typ === 'waechter') return true;
+        return false;
+    }
+
+    /**
+     * 0.1.43.30: ruhige Zeile „Während du weg warst: n Aufnahmen“ unten über jedem Design, nur in P, nur mit
+     * eingeschaltetem Hinweis, nicht während einer Warnzeile und nicht, wenn das Design selbst ein Wächter-Element hat.
+     */
+    function waechterZeile(c, w, h, d) {
+        var m = d.waechter;
+        if (!m || !(m.n > 0) || !m.hinweis || !m.p || (d.warn && d.warn.hinweis) || hatWaechterElement(d)) return;
+        var lh = Math.max(26, Math.round(h * 0.08)), y = h - lh;
+        c.save(); c.globalAlpha = 0.82; c.fillStyle = '#000000'; c.fillRect(0, y, w, lh); c.restore();
+        var t = wortN('waechter_zeile_1', 'waechter_zeile_n', m.n);
+        c.font = '600 ' + Math.round(lh * 0.55) + 'px ' + COND;
+        var tb = c.measureText(t).width, sx = w / 2 - tb / 2 - lh * 0.5;
+        schild(c, sx, y + lh / 2, lh * 0.6, '#FFFFFF');
+        text(c, t, w / 2 + lh * 0.1, y + lh / 2, lh * 0.55, '#FFFFFF', { gewicht: '600', familie: COND });
     }
 
     /** Eine ruhige Hinweiszeile unten, nur bei aktiver Warnung (Kern, Hysterese 10 s). */
@@ -1953,6 +2110,9 @@
             case 'verbrauch': verbrauchZeichnen(c, e, d); return;
             case 'limit': limitZeichnen(c, e, d, !!(d.warn && d.warn.tempo), e.farbe); return;
             case 'medien': medienZeichnen(c, e, d); return;
+            case 'naviinfo': naviinfoZeichnen(c, e, d); return;
+            case 'blitzer': blitzerElement(c, e, d); return;
+            case 'waechter': waechterZeichnen(c, e, d); return;
             case 'ring': {
                 var r = Math.max(1, Math.min(e.b, e.h) / 2 - e.dicke / 2);
                 c.save(); c.strokeStyle = e.farbe; c.lineWidth = e.dicke;
@@ -2196,6 +2356,11 @@
     }
 
     function zeichne(c, w, h, d, st, jetzt) {
+        zeichneDesign(c, w, h, d, st, jetzt);
+        if (!d.ansicht) waechterZeile(c, w, h, d);
+    }
+
+    function zeichneDesign(c, w, h, d, st, jetzt) {
         var dsg = design(d.design);
         // Einheit: 1 u = 1 % der Höhe, aber nie breiter als das Bild bei 2,2:1 trägt.
         var u = Math.min(h, w / 2.2) / 100;
@@ -2251,6 +2416,7 @@
         var anz = { design: ziel.design, eigen: geprueft(opt.eigen) };
         var st = { kwMax: 150 };
         var lauf = true, letzt = 0, letztesBild = 0, letzteUhr = '', dpr = 1, w = 0, h = 0, neu = true, eigenStand = '';
+        var waechterBild = { stand: '', img: null };
 
         function groesse() {
             dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -2300,12 +2466,24 @@
                 else d.karteBild.src = karteSrc;
             } else karteSrc = null;
             var schl = ['kmh', 'kw', 'soc', 'reichweiteKm', 'gang', 'aussenC', 'kmStand', 'navi', 'karteQuelle', 'karteBild',
-                'reifen', 'verbrauch', 'limit', 'medien', 'warn', 'akkuTempC', 'fahrmodus'];
+                'reifen', 'verbrauch', 'limit', 'medien', 'warn', 'akkuTempC', 'fahrmodus', 'limitQuelle', 'blitzer', 'waechter'];
             for (var i = 0; i < schl.length; i++) {
                 var n = schl[i];
                 ziel[n] = d[n];
                 if (GLEITEND.indexOf(n) < 0) anz[n] = d[n];
             }
+            // 0.1.43.30: Vorschaubild der Wächter-Meldung kommt nur einmal (data-URL); dazwischen gilt das letzte.
+            var wm = anz.waechter;
+            if (wm && typeof wm === 'object') {
+                if (typeof wm.bild === 'string' && wm.bild.indexOf('data:image/jpeg;base64,') === 0 && waechterBild.stand !== wm.stand) {
+                    var im = new Image();
+                    im.onload = function () { neu = true; };
+                    im.src = wm.bild;
+                    waechterBild = { stand: wm.stand, img: im };
+                }
+                delete wm.bild;
+                if (waechterBild.stand === wm.stand) wm.img = waechterBild.img;
+            } else waechterBild = { stand: '', img: null };
             if (d.design) anz.design = ziel.design = design(d.design);
             if (d.eigen !== undefined) {
                 anz.eigen = geprueft(d.eigen);
@@ -2373,7 +2551,11 @@
             reifen: [2.4, 2.4, 2.3, 2.4], verbrauch: { fahrt: 14.8, gleitend: 15.6, auto: 16.1 }, limit: 50,
             akkuTempC: 31, fahrmodus: 'normal',
             medien: { titel: 'Morgenlicht', interpret: 'Die Grazer Band' },
-            navi: { typ: 10, distanzM: dist, restM: 12400, restS: 900, richtung: 'NO', kurs: 35, skizze: sk },
+            // 0.1.43.30: Beispiel der Wächter-Meldung (ohne Bild; Hinweiszeile nur im Auto)
+            waechter: { n: 2, abschreckung: 1, stand: 'demo', p: true, hinweis: false },
+            navi: { typ: 10, distanzM: dist, restM: 12400, restS: 900, richtung: 'NO', kurs: 35, skizze: sk, strasse: 'Grazer Straße' },
+            // 0.1.43.30: Beispiel für das Element „Blitzer“ (im Auto nur während einer echten Warnung)
+            blitzer: { meter: 350, limit: 50 },
             // Vorschau zeigt die Karte nur mit der Quelle, die auch im Auto gilt (T1)
             karteQuelle: window.PanoptesKartenquelle && typeof window.PanoptesKartenquelle.get === 'function'
                 ? window.PanoptesKartenquelle.get() : 'keine'
@@ -2387,10 +2569,15 @@
         mische: mische, hintergrund: hintergrund, kopfzeile: kopfzeile, fusszeile: fusszeile, mitte: mitte,
         routeSkizze: routeSkizze, kwSkala: kwSkala, ringKw: ringKw, ringTempo: ringTempo, karte: karteZeichnen,
         // 0.1.43.30: Tacho-Vorlagen (tacho-vorlagen.js) zeichnen ein geprüftes Design der Version 2
-        frei: zeichneFrei
+        frei: zeichneFrei,
+        // 0.1.43.30 Navi im Tacho
+        naviinfo: naviinfoZeichnen, blitzer: blitzerElement, limit: limitZeichnen, schriftFam: schriftFam
     };
 
     window.PanoptesTacho = {
+        // 0.1.43.30: Sprache und Wörter (Abschnitt "tacho_bild" der Sprachdatei) für alle Tacho-Bilder dieser Seite
+        sprache: sprache,
+        spracheJetzt: spracheJetzt,
         DESIGNS: DESIGNS.slice(),
         ARTEN: ARTEN_LISTE.slice(),
         arten: function (dsg) { return (ARTEN[dsg] || []).slice(); },

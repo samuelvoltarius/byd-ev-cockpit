@@ -1,6 +1,6 @@
 /**
  * Panoptes Tacho-Designer-Kit — Editor im Browser.
- * Zeichnen: PanoptesTacho (tacho-designs.js aus der App, unverändert). Prüfen/Sichern: PanoptesDesigner (designer-kern.js).
+ * Zeichnen: PanoptesTacho (tacho-designs.js aus der App, unverändert; Wörter aus tacho-worte.js). Prüfen/Sichern: PanoptesDesigner (designer-kern.js).
  * Rein statisch: kein Konto, kein Server, kein Tracking. Der Entwurf bleibt nur im Speicher dieses Browsers.
  */
 (function () {
@@ -9,6 +9,8 @@
     var wurzel = document.getElementById('designer');
     if (!T || !K || !wurzel) return;
     var LANG = (document.documentElement.lang || 'de').slice(0, 2) === 'en' ? 'en' : 'de';
+    // Seit Panoptes 0.1.43.30 hat der Renderer keine festen Texte: Wörter der Seitensprache übergeben (tacho-worte.js)
+    if (T.sprache && window.PanoptesTachoWorte) T.sprache(LANG, window.PanoptesTachoWorte[LANG]);
     var SPEICHER = 'panoptes-tacho-designer-entwurf';
     var TEILEN = window.PanoptesTachoTeilen, QR = window.PanoptesQr;
     // Kurzer Code (TG-XXXXXX) über den Galerie-Server: erst einschalten, wenn Alfred den Server freigegeben hat.
@@ -59,6 +61,7 @@
                 sport: 'Sport (kursiv, fett)', flach: 'flach', metall: 'Metall', fein: 'fein', rechteck: 'Rechteck', kombi: 'Kombi-Umriss', zahlen: 'nur Zahlen' },
             typ: { rund: 'Rundinstrument', zahl: 'Zahl', balken: 'Balken', gang: 'Gang', navi: 'Navi-Pfeil', uhr: 'Uhr', karte: 'Karte', app: 'App-Fenster',
                 ring: 'Ring', linie: 'Linie', flaeche: 'Fläche', verlauf: 'Verlauf', reifen: 'Reifen (4 Räder)', verbrauch: 'Verbrauch', limit: 'Tempolimit', medien: 'Medien',
+                naviinfo: 'Navi-Hinweis', blitzer: 'Blitzer', waechter: 'Wächter-Meldung',
                 segmente: 'Segment-Balken', leds: 'LED-Reihe', symbol: 'Symbol', text: 'Beschriftung', modus: 'Fahrmodus', kamera: 'Kamera-Feld' },
             neu: {
                 akkutemp: 'Akku-Temp.', segmente_leistung: 'Segmente Leistung', segmente_akku: 'Segmente Akku', leds: 'LED-Reihe', symbol: 'Symbol',
@@ -68,13 +71,15 @@
                 b_tacho_sport: 'Sport-Tacho mit Skala', b_tacho_bogen: 'Bogen-Tacho mit Verlauf', b_odo_zeile: 'km-Stand-Zeile', tempo_rund: 'Tempo rund', tempo_zahl: 'Tempo Zahl', leistung_rund: 'Leistung rund', akku_rund: 'Akku rund', akku_balken: 'Akku Balken',
                 leistung_balken: 'Leistung Balken', akku_zahl: 'Akku %', reichweite: 'Reichweite', leistung_zahl: 'kW Zahl', aussen: 'Außentemp.', kmstand: 'km-Stand',
                 verbrauch: 'Verbrauch', reifen: 'Reifen', limit: 'Tempolimit', medien: 'Medien', karte: 'Karte', navi: 'Navi-Pfeil', uhr: 'Uhr', gang: 'Gang',
+                naviinfo: 'Navi-Hinweis (Pfeil, Meter, Straße)', blitzer: 'Blitzer-Hinweis', waechter: 'Wächter-Meldung',
                 app: 'App-Fenster', flaeche: 'Fläche', verlauf: 'Verlauf', ring: 'Ring', linie: 'Linie' },
             gruppen: [['Werte', ['tempo_rund', 'tempo_zahl', 'leistung_rund', 'akku_rund', 'akku_balken', 'leistung_balken', 'akku_zahl', 'reichweite', 'leistung_zahl', 'verbrauch', 'aussen', 'kmstand']],
                 ['Fahrt', ['reifen', 'limit', 'navi', 'karte', 'medien', 'uhr', 'gang', 'app']], ['Formen', ['flaeche', 'verlauf', 'ring', 'linie']],
+                ['Neu in Panoptes 0.1.43.30', ['naviinfo', 'blitzer', 'waechter']],
                 ['Neu: Format 3', ['segmente_leistung', 'segmente_akku', 'leds', 'symbol', 'text', 'modus', 'akkutemp', 'kamera', 'kachel']],
                 ['Bausteine (Format 3)', ['b_kachel_akku', 'b_kachel_reichweite', 'b_kachel_akkutemp', 'b_kachel_leistung', 'b_leiste_leistung', 'b_leiste_akku',
                     'b_gang_box', 'b_led_saeule', 'b_tacho_sport', 'b_tacho_bogen', 'b_odo_zeile']]],
-            v3: 'Dieses Design nutzt neue Elemente (Format 3). Panoptes lädt es ab der Version, die Format 3 kann; ältere Versionen sagen „kein Panoptes-Tacho-Design“.',
+            v3: 'Dieses Design nutzt neue Elemente (Format 3). Panoptes lädt es ab 0.1.43.30; ältere Versionen sagen „kein Panoptes-Tacho-Design“.',
             anzahl: 'Anzahl', luecke: 'Lücke (%)', zeichen: 'Zeichen', wort: 'Wort', zahlen: 'Zahlen an der Skala', zone: 'Farbzone ab', zonenfarbe: 'Zonenfarbe',
             verlauf2: 'Verlauf bis', rand: 'Rand', randfarbe: 'Randfarbe', mitVerlauf: 'mit Verlauf', mitZone: 'mit Farbzone',
             leuchten: 'Leuchten (0–3)', stilRund: 'Lünette', striche: 'Striche', schraeg: 'Schräg (−30 bis 30)', reifenForm: 'Darstellung', hgForm: 'Form',
@@ -122,6 +127,7 @@
                 sport: 'Sport (italic, bold)', flach: 'flat', metall: 'Metal', fein: 'fine', rechteck: 'Rectangle', kombi: 'Cluster outline', zahlen: 'numbers only' },
             typ: { rund: 'Round gauge', zahl: 'Number', balken: 'Bar', gang: 'Gear', navi: 'Navigation arrow', uhr: 'Clock', karte: 'Map', app: 'App window',
                 ring: 'Ring', linie: 'Line', flaeche: 'Panel', verlauf: 'Gradient', reifen: 'Tyres (4 wheels)', verbrauch: 'Consumption', limit: 'Speed limit', medien: 'Media',
+                naviinfo: 'Nav instruction', blitzer: 'Speed camera', waechter: 'Guard message',
                 segmente: 'Segment bar', leds: 'LED row', symbol: 'Symbol', text: 'Label', modus: 'Drive mode', kamera: 'Camera field' },
             neu: {
                 akkutemp: 'Battery temp.', segmente_leistung: 'Segments power', segmente_akku: 'Segments battery', leds: 'LED row', symbol: 'Symbol',
@@ -131,13 +137,15 @@
                 b_tacho_sport: 'Sport gauge with scale', b_tacho_bogen: 'Arc gauge with gradient', b_odo_zeile: 'Odometer line', tempo_rund: 'Speed round', tempo_zahl: 'Speed number', leistung_rund: 'Power round', akku_rund: 'Battery round', akku_balken: 'Battery bar',
                 leistung_balken: 'Power bar', akku_zahl: 'Battery %', reichweite: 'Range', leistung_zahl: 'kW number', aussen: 'Outside temp.', kmstand: 'Odometer',
                 verbrauch: 'Consumption', reifen: 'Tyres', limit: 'Speed limit', medien: 'Media', karte: 'Map', navi: 'Nav arrow', uhr: 'Clock', gang: 'Gear',
+                naviinfo: 'Nav instruction (arrow, metres, street)', blitzer: 'Speed camera notice', waechter: 'Guard message',
                 app: 'App window', flaeche: 'Panel', verlauf: 'Gradient', ring: 'Ring', linie: 'Line' },
             gruppen: [['Values', ['tempo_rund', 'tempo_zahl', 'leistung_rund', 'akku_rund', 'akku_balken', 'leistung_balken', 'akku_zahl', 'reichweite', 'leistung_zahl', 'verbrauch', 'aussen', 'kmstand']],
                 ['Driving', ['reifen', 'limit', 'navi', 'karte', 'medien', 'uhr', 'gang', 'app']], ['Shapes', ['flaeche', 'verlauf', 'ring', 'linie']],
+                ['New in Panoptes 0.1.43.30', ['naviinfo', 'blitzer', 'waechter']],
                 ['New: format 3', ['segmente_leistung', 'segmente_akku', 'leds', 'symbol', 'text', 'modus', 'akkutemp', 'kamera', 'kachel']],
                 ['Building blocks (format 3)', ['b_kachel_akku', 'b_kachel_reichweite', 'b_kachel_akkutemp', 'b_kachel_leistung', 'b_leiste_leistung', 'b_leiste_akku',
                     'b_gang_box', 'b_led_saeule', 'b_tacho_sport', 'b_tacho_bogen', 'b_odo_zeile']]],
-            v3: 'This design uses new elements (format 3). Panoptes loads it from the version that supports format 3; older versions say “not a Panoptes cluster design”.',
+            v3: 'This design uses new elements (format 3). Panoptes loads it from 0.1.43.30; older versions say “not a Panoptes cluster design”.',
             anzahl: 'Count', luecke: 'Gap (%)', zeichen: 'Symbol', wort: 'Word', zahlen: 'Numbers on the scale', zone: 'Colour zone from', zonenfarbe: 'Zone colour',
             verlauf2: 'Gradient to', rand: 'Border', randfarbe: 'Border colour', mitVerlauf: 'with gradient', mitZone: 'with colour zone',
             leuchten: 'Glow (0–3)', stilRund: 'Bezel', striche: 'Ticks', schraeg: 'Slant (−30 to 30)', reifenForm: 'Display', hgForm: 'Shape',

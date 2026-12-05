@@ -9,6 +9,8 @@
     var wurzel = document.getElementById('empfang');
     if (!T || !K || !TEILEN || !wurzel) return;
     var LANG = (document.documentElement.lang || 'de').slice(0, 2) === 'en' ? 'en' : 'de';
+    // Seit Panoptes 0.1.43.30 hat der Renderer keine festen Texte: Wörter der Seitensprache übergeben (tacho-worte.js)
+    if (T.sprache && window.PanoptesTachoWorte) T.sprache(LANG, window.PanoptesTachoWorte[LANG]);
     var TX = {
         de: { leer: 'In diesem Link steckt kein Tacho-Design. Öffne den Link so, wie ihn der Designer oder Panoptes erzeugt hat.',
             kaputt: 'Dieser Link enthält kein gültiges Panoptes-Tacho-Design.', ok: 'Design geprüft: Panoptes übernimmt es so, wie du es hier siehst.',

@@ -2,10 +2,10 @@
  * Test des Tacho-Designer-Kits: exportierte Designs gegen die Prüfregeln der App.
  * Aufruf: node website/designer_test/test_tacho_designer.js   (Exit 0 = alles gut)
  *
- * Geprüft wird mit tacho-designs.js aus Panoptes v0.1.43.29 plus Erweiterung v3 (TACHO_DESIGNS_V3.diff) und dem Weg, den
- * tacho-gestalten.js beim Datei-Import geht (lokal(): Länge, JSON, format, version, pruefeEigen → pruefeFrei).
- * Die gemeinsamen Vertragsfälle der App (tacho-frei-faelle.json, tacho-frei-app-faelle.json, dieselben wie im
- * Java-Test TachoFreiTest) belegen, dass v2 unverändert geprüft wird; tacho-v3-faelle.json ist der Vertrag für die App (v3).
+ * Geprüft wird mit tacho-designs.js aus Panoptes (1:1, Stand in app_stand.json, übernommen mit app_uebernehmen.js) und dem
+ * Weg, den tacho-gestalten.js beim Datei-Import geht (lokal(): Länge, JSON, format, version, pruefeEigen → pruefeFrei).
+ * Die Vertragsfälle der App (app-faelle/, dieselben wie in TachoFreiTest/TachoAusbauTest) belegen, dass der Designer
+ * genauso prüft wie die App; tacho-v3-faelle.json und tacho-stil-faelle.json erzeugt das Kit selbst (faelle_v3_bauen.js).
  */
 'use strict';
 const fs = require('fs');
@@ -29,35 +29,44 @@ const beispiele = fs.readdirSync(path.join(DESIGNER, 'beispiele')).filter((f) =>
 
 // ---- Renderer = App
 
-test('tacho-designs.js = Panoptes v0.1.43.29 + Erweiterung v3 (TACHO_DESIGNS_V3.diff), nur wenn F:/surfmate da ist', () => {
+const STAND = JSON.parse(fs.readFileSync(path.join(__dirname, 'app_stand.json'), 'utf8'));
+
+test('tacho-designs.js = Panoptes ' + STAND.stand.slice(0, 9) + ' (1:1), nur wenn F:/surfmate da ist', () => {
     const repo = process.env.SURFMATE_REPO || 'F:/surfmate';
     if (!fs.existsSync(repo)) { console.log('     (übersprungen: kein Panoptes-Repo)'); return; }
-    const alt = lf(execFileSync('git', ['-C', repo, 'show', 'v0.1.43.29:app/src/main/assets/web/shared/tacho-designs.js'])).toString('utf8');
-    const neu = lf(fs.readFileSync(path.join(DESIGNER, 'tacho-designs.js'))).toString('utf8');
-    // Diff anwenden (einfacher Unified-Diff-Leser): Ergebnis muss die Datei hier sein
-    const NL = String.fromCharCode(10);
-    const diff = lf(fs.readFileSync(path.join(__dirname, 'TACHO_DESIGNS_V3.diff'))).toString('utf8').split(NL);
-    const a = alt.split(NL), o = [];
-    let pos = 0;
-    for (let i = 0; i < diff.length; i++) {
-        const m = /^@@ -(\d+)(?:,\d+)? \+\d+(?:,\d+)? @@/.exec(diff[i]);
-        if (!m) continue;
-        const start = parseInt(m[1], 10) - 1;
-        while (pos < start) o.push(a[pos++]);
-        for (i++; i < diff.length && !diff[i].startsWith('@@'); i++) {
-            const z = diff[i], k = z.charAt(0), t = z.slice(1);
-            if (k === ' ') { assert.strictEqual(a[pos], t, 'Kontext passt nicht bei Zeile ' + (pos + 1)); o.push(t); pos++; }
-            else if (k === '-') { assert.strictEqual(a[pos], t, 'Entfernte Zeile passt nicht bei ' + (pos + 1)); pos++; }
-            else if (k === '+') o.push(t);
-        }
-        i--;
-    }
-    while (pos < a.length) o.push(a[pos++]);
-    assert.ok(o.join(NL) === neu, 'tacho-designs.js weicht von Basis + Diff ab (Diff neu erzeugen)');
+    const app = lf(execFileSync('git', ['-C', repo, 'show', STAND.stand + ':app/src/main/assets/web/shared/tacho-designs.js']));
+    assert.ok(app.equals(lf(fs.readFileSync(path.join(DESIGNER, 'tacho-designs.js')))), 'tacho-designs.js weicht ab (app_uebernehmen.js laufen lassen)');
 });
 
-for (const datei of ['tacho-frei-faelle.json', 'tacho-frei-app-faelle.json', 'tacho-v3-faelle.json', 'tacho-stil-faelle.json', 'tacho-stil-app-faelle.json']) {
-    const faelle = JSON.parse(fs.readFileSync(path.join(__dirname, datei), 'utf8'));
+test('Wörter im Bild: tacho-worte.js hat für DE und EN jedes Wort, das der Renderer braucht', () => {
+    const quelle = fs.readFileSync(path.join(DESIGNER, 'tacho-designs.js'), 'utf8');
+    const ctx = { window: {} };
+    require('vm').runInNewContext(fs.readFileSync(path.join(DESIGNER, 'tacho-worte.js'), 'utf8'), ctx);
+    const W = ctx.window.PanoptesTachoWorte;
+    const noetig = new Set();
+    for (const m of quelle.matchAll(/wortN?\('([a-z_0-9]+)'(?:,\s*'([a-z_0-9]+)')?/g)) { noetig.add(m[1]); if (m[2]) noetig.add(m[2]); }
+    for (const m of quelle.matchAll(/wort\('(w|m)_' \+/g)) noetig.add(m[1] + '_akku');   // w_<wert>, m_<modus>: Stichprobe
+    assert.ok(noetig.size >= 15, 'zu wenige Wörter gefunden: ' + noetig.size);
+    for (const l of ['de', 'en']) {
+        assert.ok(W && W[l], 'Sprache ' + l + ' fehlt');
+        for (const k of noetig) if (k !== 'm_akku' && !k.endsWith('_')) assert.ok(typeof W[l][k] === 'string' && W[l][k].length, l + ': ' + k);
+        for (const k of ['m_eco', 'm_normal', 'm_sport', 'm_schnee']) assert.ok(W[l][k], l + ': ' + k);
+        for (const w of R.WOERTER) assert.ok(W[l]['w_' + w], l + ': w_' + w);
+    }
+    assert.strictEqual(W.en.w_akku, 'Battery');
+    assert.strictEqual(W.de.w_akku, 'Akku');
+    // Renderer übernimmt sie und gibt sie zurück; ohne Wörter bleibt die Beschriftung leer (nie eine fremde Sprache)
+    assert.strictEqual(T.sprache('en', W.en), 'en');
+    assert.strictEqual(T.spracheJetzt(), 'en');
+    T.sprache('de', W.de);
+});
+
+const FALL_DATEIEN = ['tacho-v3-faelle.json', 'tacho-stil-faelle.json'].map((d) => [d, path.join(__dirname, d)])
+    .concat(fs.readdirSync(path.join(__dirname, 'app-faelle')).sort().map((d) => ['app-faelle/' + d, path.join(__dirname, 'app-faelle', d)]));
+for (const [datei, voll] of FALL_DATEIEN) {
+    const roh = JSON.parse(fs.readFileSync(voll, 'utf8'));
+    const faelle = Array.isArray(roh) ? roh : roh.frei;   // tacho-ausbau-faelle.json: Teil "frei" (Teil "abschnitte" ist Kern-intern)
+    if (!Array.isArray(faelle)) continue;
     test('Vertragsfälle ' + datei + ' (' + faelle.length + ')', () => {
         for (const f of faelle) {
             const g = rein(T.pruefeFrei(rein(f.ein)));
@@ -66,6 +75,11 @@ for (const datei of ['tacho-frei-faelle.json', 'tacho-frei-app-faelle.json', 'ta
         }
     });
 }
+test('gleiche Fälle wie die App: tacho-v3-faelle.json und tacho-stil-faelle.json liegen dort unverändert', () => {
+    const lese = (d) => JSON.stringify(JSON.parse(fs.readFileSync(d, 'utf8')));
+    assert.strictEqual(lese(path.join(__dirname, 'tacho-v3-faelle.json')), lese(path.join(__dirname, 'app-faelle', 'tacho-v3-faelle.json')));
+    assert.strictEqual(lese(path.join(__dirname, 'tacho-stil-faelle.json')), lese(path.join(__dirname, 'app-faelle', 'tacho-stil-faelle-kit.json')));
+});
 
 // ---- Datei-Prüfung wie tacho-gestalten.js lokal()
 

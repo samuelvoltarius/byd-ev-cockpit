@@ -308,7 +308,7 @@ T = {
                "bilder": [("Panoptes-Tacho „Horizont“: Tempo, Akku, Reichweite und der nächste Abbiegepfeil. Ab 0.1.42 gibt es 20 Designs, im Tacho nur bei Autos, deren Tacho fremde Anzeigen erlaubt.", [("tacho-horizont", "tacho", "Panoptes-Tacho Horizont: 101 km/h, 64 Prozent Akku, 287 km Reichweite, in 350 m rechts")]),
                           ("„Was zeigt der Tacho?“: ein Bild antippen. „Normal“ holt den BYD-Tacho zurück.", [("tacho-auswahl", "kachel", "Auswahl Was zeigt der Tacho: Normal, Klar, Sport, Nacht, Horizont, Route und freigegebene Apps")]),
                           ("Panoptes Launcher: eigene App, freiwillig. Status mit Auto und Musik, Klima im Dock. Das Haus links führt immer zum BYD-Startbildschirm zurück.", [("launcher39", "display", "Panoptes Launcher 0.1.39 mit Musterdaten: Fahrzeug, 86 Prozent, Reifendruck, Musik und Klima im Dock")]),
-                          ("Bildschirm sperren: nur in P, entsperren mit deinem Zahlencode.", [("sperre", "display", "Display gesperrt: zum Entsperren lange drücken und PIN eingeben")])]},
+                          ("Bildschirm sperren: nur in P, mit PIN, Passwort oder Muster. Rückfahrkamera, Klima, Anrufe und Notruf bleiben frei. Aufnahme aus dem Emulator.", [("sperre30-de", "display", "Display sperren in Panoptes 0.1.43.30: Auswahl PIN, Passwort oder Muster, Knöpfe Display sperren und Sperre aufheben")])]},
         # Tacho-Test (Beta), Text von Kern Tacho 30.10.2026 (TACHO_BETA_WEBTEXT.md), freigegeben mit 0.1.30
         "tacho": {
             "h": "Tacho: Navi und Apps auf dem Tacho",
@@ -654,7 +654,7 @@ T = {
                "bilder": [("Panoptes cluster “Horizont”: speed, battery, range and the next turn arrow. From 0.1.42 there are 20 designs, in the cluster only on cars whose cluster allows other displays.", [("tacho-horizont", "tacho", "Panoptes cluster Horizont: 101 km/h, 64 percent battery, 287 km range, turn right in 350 m")]),
                           ("“What does the cluster show?”: tap a picture. “Normal” brings back the BYD cluster.", [("tacho-auswahl", "kachel", "Choice What does the cluster show: Normal, Klar, Sport, Nacht, Horizont, Route and allowed apps")]),
                           ("Panoptes Launcher: separate app, optional. Status with car and music, climate in the dock. The house on the left always takes you back to the BYD home screen.", [("launcher39", "display", "Panoptes Launcher 0.1.39 with sample data: car, 86 percent, tyre pressure, music and climate in the dock")]),
-                          ("Lock the screen: only in P, unlock with your number code.", [("sperre", "display", "Screen locked: long press and enter the PIN to unlock")])]},
+                          ("Lock the screen: only in P, with a PIN, password or pattern. Reversing camera, climate, calls and emergency call stay free. Taken in the emulator.", [("sperre30-en", "display", "Lock display in Panoptes 0.1.43.30: choice of PIN, password or pattern, buttons Lock display and Unlock")])]},
         "tacho": {
             "h": "Cluster: navigation and apps on the instrument cluster",
             "intro": ["On some BYD models Panoptes shows its own display, a navigation app like Google Maps or Waze, or another app you allow on the instrument cluster."],
@@ -887,7 +887,8 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
 """
 
 
-GROESSE = {"pc": (1440, 900), "handy": (780, 1688), "display": (1280, 720), "tacho": (960, 432), "kachel": (768, 600), "lnc": (1280, 696)}
+GROESSE = {"pc": (1440, 900), "handy": (780, 1688), "display": (1280, 720), "tacho": (960, 432), "kachel": (768, 600), "lnc": (1280, 696),
+           "uebersicht": (1600, 670)}
 
 
 def reihe(bilder, pfad, sofort=False):
@@ -1366,6 +1367,26 @@ KOPF2_JS = """<script>
 </script>"""
 
 
+DESIGNER_BAND = {
+    "de": {"h": "Tacho-Designer: deinen Tacho im Browser gestalten",
+           "text": "Neu: Am PC oder Handy einen eigenen Tacho bauen, mit Beispielfahrt durch Graz. 30 Vorlagen zum Anpassen, jedes Teil frei verschieben, "
+                   "dann per QR-Code oder Link an Panoptes schicken. Ohne Konto, ohne Server: Das Design steckt im Link selbst.",
+           "k1": "Tacho-Designer öffnen", "k2": "Neu im Tacho",
+           "alt": "Die 12 Tacho-Vorlagen im Format 3 mit Beispieldaten: Klassisch, Sprint, Mitternacht, Effizienz, Kartenblick, Reise, Retro-LCD, Familie, Deutlich, Winter, Laden, Lotse",
+           "note": "Beispieldaten: 12 der Vorlagen, gezeichnet vom Tacho-Programm aus Panoptes 0.1.43.30 am PC, nicht in einem Auto aufgenommen.",
+           "ehrlich": "Das Design aus dem Designer lädt Panoptes ab 0.1.43.30 (Vorlagen im Format 2 auch ältere Versionen). Beim Dolphin Surf erscheint ein eigenes "
+                      "Tacho-Design auf dem Bildschirm in der Mitte und als Vorschau, nicht auf dem Fahrerdisplay."},
+    "en": {"h": "Cluster designer: design your cluster in the browser",
+           "text": "New: build your own cluster on a PC or phone, with a sample drive through Graz. 30 templates to adapt, move every part freely, "
+                   "then send it to Panoptes by QR code or link. No account, no server: the design is inside the link itself.",
+           "k1": "Open the cluster designer", "k2": "New in the cluster",
+           "alt": "The 12 cluster templates in format 3 with sample data: Classic, Sprint, Midnight, Efficiency, Map view, Road trip, Retro LCD, Family, Bold & clear, Winter, Charging, Navigator",
+           "note": "Sample data: 12 of the templates, drawn by the cluster code of Panoptes 0.1.43.30 on a PC, not taken in a car.",
+           "ehrlich": "Panoptes loads designs from the designer from 0.1.43.30 (format 2 templates also on older versions). On the Dolphin Surf your own "
+                      "cluster design shows on the centre screen and as a preview, not on the driver display."},
+}
+
+
 def kopf2(t):
     """Neuer Kopf der Produktseite (Entwurf 2). Läuft über die volle Breite und öffnet danach das .wrap für die bisherige Seite."""
     de = t["lang"] == "de"
@@ -1416,6 +1437,17 @@ def kopf2(t):
         else:
             o.append('      <figure>%s</figure></article>' % bild_g)
     o.append('    <p class="kleingedruckt">%s</p>' % k["bildquelle"])
+    o.append('  </div></section>')
+    # 3b Tacho-Designer (05.12.2026, Panoptes 0.1.43.30): sichtbar oben, Link auf /panoptes/designer/ bzw. /panoptes/en/designer/
+    dz = DESIGNER_BAND[t["lang"]]
+    o.append('  <style>.dz-band{margin:18px 0 6px}.dz-band a{display:block}.dz-band img{display:block;width:100%;height:auto;border-radius:14px}</style>')
+    o.append('  <section class="nutzen" id="tacho-designer"><div class="huelle">')
+    o.append('    <div class="abschnitt-kopf"><h2>%s</h2><p>%s</p></div>' % (dz["h"], dz["text"]))
+    o.append('    <div class="knoepfe"><a class="knopf haupt" href="%s">%s</a><a class="knopf leer" href="#tacho-neu">%s</a></div>'
+             % ("/panoptes/designer/" if de else "/panoptes/en/designer/", dz["k1"], dz["k2"]))
+    o.append('    <figure class="dz-band">%s<figcaption class="kleingedruckt">%s</figcaption></figure>'
+             % (bild("t30-vorlagen-" + t["lang"], "uebersicht", dz["alt"], "/panoptes/"), dz["note"]))
+    o.append('    <p class="kleingedruckt">%s</p>' % dz["ehrlich"])
     o.append('  </div></section>')
     # 4 Sicherheitsnetz
     o.append('  <section class="netz"><div class="huelle"><div class="karte"><div class="zeichen" aria-hidden="true">'
@@ -1469,7 +1501,19 @@ TACHO2 = {
               "<b>Als Datei sichern:</b> Du speicherst deinen Tacho als Datei und lädst ihn später wieder, auch auf einem anderen Auto.",
               "<b>Sicher:</b> Die Geschwindigkeit ist immer drauf. Zu blasse Farben macht Panoptes selbst kräftiger. Bearbeiten geht nur im Stand."],
         "g_ehrlich": "<b>Ehrlich:</b> Am Auto noch nicht geprüft sind die Lesbarkeit der Schrift im Tacho und das Sichern als Datei im Browser des Autos.",
-        "g_designer": "<b>Neu: <a href=\"designer/\">Tacho-Designer im Browser</a>.</b> Am PC oder Handy gestalten, mit Beispielfahrt durch Graz, als Datei sichern und in Panoptes laden. Ohne Konto, ohne Server.",
+        "g_designer": "<b>Neu: <a href=\"designer/\">Tacho-Designer im Browser</a>.</b> Am PC oder Handy gestalten, mit Beispielfahrt durch Graz, dann per QR-Code oder Link an Panoptes schicken oder als Datei sichern. Ohne Konto, ohne Server. In Panoptes geht es auch umgekehrt: <b>Design teilen</b> zeigt einen QR-Code, am anderen Auto lädst du ihn unter <b>Design aus Galerie laden</b>.",
+        "teilen_alt": "Panoptes, Tacho gestalten, Design teilen: QR-Code und Link mit dem Design, Knopf Link kopieren. Aufnahme aus dem Emulator",
+        "teilen_cap": "„Design teilen“ in Panoptes 0.1.43.30: Das Design steckt im Link, es wird nichts hochgeladen. Aufnahme aus dem Emulator, nicht aus einem Auto.",
+        "n30_h": "Navi, Blitzer und Wächter im Tacho <span class=\"bald\">neu in 0.1.43.30</span>",
+        "n30_text": "Drei neue Teile für den Tacho. Du findest sie in den Galerie-Designs und baust sie im Editor oder im Tacho-Designer selbst ein.",
+        "n30": ["<b>Navi aus Google Maps und Waze:</b> Abbiegepfeil, Entfernung und Straßenname im Panoptes-Tacho, am Fahrerdisplay und am Bildschirm in der Mitte. Ein Tempolimit kommt nur mit, wenn Maps oder Waze es selbst meldet. Die eigene Panoptes-Navigation hat Vorrang. Ab Werk aus: <b>Display</b> → <b>Tacho</b> → <b>Navi im Tacho</b>.",
+                "<b>Blitzer im Tacho:</b> nur während einer Blitzer-Warnung und nur, wenn die Blitzer-Warnung selbst eingeschaltet ist. Es gelten dieselben Regeln: nur in Österreich, Daten von OpenStreetMap. Ab Werk aus.",
+                "<b>Wächter-Meldung:</b> Nach dem Parken zeigt der Tacho in P „2 Aufnahmen – während du weg warst“, auf Wunsch mit „Abschreckung lief“.",
+                "<b>Beschriftungen in deiner Sprache:</b> Die Wörter im Tacho-Bild folgen der eingestellten Sprache."],
+        "n30_bilder": [("t30-navi", "tacho", "Galerie-Design Navi mit Beispieldaten: in 200 m rechts in die Grazer Straße, Limit 50, Blitzer in 350 m"),
+                       ("t30-waechter", "tacho", "Eigenes Design mit Kamera-Feld und Wächter-Meldung, Beispieldaten: 2 Aufnahmen während du weg warst, Abschreckung lief, Gang P"),
+                       ("t30-einstellungen", "display", "Display, Tacho: Schalter Navi im Tacho (Google Maps, Waze) und Blitzer im Tacho, ab Werk aus")],
+        "n30_note": "Beispieldaten: Die Tacho-Bilder hat das Tacho-Programm von Panoptes 0.1.43.30 am PC gezeichnet, das Einstellungsbild stammt aus dem Emulator. Nichts davon ist in einem Auto aufgenommen.",
         "m_h": "Karte und App-Fenster im Tacho <span class=\"bald\">neu in 0.1.43.9</span>",
         "m_text": "Im eigenen Tacho gibt es zwei neue Teile. Du baust sie im freien Editor selbst ein, oder du nimmst die Designs „Kombi“ und „Kasten“.",
         "m": ["<b>Karte:</b> Der Kasten zeigt eine echte Straßenkarte mit der Route der Panoptes-Navigation, wahlweise in Fahrtrichtung oder mit Norden oben.",
@@ -1513,7 +1557,19 @@ TACHO2 = {
               "<b>Save as a file:</b> save your cluster as a file and load it again later, also on another car.",
               "<b>Safe:</b> the speed is always shown. Colours that are too pale are made stronger by Panoptes. Editing only works when parked."],
         "g_ehrlich": "<b>Honestly:</b> not yet checked in the car are how readable the text is in the cluster and saving as a file in the car's browser.",
-        "g_designer": "<b>New: <a href=\"designer/\">cluster designer in your browser</a>.</b> Design on a PC or phone, with a sample drive through Graz, save as a file and load it in Panoptes. No account, no server.",
+        "g_designer": "<b>New: <a href=\"designer/\">cluster designer in your browser</a>.</b> Design on a PC or phone, with a sample drive through Graz, then send it to Panoptes by QR code or link, or save it as a file. No account, no server. Panoptes also works the other way round: <b>Share design</b> shows a QR code, and on the other car you load it under <b>Load design from gallery</b>.",
+        "teilen_alt": "Panoptes, design cluster, share design: QR code and link with the design, button Copy link. Taken in the emulator",
+        "teilen_cap": "“Share design” in Panoptes 0.1.43.30: the design is inside the link, nothing is uploaded. Taken in the emulator, not in a car.",
+        "n30_h": "Navigation, speed cameras and guard in the cluster <span class=\"bald\">new in 0.1.43.30</span>",
+        "n30_text": "Three new parts for the cluster. You find them in the gallery designs and can add them yourself in the editor or in the cluster designer.",
+        "n30": ["<b>Navigation from Google Maps and Waze:</b> turn arrow, distance and street name in the Panoptes cluster, on the driver display and on the centre screen. A speed limit only comes along if Maps or Waze report it themselves. Panoptes' own navigation takes priority. Off by default: <b>Display</b> → <b>Cluster</b> → <b>Navigation in the instrument view</b>.",
+                "<b>Speed cameras in the cluster:</b> only during a speed camera warning and only if the speed camera warning itself is switched on. The same rules apply: Austria only, data from OpenStreetMap. Off by default.",
+                "<b>Guard message:</b> after parking, the cluster shows in P “2 recordings – while you were away”, optionally with “Deterrent ran”.",
+                "<b>Labels in your language:</b> the words in the cluster picture follow the language you have set."],
+        "n30_bilder": [("t30-navi", "tacho", "Gallery design Navigation with sample data: turn right into Grazer Straße in 250 m, limit 50, speed camera in 350 m"),
+                       ("t30-waechter", "tacho", "Own design with camera field and guard message, sample data: 2 recordings while you were away, deterrent ran, gear P"),
+                       ("t30-einstellungen", "display", "Display, cluster: switches Navigation in the instrument view (Google Maps, Waze) and Show speed cameras, off by default")],
+        "n30_note": "Sample data: the cluster pictures were drawn by the cluster code of Panoptes 0.1.43.30 on a PC, the settings picture comes from the emulator. None of it was taken in a car.",
         "m_h": "Map and app window in the cluster <span class=\"bald\">new in 0.1.43.9</span>",
         "m_text": "Your own cluster has two new parts. You add them yourself in the free editor, or you take the designs “Kombi” and “Kasten”.",
         "m": ["<b>Map:</b> the box shows a real street map with the route of the Panoptes navigation, in driving direction or with north up.",
@@ -1860,6 +1916,12 @@ def tacho_bereich(t, p):
     o.append('  <h3 id="tacho-gestalten">%s</h3><p>%s</p><ul class="liste">%s</ul><p>%s</p>'
              % (g["g_h"], g["g_text"], "".join("<li>%s</li>" % x for x in g["g"]), g["g_ehrlich"]))
     o.append('  <p>%s</p>' % g["g_designer"])
+    o.append('  <div class="galerie"><figure>%s<figcaption>%s</figcaption></figure></div>'
+             % (bild("t30-teilen-" + t["lang"], "display", g["teilen_alt"], p), g["teilen_cap"]))
+    o.append('  <h3 id="tacho-neu">%s</h3><p>%s</p><ul class="liste">%s</ul>' % (g["n30_h"], g["n30_text"], "".join("<li>%s</li>" % x for x in g["n30"])))
+    o.append('  <div class="galerie">%s</div><p class="bd-muted" style="font-size:15px">%s</p>'
+             % ("".join('<figure>%s<figcaption>%s</figcaption></figure>' % (bild(n + "-" + t["lang"], art, cap, p), html.escape(cap))
+                        for n, art, cap in g["n30_bilder"]), g["n30_note"]))
     o.append('  <h3 id="tacho-karte">%s</h3><p>%s</p><ul class="liste">%s</ul>' % (g["m_h"], g["m_text"], "".join("<li>%s</li>" % x for x in g["m"])))
     o.append('  <div class="galerie">%s</div><p class="bd-muted" style="font-size:15px">%s</p><p>%s</p>'
              % ("".join('<figure>%s<figcaption>%s</figcaption></figure>' % (bild(n, "tacho", cap, p), html.escape(cap)) for n, cap in g["m_bilder"]),
@@ -1873,7 +1935,7 @@ def tacho_bereich(t, p):
                  % ("".join("<p>%s</p>" % x for x in tc["intro"]), tc["h_schritte"], "".join("<li>%s</li>" % x for x in tc["schritte"]),
                     tc["bekommen"], tc["h_gut"], "".join("<li>%s</li>" % x for x in tc["gut"])))
     if t.get("tl"):
-        rest = [x for x in t["tl"]["bilder"] if x[1][0][0] in ("launcher39", "sperre")]
+        rest = [x for x in t["tl"]["bilder"] if x[1][0][0] in ("launcher39", "sperre30-de", "sperre30-en")]
         if rest:
             o.append('  <h3 id="bildschirm">%s</h3><p><a href="launcher.html">%s</a></p>\n  <div class="galerie">'
                      % (g["b_h"], "Alles zum Panoptes Launcher" if de else "All about the Panoptes launcher"))
@@ -2384,7 +2446,7 @@ def launcher_seite(t):
 
 
 # ---------------------------------------------------------------------------
-# Tacho-Designer-Kit (05.12.2026): Editor im Browser, Format panoptes-tacho-design v2 wie die App (0.1.43.29).
+# Tacho-Designer-Kit (05.12.2026): Editor im Browser, Format panoptes-tacho-design v2/v3 wie die App (0.1.43.30).
 # Rein statisch: kein Zählskript (zaehler=False), keine fremden Quellen, kein Konto. Dateien in panoptes/designer/.
 # ---------------------------------------------------------------------------
 DESIGNER_ORDNER = os.path.join(HIER, "panoptes", "designer")
@@ -2397,7 +2459,7 @@ DZ = {
         "h1": "Tacho-Designer",
         "lead": "Gestalte deinen eigenen Panoptes-Tacho direkt hier im Browser, am PC oder am Handy. Ziehen, Farben wählen, als Datei sichern und in Panoptes laden. Ohne Konto und ohne Server: alles bleibt in deinem Browser.",
         "ehrlich": "<p><b>Wo du deinen Tacho siehst:</b> Beim <b>Dolphin Surf</b> zeigt Panoptes eigene Tacho-Designs auf dem Bildschirm in der Mitte und als Vorschau, nicht auf dem Fahrerdisplay. Das Fahrerdisplay des Surf lässt keine Anzeige von Panoptes zu. Auf das Fahrerdisplay kommt dein Design nur bei Modellen mit Tacho-Projektion, also bei Autos, deren Tacho Panoptes-Anzeigen erlaubt.</p>"
-                   "<p>Die Vorschau hier zeichnet derselbe Programmteil wie Panoptes 0.1.43.29. Am Auto noch nicht angesehen ist, wie gut die Schriften auf einem echten Fahrerdisplay zu lesen sind.</p>",
+                   "<p>Die Vorschau hier zeichnet derselbe Programmteil wie Panoptes 0.1.43.30. Am Auto noch nicht angesehen ist, wie gut die Schriften auf einem echten Fahrerdisplay zu lesen sind.</p>",
         "noscript": "Der Tacho-Designer braucht JavaScript. Ohne JavaScript kannst du unten die Beispiel-Designs herunterladen.",
         "ins_auto_h": "So kommt dein Design in Panoptes",
         "ins_auto": ["Hier gestalten und auf <b>Als Datei sichern</b> tippen. Du bekommst <code>panoptes-tacho-design.json</code>.",
@@ -2422,8 +2484,8 @@ DZ = {
                    "Unter der Vorschau steht immer, was die Prüfung von Panoptes beim Laden ändern würde."],
         "karte_nb": "Die Karte zeigt hier nur ein Kartenzeichen. Im Auto zeigt sie die Straßenkarte aus der Kartenquelle, die du in Panoptes gewählt hast. Ohne gewählte Quelle bleibt es auch dort beim Zeichen.",
         "beispiele_h": "Beispiel-Designs zum Herunterladen",
-        "gruppe_eigen": "Beispiele", "gruppe_f2": "Vorlagen (laufen mit Panoptes 0.1.43.29)", "gruppe_f3": "Vorlagen mit neuen Elementen (Format 3)",
-        "vorlagen_nb": "Die Vorlagen-Sammlung ist eigene Gestaltung für Panoptes. Jede Vorlage gibt es zweimal: einmal für das heutige Panoptes und einmal mit den neuen Elementen (Format 3), die erst eine kommende Panoptes-Version laden kann.",
+        "gruppe_eigen": "Beispiele", "gruppe_f2": "Vorlagen (Format 2, auch für ältere Panoptes)", "gruppe_f3": "Vorlagen mit neuen Elementen (Format 3, ab Panoptes 0.1.43.30)",
+        "vorlagen_nb": "Die Vorlagen-Sammlung ist eigene Gestaltung für Panoptes. Jede Vorlage gibt es zweimal: einmal im Format 2, das auch ältere Panoptes laden, und einmal mit den neuen Elementen (Format 3), die Panoptes ab 0.1.43.30 lädt.",
         "beispiele": {"graz-klassik": ("Graz klassisch", "Dunkel, Leistung links, Tempo rechts, Navi und Reichweite in der Mitte."),
                       "stadt-hell": ("Stadt hell", "Hell für Sonne: großes Tempo mit Limit, Verbrauch, Reifen und Medien."),
                       "nacht-ruhig": ("Nacht ruhig", "Schwarz mit gedämpftem Bernstein, nur das Nötigste."),
@@ -2443,7 +2505,7 @@ DZ = {
         "h1": "Cluster designer",
         "lead": "Design your own Panoptes cluster right here in your browser, on a PC or phone. Drag, pick colours, save as a file and load it in Panoptes. No account and no server: everything stays in your browser.",
         "ehrlich": "<p><b>Where you see your cluster:</b> on the <b>Dolphin Surf</b>, Panoptes shows its own cluster designs on the centre screen and as a preview, not on the driver display. The Surf's driver display does not allow any Panoptes display. Your design only reaches the driver display on models with cluster projection, i.e. cars whose cluster allows Panoptes displays.</p>"
-                   "<p>The preview here is drawn by the same code as Panoptes 0.1.43.29. Not yet looked at in a car: how readable the fonts are on a real driver display.</p>",
+                   "<p>The preview here is drawn by the same code as Panoptes 0.1.43.30. Not yet looked at in a car: how readable the fonts are on a real driver display.</p>",
         "noscript": "The cluster designer needs JavaScript. Without it you can still download the sample designs below.",
         "ins_auto_h": "How your design gets into Panoptes",
         "ins_auto": ["Design here and tap <b>Save as file</b>. You get <code>panoptes-tacho-design.json</code>.",
@@ -2468,8 +2530,8 @@ DZ = {
                    "Below the preview you always see what the Panoptes check would change when loading."],
         "karte_nb": "Here the map only shows a map symbol. In the car it shows the street map from the map source you chose in Panoptes. Without a chosen source it stays a symbol there too.",
         "beispiele_h": "Sample designs to download",
-        "gruppe_eigen": "Samples", "gruppe_f2": "Templates (work with Panoptes 0.1.43.29)", "gruppe_f3": "Templates with new elements (format 3)",
-        "vorlagen_nb": "The template collection is designed for Panoptes. Each template comes twice: once for today's Panoptes and once with the new elements (format 3), which only an upcoming Panoptes version can load.",
+        "gruppe_eigen": "Samples", "gruppe_f2": "Templates (format 2, also for older Panoptes)", "gruppe_f3": "Templates with new elements (format 3, from Panoptes 0.1.43.30)",
+        "vorlagen_nb": "The template collection is designed for Panoptes. Each template comes twice: once in format 2, which older Panoptes versions load too, and once with the new elements (format 3), which Panoptes loads from 0.1.43.30.",
         "beispiele": {"graz-klassik": ("Graz classic", "Dark, power on the left, speed on the right, navigation and range in the middle."),
                       "stadt-hell": ("City light", "Light for sunshine: large speed with limit, consumption, tyres and media."),
                       "nacht-ruhig": ("Calm night", "Black with muted amber, only the essentials."),
@@ -2544,7 +2606,7 @@ def designer_seite(t):
         text = open(os.path.join(DESIGNER_ORDNER, "beispiele", n + ".json"), encoding="utf-8").read().strip()
         o.append('<script type="application/json" data-beispiel="%s" data-name="%s" data-gruppe="%s">%s</script>'
                  % (n, html.escape(titel), html.escape(gruppe), text.replace("</", "<\\/")))
-    for js in ("tacho-designs.js", "designer-kern.js", "tacho-teilen.js", "qr.js", "designer.js"):
+    for js in ("tacho-designs.js", "tacho-worte.js", "designer-kern.js", "tacho-teilen.js", "qr.js", "designer.js"):
         o.append('<script src="/panoptes/designer/%s?v=%s"></script>' % (js, designer_v(js)))
     o.append(fuss(t, andere))
     import re
@@ -2589,7 +2651,7 @@ def empfang_seite(t):
     o.append('  <div id="empfang" class="dz"><noscript><p class="dz-noscript">%s</p></noscript></div>' % g["noscript"])
     o.append('  <h2 id="schritte">%s</h2>\n  <ol class="liste">%s</ol>\n  <p>%s</p>\n  <p>%s</p>'
              % (g["schritte_h"], "".join("<li>%s</li>" % x for x in g["schritte"]), g["ehrlich"], g["designer"]))
-    for js in ("tacho-designs.js", "designer-kern.js", "tacho-teilen.js", "empfang.js"):
+    for js in ("tacho-designs.js", "tacho-worte.js", "designer-kern.js", "tacho-teilen.js", "empfang.js"):
         o.append('<script src="/panoptes/designer/%s?v=%s"></script>' % (js, designer_v(js)))
     o.append(fuss(t, andere))
     return re.sub(r' data-umami-event(-[a-z]+)?="[^"]*"', "", "\n".join(o))

@@ -101,7 +101,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
 <link rel="stylesheet" href="/panoptes/designer/designer.css?v=feb896fb">
   <p style="margin:18px 0 0"><a href="../">← Back to Panoptes</a></p>
   <h1 style="font-size:clamp(30px,5vw,44px)">Cluster designer</h1><p class="lead">Design your own Panoptes cluster right here in your browser, on a PC or phone. Drag, pick colours, save as a file and load it in Panoptes. No account and no server: everything stays in your browser.</p>
-  <div class="bd-hinweis"><p><b>Where you see your cluster:</b> on the <b>Dolphin Surf</b>, Panoptes shows its own cluster designs on the centre screen and as a preview, not on the driver display. The Surf's driver display does not allow any Panoptes display. Your design only reaches the driver display on models with cluster projection, i.e. cars whose cluster allows Panoptes displays.</p><p>The preview here is drawn by the same code as Panoptes 0.1.43.29. Not yet looked at in a car: how readable the fonts are on a real driver display.</p></div>
+  <div class="bd-hinweis"><p><b>Where you see your cluster:</b> on the <b>Dolphin Surf</b>, Panoptes shows its own cluster designs on the centre screen and as a preview, not on the driver display. The Surf's driver display does not allow any Panoptes display. Your design only reaches the driver display on models with cluster projection, i.e. cars whose cluster allows Panoptes displays.</p><p>The preview here is drawn by the same code as Panoptes 0.1.43.30. Not yet looked at in a car: how readable the fonts are on a real driver display.</p></div>
   <div id="designer" class="dz"><noscript><p class="dz-noscript">The cluster designer needs JavaScript. Without it you can still download the sample designs below.</p></noscript></div>
   <p class="dz-klein">Here the map only shows a map symbol. In the car it shows the street map from the map source you chose in Panoptes. Without a chosen source it stays a symbol there too.</p>
   <h2 id="ins-auto">How your design gets into Panoptes</h2>
@@ -121,7 +121,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
     <li><b>Sport with tiles (format 3)</b><br><span class="dz-klein">Large gauge with scale and red zone, LED column, segment strip and tiles with symbol and label.</span><br><a href="/panoptes/designer/beispiele/sport-kacheln.json" download="sport-kacheln.json">Download (.json)</a></li>
     <li><b>Camera and tyres (format 3)</b><br><span class="dz-klein">Camera field on the left, gauge with scale in the middle, tyre pressure of all 4 wheels on the right.</span><br><a href="/panoptes/designer/beispiele/kamera-reifen.json" download="kamera-reifen.json">Download (.json)</a></li>
   </ul>
-  <h3>Templates (work with Panoptes 0.1.43.29)</h3>
+  <h3>Templates (format 2, also for older Panoptes)</h3>
   <ul class="dz-beispiele">
     <li><b>Classic</b><br><span class="dz-klein">Three needle dials, large speed in the middle, warm light.</span><br><a href="/panoptes/designer/beispiele/klassik.json" download="klassik.json">Download (.json)</a></li>
     <li><b>Sprint</b><br><span class="dz-klein">Red segment ring, power and battery as tall columns, large gear.</span><br><a href="/panoptes/designer/beispiele/sprint.json" download="sprint.json">Download (.json)</a></li>
@@ -136,7 +136,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
     <li><b>Charging</b><br><span class="dz-klein">Battery as a large ring, charging power and range beside it, speed stays large.</span><br><a href="/panoptes/designer/beispiele/ladestand.json" download="ladestand.json">Download (.json)</a></li>
     <li><b>Navigator</b><br><span class="dz-klein">Large turn arrow in the middle, small map on the right, speed and limit on the left.</span><br><a href="/panoptes/designer/beispiele/lotse.json" download="lotse.json">Download (.json)</a></li>
   </ul>
-  <h3>Templates with new elements (format 3)</h3>
+  <h3>Templates with new elements (format 3, from Panoptes 0.1.43.30)</h3>
   <ul class="dz-beispiele">
     <li><b>Classic</b><br><span class="dz-klein">Three needle dials, large speed in the middle, warm light.</span><br><a href="/panoptes/designer/beispiele/klassik-f3.json" download="klassik-f3.json">Download (.json)</a></li>
     <li><b>Sprint</b><br><span class="dz-klein">Red segment ring, power and battery as tall columns, large gear.</span><br><a href="/panoptes/designer/beispiele/sprint-f3.json" download="sprint-f3.json">Download (.json)</a></li>
@@ -151,7 +151,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
     <li><b>Charging</b><br><span class="dz-klein">Battery as a large ring, charging power and range beside it, speed stays large.</span><br><a href="/panoptes/designer/beispiele/ladestand-f3.json" download="ladestand-f3.json">Download (.json)</a></li>
     <li><b>Navigator</b><br><span class="dz-klein">Large turn arrow in the middle, small map on the right, speed and limit on the left.</span><br><a href="/panoptes/designer/beispiele/lotse-f3.json" download="lotse-f3.json">Download (.json)</a></li>
   </ul>
-  <p class="dz-klein">The template collection is designed for Panoptes. Each template comes twice: once for today's Panoptes and once with the new elements (format 3), which only an upcoming Panoptes version can load.</p>
+  <p class="dz-klein">The template collection is designed for Panoptes. Each template comes twice: once in format 2, which older Panoptes versions load too, and once with the new elements (format 3), which Panoptes loads from 0.1.43.30.</p>
   <h2 id="format">The file format</h2>
   <p>A <code>panoptes-tacho-design</code> file in version 2, exactly as Panoptes accepts it on import. At most 40,000 characters. The area is 1000 × 450 units. The file contains no places, no paths and no credentials.</p>
   <pre class="dz-code">{
@@ -1045,7 +1045,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="klassik" data-name="Classic" data-gruppe="Templates (work with Panoptes 0.1.43.29)">{
+<script type="application/json" data-beispiel="klassik" data-name="Classic" data-gruppe="Templates (format 2, also for older Panoptes)">{
  "format": "panoptes-tacho-design",
  "version": 2,
  "basis": "klar",
@@ -1238,7 +1238,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="klassik-f3" data-name="Classic" data-gruppe="Templates with new elements (format 3)">{
+<script type="application/json" data-beispiel="klassik-f3" data-name="Classic" data-gruppe="Templates with new elements (format 3, from Panoptes 0.1.43.30)">{
  "format": "panoptes-tacho-design",
  "version": 3,
  "basis": "klar",
@@ -1469,7 +1469,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="sprint" data-name="Sprint" data-gruppe="Templates (work with Panoptes 0.1.43.29)">{
+<script type="application/json" data-beispiel="sprint" data-name="Sprint" data-gruppe="Templates (format 2, also for older Panoptes)">{
  "format": "panoptes-tacho-design",
  "version": 2,
  "basis": "klar",
@@ -1655,7 +1655,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="sprint-f3" data-name="Sprint" data-gruppe="Templates with new elements (format 3)">{
+<script type="application/json" data-beispiel="sprint-f3" data-name="Sprint" data-gruppe="Templates with new elements (format 3, from Panoptes 0.1.43.30)">{
  "format": "panoptes-tacho-design",
  "version": 3,
  "basis": "klar",
@@ -1895,7 +1895,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="mitternacht" data-name="Midnight" data-gruppe="Templates (work with Panoptes 0.1.43.29)">{
+<script type="application/json" data-beispiel="mitternacht" data-name="Midnight" data-gruppe="Templates (format 2, also for older Panoptes)">{
  "format": "panoptes-tacho-design",
  "version": 2,
  "basis": "klar",
@@ -1969,7 +1969,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="mitternacht-f3" data-name="Midnight" data-gruppe="Templates with new elements (format 3)">{
+<script type="application/json" data-beispiel="mitternacht-f3" data-name="Midnight" data-gruppe="Templates with new elements (format 3, from Panoptes 0.1.43.30)">{
  "format": "panoptes-tacho-design",
  "version": 3,
  "basis": "klar",
@@ -2074,7 +2074,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="effizienz" data-name="Efficiency" data-gruppe="Templates (work with Panoptes 0.1.43.29)">{
+<script type="application/json" data-beispiel="effizienz" data-name="Efficiency" data-gruppe="Templates (format 2, also for older Panoptes)">{
  "format": "panoptes-tacho-design",
  "version": 2,
  "basis": "klar",
@@ -2229,7 +2229,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="effizienz-f3" data-name="Efficiency" data-gruppe="Templates with new elements (format 3)">{
+<script type="application/json" data-beispiel="effizienz-f3" data-name="Efficiency" data-gruppe="Templates with new elements (format 3, from Panoptes 0.1.43.30)">{
  "format": "panoptes-tacho-design",
  "version": 3,
  "basis": "klar",
@@ -2442,7 +2442,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="kartenblick" data-name="Map view" data-gruppe="Templates (work with Panoptes 0.1.43.29)">{
+<script type="application/json" data-beispiel="kartenblick" data-name="Map view" data-gruppe="Templates (format 2, also for older Panoptes)">{
  "format": "panoptes-tacho-design",
  "version": 2,
  "basis": "klar",
@@ -2562,7 +2562,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="kartenblick-f3" data-name="Map view" data-gruppe="Templates with new elements (format 3)">{
+<script type="application/json" data-beispiel="kartenblick-f3" data-name="Map view" data-gruppe="Templates with new elements (format 3, from Panoptes 0.1.43.30)">{
  "format": "panoptes-tacho-design",
  "version": 3,
  "basis": "klar",
@@ -2703,7 +2703,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="reise" data-name="Road trip" data-gruppe="Templates (work with Panoptes 0.1.43.29)">{
+<script type="application/json" data-beispiel="reise" data-name="Road trip" data-gruppe="Templates (format 2, also for older Panoptes)">{
  "format": "panoptes-tacho-design",
  "version": 2,
  "basis": "klar",
@@ -2888,7 +2888,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="reise-f3" data-name="Road trip" data-gruppe="Templates with new elements (format 3)">{
+<script type="application/json" data-beispiel="reise-f3" data-name="Road trip" data-gruppe="Templates with new elements (format 3, from Panoptes 0.1.43.30)">{
  "format": "panoptes-tacho-design",
  "version": 3,
  "basis": "klar",
@@ -3163,7 +3163,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="lcd" data-name="Retro LCD" data-gruppe="Templates (work with Panoptes 0.1.43.29)">{
+<script type="application/json" data-beispiel="lcd" data-name="Retro LCD" data-gruppe="Templates (format 2, also for older Panoptes)">{
  "format": "panoptes-tacho-design",
  "version": 2,
  "basis": "klar",
@@ -3291,7 +3291,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="lcd-f3" data-name="Retro LCD" data-gruppe="Templates with new elements (format 3)">{
+<script type="application/json" data-beispiel="lcd-f3" data-name="Retro LCD" data-gruppe="Templates with new elements (format 3, from Panoptes 0.1.43.30)">{
  "format": "panoptes-tacho-design",
  "version": 3,
  "basis": "klar",
@@ -3475,7 +3475,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="familie" data-name="Family" data-gruppe="Templates (work with Panoptes 0.1.43.29)">{
+<script type="application/json" data-beispiel="familie" data-name="Family" data-gruppe="Templates (format 2, also for older Panoptes)">{
  "format": "panoptes-tacho-design",
  "version": 2,
  "basis": "klar",
@@ -3595,7 +3595,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="familie-f3" data-name="Family" data-gruppe="Templates with new elements (format 3)">{
+<script type="application/json" data-beispiel="familie-f3" data-name="Family" data-gruppe="Templates with new elements (format 3, from Panoptes 0.1.43.30)">{
  "format": "panoptes-tacho-design",
  "version": 3,
  "basis": "klar",
@@ -3763,7 +3763,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="deutlich" data-name="Bold &amp; clear" data-gruppe="Templates (work with Panoptes 0.1.43.29)">{
+<script type="application/json" data-beispiel="deutlich" data-name="Bold &amp; clear" data-gruppe="Templates (format 2, also for older Panoptes)">{
  "format": "panoptes-tacho-design",
  "version": 2,
  "basis": "klar",
@@ -3837,7 +3837,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="deutlich-f3" data-name="Bold &amp; clear" data-gruppe="Templates with new elements (format 3)">{
+<script type="application/json" data-beispiel="deutlich-f3" data-name="Bold &amp; clear" data-gruppe="Templates with new elements (format 3, from Panoptes 0.1.43.30)">{
  "format": "panoptes-tacho-design",
  "version": 3,
  "basis": "klar",
@@ -3944,7 +3944,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="winter" data-name="Winter" data-gruppe="Templates (work with Panoptes 0.1.43.29)">{
+<script type="application/json" data-beispiel="winter" data-name="Winter" data-gruppe="Templates (format 2, also for older Panoptes)">{
  "format": "panoptes-tacho-design",
  "version": 2,
  "basis": "klar",
@@ -4099,7 +4099,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="winter-f3" data-name="Winter" data-gruppe="Templates with new elements (format 3)">{
+<script type="application/json" data-beispiel="winter-f3" data-name="Winter" data-gruppe="Templates with new elements (format 3, from Panoptes 0.1.43.30)">{
  "format": "panoptes-tacho-design",
  "version": 3,
  "basis": "klar",
@@ -4328,7 +4328,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="ladestand" data-name="Charging" data-gruppe="Templates (work with Panoptes 0.1.43.29)">{
+<script type="application/json" data-beispiel="ladestand" data-name="Charging" data-gruppe="Templates (format 2, also for older Panoptes)">{
  "format": "panoptes-tacho-design",
  "version": 2,
  "basis": "klar",
@@ -4494,7 +4494,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="ladestand-f3" data-name="Charging" data-gruppe="Templates with new elements (format 3)">{
+<script type="application/json" data-beispiel="ladestand-f3" data-name="Charging" data-gruppe="Templates with new elements (format 3, from Panoptes 0.1.43.30)">{
  "format": "panoptes-tacho-design",
  "version": 3,
  "basis": "klar",
@@ -4721,7 +4721,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="lotse" data-name="Navigator" data-gruppe="Templates (work with Panoptes 0.1.43.29)">{
+<script type="application/json" data-beispiel="lotse" data-name="Navigator" data-gruppe="Templates (format 2, also for older Panoptes)">{
  "format": "panoptes-tacho-design",
  "version": 2,
  "basis": "klar",
@@ -4843,7 +4843,7 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script type="application/json" data-beispiel="lotse-f3" data-name="Navigator" data-gruppe="Templates with new elements (format 3)">{
+<script type="application/json" data-beispiel="lotse-f3" data-name="Navigator" data-gruppe="Templates with new elements (format 3, from Panoptes 0.1.43.30)">{
  "format": "panoptes-tacho-design",
  "version": 3,
  "basis": "klar",
@@ -4996,11 +4996,12 @@ code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padd
   }
  ]
 }</script>
-<script src="/panoptes/designer/tacho-designs.js?v=f26d0f11"></script>
-<script src="/panoptes/designer/designer-kern.js?v=7808546e"></script>
+<script src="/panoptes/designer/tacho-designs.js?v=38adfd25"></script>
+<script src="/panoptes/designer/tacho-worte.js?v=40612451"></script>
+<script src="/panoptes/designer/designer-kern.js?v=c90b3cf8"></script>
 <script src="/panoptes/designer/tacho-teilen.js?v=308364e1"></script>
 <script src="/panoptes/designer/qr.js?v=4823f621"></script>
-<script src="/panoptes/designer/designer.js?v=64994e47"></script>
+<script src="/panoptes/designer/designer.js?v=42040431"></script>
 </div>
 <script>document.addEventListener('click',function(e){var a=e.target.closest('a');var i=a&&a.querySelector('picture img');
   if(i&&i.currentSrc){e.preventDefault();window.open(i.currentSrc,'_blank','noopener');}});</script>

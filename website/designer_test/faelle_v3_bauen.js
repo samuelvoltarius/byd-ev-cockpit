@@ -1,6 +1,6 @@
 /**
  * Erzeugt die gemeinsamen Vertragsfälle für Format Version 3 (tacho-v3-faelle.json) aus der JS-Umsetzung.
- * Die App (Java TachoFrei) muss für jeden Fall genau `aus` und `warnungen` liefern (wie tacho-frei-faelle.json).
+ * Die App (Java TachoFrei) muss für jeden Fall genau `aus` und `warnungen` liefern (wie app-faelle/tacho-frei-faelle.json).
  * Aufruf: node website/designer_test/faelle_v3_bauen.js
  */
 'use strict';

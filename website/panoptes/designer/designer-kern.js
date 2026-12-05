@@ -76,6 +76,10 @@
         medien: { typ: 'medien', b: 360, h: 90 },
         karte: { typ: 'karte', blick: 'fahrt', rahmen: 4, b: 360, h: 240, akzent: '#35D0E6' },
         navi: { typ: 'navi', b: 200, h: 200 },
+        // ab Panoptes 0.1.43.30 (Format 2; ältere Versionen lassen sie still weg)
+        naviinfo: { typ: 'naviinfo', b: 380, h: 110, ausrichtung: 'links' },
+        blitzer: { typ: 'blitzer', b: 260, h: 90 },
+        waechter: { typ: 'waechter', b: 400, h: 110 },
         uhr: { typ: 'uhr', b: 160, h: 56 },
         gang: { typ: 'gang', b: 90, h: 90 },
         app: { typ: 'app', paket: '', rahmen: 4, b: 360, h: 220, akzent: '#35D0E6' },
@@ -249,7 +253,10 @@
             akkuTempC: 27 + Math.round(s / 24), fahrmodus: t.limit >= 100 ? 'sport' : 'normal',
             medien: { titel: 'Morgenlicht am Murufer', interpret: 'Die Grazer Band' },
             navi: { typ: m[1], distanzM: dist, restM: Math.max(300, 6400 - Math.round(weg)), restS: Math.max(60, 780 - Math.round(s * 7)),
-                richtung: 'NO', kurs: 35, skizze: sk },
+                richtung: 'NO', kurs: 35, skizze: sk, strasse: 'Annenstraße' },
+            // ab 0.1.43.30: Blitzer-Hinweis (im Auto nur während einer echten Warnung) und Wächter-Meldung als Beispiel
+            blitzer: { meter: 80 + Math.round((dist * 7) % 400), limit: 50 },
+            waechter: { n: 2, abschreckung: 1, stand: 'beispiel', p: true, hinweis: false },
             karteQuelle: 'keine'
         };
         if (warn) {
