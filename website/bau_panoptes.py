@@ -1040,7 +1040,7 @@ def sp(feld, wert):
     return '<span data-ver="panoptes.%s">%s</span>' % (feld, html.escape(str(wert)))
 
 
-def kopf(t, titel, desc, alt_de, alt_en, kanon, aktiv_pfad, andere_url):
+def kopf(t, titel, desc, alt_de, alt_en, kanon, aktiv_pfad, andere_url, zaehler=True):
     m = MENUE[t["lang"]]
     links = []
     for href, name in m["eintraege"]:
@@ -1078,7 +1078,7 @@ def kopf(t, titel, desc, alt_de, alt_en, kanon, aktiv_pfad, andere_url):
 </header>
 <div class="wrap">
 """ % (t["lang"], VORSCHAU, html.escape(titel), html.escape(desc), FAVICON, kanon, alt_de, alt_en, alt_de,
-       html.escape(titel), html.escape(desc), CSS_V, CSS, UMAMI, m["start"], m["menue"], "\n".join(links))
+       html.escape(titel), html.escape(desc), CSS_V, CSS, UMAMI if zaehler else "", m["start"], m["menue"], "\n".join(links))
 
 
 def fuss(t, andere_url):
@@ -1469,6 +1469,7 @@ TACHO2 = {
               "<b>Als Datei sichern:</b> Du speicherst deinen Tacho als Datei und lädst ihn später wieder, auch auf einem anderen Auto.",
               "<b>Sicher:</b> Die Geschwindigkeit ist immer drauf. Zu blasse Farben macht Panoptes selbst kräftiger. Bearbeiten geht nur im Stand."],
         "g_ehrlich": "<b>Ehrlich:</b> Am Auto noch nicht geprüft sind die Lesbarkeit der Schrift im Tacho und das Sichern als Datei im Browser des Autos.",
+        "g_designer": "<b>Neu: <a href=\"designer/\">Tacho-Designer im Browser</a>.</b> Am PC oder Handy gestalten, mit Beispielfahrt durch Graz, als Datei sichern und in Panoptes laden. Ohne Konto, ohne Server.",
         "m_h": "Karte und App-Fenster im Tacho <span class=\"bald\">neu in 0.1.43.9</span>",
         "m_text": "Im eigenen Tacho gibt es zwei neue Teile. Du baust sie im freien Editor selbst ein, oder du nimmst die Designs „Kombi“ und „Kasten“.",
         "m": ["<b>Karte:</b> Der Kasten zeigt eine echte Straßenkarte mit der Route der Panoptes-Navigation, wahlweise in Fahrtrichtung oder mit Norden oben.",
@@ -1512,6 +1513,7 @@ TACHO2 = {
               "<b>Save as a file:</b> save your cluster as a file and load it again later, also on another car.",
               "<b>Safe:</b> the speed is always shown. Colours that are too pale are made stronger by Panoptes. Editing only works when parked."],
         "g_ehrlich": "<b>Honestly:</b> not yet checked in the car are how readable the text is in the cluster and saving as a file in the car's browser.",
+        "g_designer": "<b>New: <a href=\"designer/\">cluster designer in your browser</a>.</b> Design on a PC or phone, with a sample drive through Graz, save as a file and load it in Panoptes. No account, no server.",
         "m_h": "Map and app window in the cluster <span class=\"bald\">new in 0.1.43.9</span>",
         "m_text": "Your own cluster has two new parts. You add them yourself in the free editor, or you take the designs “Kombi” and “Kasten”.",
         "m": ["<b>Map:</b> the box shows a real street map with the route of the Panoptes navigation, in driving direction or with north up.",
@@ -1857,6 +1859,7 @@ def tacho_bereich(t, p):
             o.append('  <div class="galerie"><figure>%s<figcaption><b>%s</b></figcaption></figure></div>' % (reihe(bilder, p), html.escape(cap)))
     o.append('  <h3 id="tacho-gestalten">%s</h3><p>%s</p><ul class="liste">%s</ul><p>%s</p>'
              % (g["g_h"], g["g_text"], "".join("<li>%s</li>" % x for x in g["g"]), g["g_ehrlich"]))
+    o.append('  <p>%s</p>' % g["g_designer"])
     o.append('  <h3 id="tacho-karte">%s</h3><p>%s</p><ul class="liste">%s</ul>' % (g["m_h"], g["m_text"], "".join("<li>%s</li>" % x for x in g["m"])))
     o.append('  <div class="galerie">%s</div><p class="bd-muted" style="font-size:15px">%s</p><p>%s</p>'
              % ("".join('<figure>%s<figcaption>%s</figcaption></figure>' % (bild(n, "tacho", cap, p), html.escape(cap)) for n, cap in g["m_bilder"]),
@@ -2380,6 +2383,148 @@ def launcher_seite(t):
     return "\n".join(o)
 
 
+# ---------------------------------------------------------------------------
+# Tacho-Designer-Kit (05.12.2026): Editor im Browser, Format panoptes-tacho-design v2 wie die App (0.1.43.29).
+# Rein statisch: kein Zählskript (zaehler=False), keine fremden Quellen, kein Konto. Dateien in panoptes/designer/.
+# ---------------------------------------------------------------------------
+DESIGNER_ORDNER = os.path.join(HIER, "panoptes", "designer")
+DESIGNER_BEISPIELE = ("graz-klassik", "stadt-hell", "nacht-ruhig", "karte-kombi")
+DZ = {
+    "de": {
+        "title": "Tacho-Designer – Panoptes",
+        "desc": "Gestalte deinen eigenen Panoptes-Tacho im Browser: Elemente ziehen, Farben wählen, Beispielfahrt ansehen, als Datei sichern und in Panoptes laden. Ohne Konto, ohne Server.",
+        "zurueck": "← Zurück zu Panoptes",
+        "h1": "Tacho-Designer",
+        "lead": "Gestalte deinen eigenen Panoptes-Tacho direkt hier im Browser, am PC oder am Handy. Ziehen, Farben wählen, als Datei sichern und in Panoptes laden. Ohne Konto und ohne Server: alles bleibt in deinem Browser.",
+        "ehrlich": "<p><b>Wo du deinen Tacho siehst:</b> Beim <b>Dolphin Surf</b> zeigt Panoptes eigene Tacho-Designs auf dem Bildschirm in der Mitte und als Vorschau, nicht auf dem Fahrerdisplay. Das Fahrerdisplay des Surf lässt keine Anzeige von Panoptes zu. Auf das Fahrerdisplay kommt dein Design nur bei Modellen mit Tacho-Projektion, also bei Autos, deren Tacho Panoptes-Anzeigen erlaubt.</p>"
+                   "<p>Die Vorschau hier zeichnet derselbe Programmteil wie Panoptes 0.1.43.29. Am Auto noch nicht angesehen ist, wie gut die Schriften auf einem echten Fahrerdisplay zu lesen sind.</p>",
+        "noscript": "Der Tacho-Designer braucht JavaScript. Ohne JavaScript kannst du unten die Beispiel-Designs herunterladen.",
+        "ins_auto_h": "So kommt dein Design in Panoptes",
+        "ins_auto": ["Hier gestalten und auf <b>Als Datei sichern</b> tippen. Du bekommst <code>panoptes-tacho-design.json</code>.",
+                     "In Panoptes öffnen: <b>Apps &amp; Display</b> → <b>Display</b> → <b>Tacho</b> → <b>Erweitert</b> → <b>Tacho gestalten</b>.",
+                     "Dort <b>Datei laden</b> wählen und die Datei aussuchen. Panoptes prüft sie mit denselben Regeln wie dieser Designer.",
+                     "Auf <b>Speichern</b> tippen. Das geht nur im Stand. Am Handy braucht die Panoptes-Oberfläche dafür die volle Anmeldung."],
+        "ins_auto_nb": "Ob das Aussuchen einer Datei im Browser des Autos klappt, ist noch nicht geprüft. Am einfachsten geht es über die Panoptes-Oberfläche am Handy oder PC.",
+        "kann_h": "Was du einstellen kannst",
+        "kann": ["<b>Elemente:</b> Tempo (rund oder als Zahl), Akku, Reichweite, Leistung, Verbrauch, Reifendruck aller 4 Räder, Tempolimit, Medien (Titel und Interpret), Karte, Navi-Pfeil, Uhr, Gang, Außentemperatur, km-Stand, App-Fenster, dazu Flächen, Verläufe, Ringe und Linien.",
+                 "<b>Ziehen und Größe:</b> mit Maus oder Finger verschieben, an der grünen Ecke größer ziehen. Raster und Hilfslinien helfen beim Ausrichten. Genaue Werte stehen in den Feldern.",
+                 "<b>Aussehen:</b> Farbe und Akzentfarbe je Element, Schrift schmal, normal oder breit, Ausrichtung, Zeigerform, Skala.",
+                 "<b>Hintergrund:</b> Farbe, Verlauf oder ein kleines eigenes Bild. Ein Tipp auf <b>Hell</b> oder <b>Dunkel</b> stellt alle Farben passend um.",
+                 "<b>Beispielfahrt:</b> eine erfundene Runde durch Graz mit 30er-Zone, Ampel, 50 km/h und einem Stück Stadtautobahn. <b>Warnungen zeigen</b> zeigt, wie Reifendruck und Tempo über dem Limit aussehen.",
+                 "<b>Sichern:</b> als Datei für Panoptes oder als Bild (PNG) zum Herzeigen. Eine Datei lädst du hier wieder, um weiterzumachen."],
+        "regeln_h": "Dieselben Regeln wie in Panoptes",
+        "regeln": ["Die Geschwindigkeit ist Pflicht, genau einmal und mindestens 150 × 90 groß.",
+                   "Jeder Wert braucht mindestens 4,5 : 1 Kontrast zur Fläche dahinter. Sonst macht Panoptes ihn weiß oder schwarz.",
+                   "Höchstens 40 Elemente, eine Karte und ein App-Fenster. Das App-Fenster darf die Geschwindigkeit nicht verdecken.",
+                   "Nichts blinkt und nichts pulsiert. Die Datei kennt keine Zeiten und keine Bewegung.",
+                   "Unter der Vorschau steht immer, was die Prüfung von Panoptes beim Laden ändern würde."],
+        "karte_nb": "Die Karte zeigt hier nur ein Kartenzeichen. Im Auto zeigt sie die Straßenkarte aus der Kartenquelle, die du in Panoptes gewählt hast. Ohne gewählte Quelle bleibt es auch dort beim Zeichen.",
+        "beispiele_h": "Beispiel-Designs zum Herunterladen",
+        "beispiele": {"graz-klassik": ("Graz klassisch", "Dunkel, Leistung links, Tempo rechts, Navi und Reichweite in der Mitte."),
+                      "stadt-hell": ("Stadt hell", "Hell für Sonne: großes Tempo mit Limit, Verbrauch, Reifen und Medien."),
+                      "nacht-ruhig": ("Nacht ruhig", "Schwarz mit gedämpftem Bernstein, nur das Nötigste."),
+                      "karte-kombi": ("Karte Kombi", "Rundinstrument links, Karte rechts, Navi-Pfeil und Limit darüber.")},
+        "format_h": "Das Dateiformat",
+        "format": "Eine Datei <code>panoptes-tacho-design</code> in Version 2, genau so, wie Panoptes sie beim Import annimmt. Höchstens 40 000 Zeichen. Die Fläche hat 1000 × 450 Einheiten. Es gibt keine Orte, keine Pfade und keine Zugangsdaten in der Datei.",
+        "privat_h": "Privat",
+        "privat": "Kein Konto, kein Server, kein Zählen von Besuchen auf dieser Seite und nichts von fremden Servern. Dein letzter Entwurf bleibt nur im Speicher dieses Browsers, damit er beim nächsten Besuch noch da ist. Löschst du die Website-Daten im Browser, ist er weg.",
+        "laden": "Herunterladen",
+    },
+    "en": {
+        "title": "Cluster designer – Panoptes",
+        "desc": "Design your own Panoptes cluster in the browser: drag elements, pick colours, watch a sample drive, save as a file and load it in Panoptes. No account, no server.",
+        "zurueck": "← Back to Panoptes",
+        "h1": "Cluster designer",
+        "lead": "Design your own Panoptes cluster right here in your browser, on a PC or phone. Drag, pick colours, save as a file and load it in Panoptes. No account and no server: everything stays in your browser.",
+        "ehrlich": "<p><b>Where you see your cluster:</b> on the <b>Dolphin Surf</b>, Panoptes shows its own cluster designs on the centre screen and as a preview, not on the driver display. The Surf's driver display does not allow any Panoptes display. Your design only reaches the driver display on models with cluster projection, i.e. cars whose cluster allows Panoptes displays.</p>"
+                   "<p>The preview here is drawn by the same code as Panoptes 0.1.43.29. Not yet looked at in a car: how readable the fonts are on a real driver display.</p>",
+        "noscript": "The cluster designer needs JavaScript. Without it you can still download the sample designs below.",
+        "ins_auto_h": "How your design gets into Panoptes",
+        "ins_auto": ["Design here and tap <b>Save as file</b>. You get <code>panoptes-tacho-design.json</code>.",
+                     "Open in Panoptes: <b>Apps &amp; display</b> → <b>Display</b> → <b>Cluster</b> → <b>Advanced</b> → <b>Design cluster</b>.",
+                     "Choose <b>Load file</b> there and pick the file. Panoptes checks it with the same rules as this designer.",
+                     "Tap <b>Save</b>. This only works when parked. On a phone the Panoptes interface needs the full sign-in for this."],
+        "ins_auto_nb": "Whether picking a file in the car's browser works has not been checked yet. The easiest way is the Panoptes interface on your phone or PC.",
+        "kann_h": "What you can set",
+        "kann": ["<b>Elements:</b> speed (round or as a number), battery, range, power, consumption, tyre pressure of all 4 wheels, speed limit, media (title and artist), map, navigation arrow, clock, gear, outside temperature, odometer, app window, plus panels, gradients, rings and lines.",
+                 "<b>Drag and size:</b> move with mouse or finger, pull the green corner to make it bigger. Grid and guide lines help with alignment. Exact values are in the fields.",
+                 "<b>Look:</b> colour and accent colour per element, narrow, normal or wide font, alignment, needle shape, scale.",
+                 "<b>Background:</b> colour, gradient or a small picture of your own. One tap on <b>Light</b> or <b>Dark</b> switches all colours to match.",
+                 "<b>Sample drive:</b> a made-up loop through Graz with a 30 zone, traffic lights, 50 km/h and a stretch of urban motorway. <b>Show warnings</b> shows how low tyre pressure and speeding look.",
+                 "<b>Save:</b> as a file for Panoptes or as a picture (PNG) to share. Load a file here again to continue working on it."],
+        "regeln_h": "The same rules as in Panoptes",
+        "regeln": ["Speed is required, exactly once and at least 150 × 90 in size.",
+                   "Every value needs a contrast of at least 4.5 : 1 to the area behind it. Otherwise Panoptes makes it white or black.",
+                   "At most 40 elements, one map and one app window. The app window must not cover the speed.",
+                   "Nothing flashes and nothing pulses. The file has no timings and no motion.",
+                   "Below the preview you always see what the Panoptes check would change when loading."],
+        "karte_nb": "Here the map only shows a map symbol. In the car it shows the street map from the map source you chose in Panoptes. Without a chosen source it stays a symbol there too.",
+        "beispiele_h": "Sample designs to download",
+        "beispiele": {"graz-klassik": ("Graz classic", "Dark, power on the left, speed on the right, navigation and range in the middle."),
+                      "stadt-hell": ("City light", "Light for sunshine: large speed with limit, consumption, tyres and media."),
+                      "nacht-ruhig": ("Calm night", "Black with muted amber, only the essentials."),
+                      "karte-kombi": ("Map combo", "Round gauge on the left, map on the right, navigation arrow and limit on top.")},
+        "format_h": "The file format",
+        "format": "A <code>panoptes-tacho-design</code> file in version 2, exactly as Panoptes accepts it on import. At most 40,000 characters. The area is 1000 × 450 units. The file contains no places, no paths and no credentials.",
+        "privat_h": "Private",
+        "privat": "No account, no server, no visitor counting on this page and nothing from other servers. Your last draft stays only in this browser's storage so it is still there next time. If you clear the site data in your browser, it is gone.",
+        "laden": "Download",
+    },
+}
+
+
+def designer_v(datei):
+    """Inhalts-Kennung fuer Skripte und Stil des Designers (neue Datei -> neue Adresse)."""
+    import hashlib
+    return hashlib.sha256(open(os.path.join(DESIGNER_ORDNER, datei), "rb").read()).hexdigest()[:8]
+
+
+def designer_seite(t):
+    de = t["lang"] == "de"
+    g = DZ[t["lang"]]
+    kanon = BASIS + ("" if de else "en/") + "designer/"
+    andere = "/panoptes/en/designer/" if de else "/panoptes/designer/"
+    o = [kopf(t, g["title"], g["desc"], BASIS + "designer/", BASIS + "en/designer/", kanon,
+              "/panoptes/" if de else "/panoptes/en/", andere, zaehler=False)]
+    o.append('<link rel="stylesheet" href="/panoptes/designer/designer.css?v=%s">' % designer_v("designer.css"))
+    o.append('  <p style="margin:18px 0 0"><a href="../">%s</a></p>' % g["zurueck"])
+    o.append('  <h1 style="font-size:clamp(30px,5vw,44px)">%s</h1><p class="lead">%s</p>' % (g["h1"], g["lead"]))
+    o.append('  <div class="bd-hinweis">%s</div>' % g["ehrlich"])
+    o.append('  <div id="designer" class="dz"><noscript><p class="dz-noscript">%s</p></noscript></div>' % g["noscript"])
+    o.append('  <p class="dz-klein">%s</p>' % g["karte_nb"])
+    o.append('  <h2 id="ins-auto">%s</h2>\n  <ol class="liste">%s</ol>\n  <p>%s</p>'
+             % (g["ins_auto_h"], "".join("<li>%s</li>" % x for x in g["ins_auto"]), g["ins_auto_nb"]))
+    o.append('  <h2 id="kann">%s</h2>\n  <ul class="liste">%s</ul>' % (g["kann_h"], "".join("<li>%s</li>" % x for x in g["kann"])))
+    o.append('  <h2 id="regeln">%s</h2>\n  <ul class="liste">%s</ul>' % (g["regeln_h"], "".join("<li>%s</li>" % x for x in g["regeln"])))
+    o.append('  <h2 id="beispiele">%s</h2>\n  <ul class="dz-beispiele">' % g["beispiele_h"])
+    for n in DESIGNER_BEISPIELE:
+        titel, text = g["beispiele"][n]
+        o.append('    <li><b>%s</b><br><span class="dz-klein">%s</span><br><a href="/panoptes/designer/beispiele/%s.json" download="%s.json">%s (.json)</a></li>'
+                 % (html.escape(titel), html.escape(text), n, n, g["laden"]))
+    o.append('  </ul>')
+    o.append('  <h2 id="format">%s</h2>\n  <p>%s</p>' % (g["format_h"], g["format"]))
+    o.append('  <pre class="dz-code">{\n "format": "panoptes-tacho-design",\n "version": 2,\n "basis": "klar",\n'
+             ' "hintergrund": { "art": "farbe", "farbe": "#0E1620", "farbe2": "#05090D", "richtung": "senkrecht" },\n'
+             ' "elemente": [\n  { "typ": "zahl", "wert": "tempo", "x": 370, "y": 150, "b": 260, "h": 150,\n'
+             '    "farbe": "#FFFFFF", "schrift": "schmal", "ausrichtung": "mitte" }\n ]\n}</pre>')
+    o.append('  <h2 id="privat">%s</h2>\n  <p>%s</p>' % (g["privat_h"], g["privat"]))
+    for n in DESIGNER_BEISPIELE:
+        text = open(os.path.join(DESIGNER_ORDNER, "beispiele", n + ".json"), encoding="utf-8").read().strip()
+        o.append('<script type="application/json" data-beispiel="%s">%s</script>' % (n, text.replace("</", "<\\/")))
+    for js in ("tacho-designs.js", "designer-kern.js", "designer.js"):
+        o.append('<script src="/panoptes/designer/%s?v=%s"></script>' % (js, designer_v(js)))
+    o.append(fuss(t, andere))
+    import re
+    return re.sub(r' data-umami-event(-[a-z]+)?="[^"]*"', "", "\n".join(o))   # hier wird nichts gezählt
+
+
+def designer_schreiben(t, unter):
+    ordner = os.path.join(ZIEL, unter, "designer")
+    os.makedirs(ordner, exist_ok=True)
+    with open(os.path.join(ordner, "index.html"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(designer_seite(t))
+
+
 def hinweise(t):
     de = t["lang"] == "de"
     kanon = BASIS + ("" if de else "en/") + "hinweise.html"
@@ -2432,7 +2577,8 @@ def main(bilder_quelle):
         for name, inhalt in (("index.html", seite(t)), ("hinweise.html", hinweise(t)), ("telegram.html", telegram_seite(t)), ("launcher.html", launcher_seite(t))):
             with open(os.path.join(ZIEL, unter, name), "w", encoding="utf-8", newline="\n") as f:
                 f.write(inhalt)
-    print("ok:", n, "Bilder, 8 Seiten in", ZIEL)
+        designer_schreiben(t, unter)
+    print("ok:", n, "Bilder, 10 Seiten in", ZIEL)
 
 
 if __name__ == "__main__":

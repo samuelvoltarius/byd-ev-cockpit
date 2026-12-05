@@ -1,0 +1,123 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 2,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "verlauf",
+  "farbe": "#F2F5F8",
+  "farbe2": "#D9E1E8",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "flaeche",
+   "x": 20,
+   "y": 70,
+   "b": 270,
+   "h": 280,
+   "farbe": "#FFFFFF",
+   "ecken": 14
+  },
+  {
+   "typ": "flaeche",
+   "x": 710,
+   "y": 70,
+   "b": 270,
+   "h": 280,
+   "farbe": "#FFFFFF",
+   "ecken": 14
+  },
+  {
+   "typ": "uhr",
+   "x": 30,
+   "y": 8,
+   "b": 150,
+   "h": 52,
+   "farbe": "#0B1117",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akku",
+   "x": 820,
+   "y": 8,
+   "b": 150,
+   "h": 52,
+   "farbe": "#0B1117",
+   "schrift": "schmal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "verbrauch",
+   "x": 35,
+   "y": 120,
+   "b": 240,
+   "h": 170,
+   "farbe": "#0B1117",
+   "schrift": "schmal",
+   "ausrichtung": "mitte",
+   "art": "beide"
+  },
+  {
+   "typ": "zahl",
+   "wert": "tempo",
+   "x": 330,
+   "y": 80,
+   "b": 340,
+   "h": 200,
+   "farbe": "#0B1117",
+   "schrift": "breit",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "limit",
+   "x": 450,
+   "y": 285,
+   "b": 100,
+   "h": 100,
+   "farbe": "#0B1117",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "reifen",
+   "x": 730,
+   "y": 90,
+   "b": 230,
+   "h": 240,
+   "farbe": "#0B1117",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "gang",
+   "x": 330,
+   "y": 290,
+   "b": 90,
+   "h": 90,
+   "farbe": "#0B1117",
+   "schrift": "schmal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 570,
+   "y": 300,
+   "b": 110,
+   "h": 60,
+   "farbe": "#0B1117",
+   "schrift": "schmal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "medien",
+   "x": 220,
+   "y": 380,
+   "b": 560,
+   "h": 64,
+   "farbe": "#1F2A33",
+   "schrift": "schmal",
+   "ausrichtung": "mitte"
+  }
+ ]
+}

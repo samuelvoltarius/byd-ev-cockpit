@@ -1,0 +1,138 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 2,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "verlauf",
+  "farbe": "#0E1620",
+  "farbe2": "#05090D",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "linie",
+   "x": 40,
+   "y": 64,
+   "b": 920,
+   "h": 8,
+   "farbe": "#2A3846",
+   "dicke": 2
+  },
+  {
+   "typ": "uhr",
+   "x": 30,
+   "y": 10,
+   "b": 160,
+   "h": 50,
+   "farbe": "#EEF4F8",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "gang",
+   "x": 455,
+   "y": 8,
+   "b": 90,
+   "h": 54,
+   "farbe": "#EEF4F8",
+   "schrift": "schmal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "zahl",
+   "wert": "aussen",
+   "x": 810,
+   "y": 10,
+   "b": 160,
+   "h": 50,
+   "farbe": "#EEF4F8",
+   "schrift": "schmal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "rund",
+   "wert": "leistung",
+   "x": 30,
+   "y": 85,
+   "b": 290,
+   "h": 290,
+   "farbe": "#EEF4F8",
+   "form": "nadel",
+   "min": -50,
+   "max": 150,
+   "drehung": 0,
+   "akzent": "#3DD6C6",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "rund",
+   "wert": "tempo",
+   "x": 680,
+   "y": 85,
+   "b": 290,
+   "h": 290,
+   "farbe": "#FFFFFF",
+   "form": "ring",
+   "min": 0,
+   "max": 160,
+   "drehung": 0,
+   "akzent": "#B5F23D",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "navi",
+   "x": 400,
+   "y": 90,
+   "b": 200,
+   "h": 180,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 380,
+   "y": 285,
+   "b": 240,
+   "h": 70,
+   "farbe": "#EEF4F8",
+   "schrift": "schmal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "balken",
+   "wert": "akku",
+   "x": 40,
+   "y": 400,
+   "b": 360,
+   "h": 18,
+   "farbe": "#EEF4F8",
+   "richtung": "waagrecht",
+   "min": 0,
+   "max": 100,
+   "akzent": "#B5F23D"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akku",
+   "x": 410,
+   "y": 388,
+   "b": 120,
+   "h": 44,
+   "farbe": "#EEF4F8",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "kmstand",
+   "x": 740,
+   "y": 390,
+   "b": 230,
+   "h": 40,
+   "farbe": "#EEF4F8",
+   "schrift": "schmal",
+   "ausrichtung": "rechts"
+  }
+ ]
+}

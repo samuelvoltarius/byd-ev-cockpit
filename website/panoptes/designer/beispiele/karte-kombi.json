@@ -1,0 +1,108 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 2,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "farbe",
+  "farbe": "#0A1218",
+  "farbe2": "#030507",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "flaeche",
+   "x": 10,
+   "y": 10,
+   "b": 400,
+   "h": 430,
+   "farbe": "#111C24",
+   "ecken": 8
+  },
+  {
+   "typ": "rund",
+   "wert": "tempo",
+   "x": 40,
+   "y": 30,
+   "b": 340,
+   "h": 300,
+   "farbe": "#FFFFFF",
+   "form": "balken",
+   "min": 0,
+   "max": 160,
+   "drehung": 0,
+   "akzent": "#4FD1FF",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akku",
+   "x": 40,
+   "y": 340,
+   "b": 160,
+   "h": 60,
+   "farbe": "#EAF1F6",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 210,
+   "y": 340,
+   "b": 170,
+   "h": 60,
+   "farbe": "#EAF1F6",
+   "schrift": "schmal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "karte",
+   "x": 430,
+   "y": 10,
+   "b": 560,
+   "h": 340,
+   "farbe": "#FFFFFF",
+   "blick": "fahrt",
+   "rahmen": 4,
+   "akzent": "#35D0E6"
+  },
+  {
+   "typ": "navi",
+   "x": 450,
+   "y": 30,
+   "b": 130,
+   "h": 130,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "limit",
+   "x": 880,
+   "y": 30,
+   "b": 90,
+   "h": 90,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "medien",
+   "x": 440,
+   "y": 360,
+   "b": 400,
+   "h": 76,
+   "farbe": "#EAF1F6",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "uhr",
+   "x": 850,
+   "y": 372,
+   "b": 130,
+   "h": 52,
+   "farbe": "#EAF1F6",
+   "schrift": "schmal",
+   "ausrichtung": "rechts"
+  }
+ ]
+}

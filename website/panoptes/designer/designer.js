@@ -1,0 +1,676 @@
+/**
+ * Panoptes Tacho-Designer-Kit — Editor im Browser.
+ * Zeichnen: PanoptesTacho (tacho-designs.js aus der App, unverändert). Prüfen/Sichern: PanoptesDesigner (designer-kern.js).
+ * Rein statisch: kein Konto, kein Server, kein Tracking. Der Entwurf bleibt nur im Speicher dieses Browsers.
+ */
+(function () {
+    'use strict';
+    var T = window.PanoptesTacho, K = window.PanoptesDesigner, R = K.REGELN;
+    var wurzel = document.getElementById('designer');
+    if (!T || !K || !wurzel) return;
+    var LANG = (document.documentElement.lang || 'de').slice(0, 2) === 'en' ? 'en' : 'de';
+    var SPEICHER = 'panoptes-tacho-designer-entwurf';
+
+    // ------------------------------------------------------------ Texte
+
+    var TX = {
+        de: {
+            fahrt: 'Beispielfahrt', pause: 'Anhalten', weiter: 'Weiterfahren', warnungen: 'Warnungen zeigen', raster: 'Raster',
+            hell: 'Hell', dunkel: 'Dunkel', rueck: 'Rückgängig', vor: 'Wiederholen',
+            hinzu: 'Element hinzufügen', ebenen: 'Elemente (oben = vorne)', eigenschaften: 'Ausgewähltes Element',
+            keins: 'Tippe ein Element in der Vorschau an oder wähle es in der Liste.',
+            hintergrund: 'Hintergrund', art: 'Art', farbe: 'Farbe', farbe2: 'Zweite Farbe', richtung: 'Richtung',
+            bild: 'Eigenes Bild', bildWaehlen: 'Bild wählen', bildWeg: 'Bild entfernen',
+            bildInfo: 'Wird auf höchstens 480 × 216 Punkte verkleinert und liegt unter einem Schleier der Hintergrundfarbe.',
+            datei: 'Datei', vorlage: 'Vorlage', laden: 'Laden', leer: 'Leer (nur Geschwindigkeit)',
+            sichern: 'Als Datei sichern (.json)', png: 'Als Bild sichern (.png)', dateiLaden: 'Datei laden',
+            sichernInfo: 'Die Datei enthält nur Elemente, Farben und höchstens ein kleines Bild. Keine Orte, Pfade oder Zugangsdaten.',
+            lage: 'Lage und Größe', wert: 'Wert', form: 'Form', schrift: 'Schrift', ausrichtung: 'Ausrichtung', akzent: 'Akzentfarbe',
+            min: 'Skala von', max: 'Skala bis', drehung: 'Drehung (°)', blick: 'Blick', rahmen: 'Rahmen', dicke: 'Dicke', ecken: 'Ecken (%)',
+            paket: 'App (Paketname)', paketInfo: 'z. B. com.google.android.apps.maps',
+            vorne: 'Nach vorne', hinten: 'Nach hinten', doppeln: 'Verdoppeln', loeschen: 'Löschen',
+            kontrast: 'Kontrast zur Fläche dahinter', kontrastOk: 'gut lesbar', kontrastSchlecht: 'zu blass, die App macht es weiß oder schwarz',
+            beimSichern: 'Beim Sichern ändert die Prüfung der App:', alles_ok: 'Alles in Ordnung: die App übernimmt das Design so, wie du es siehst.',
+            geladen: 'Geladen.', gesichert: 'Gesichert: ', kaputt: 'Diese Datei ist kein Panoptes-Tacho-Design.',
+            pngOk: 'Bild gesichert: ', pngFehler: 'Das Bild ließ sich hier nicht sichern.', tempoDa: 'Die Geschwindigkeit ist schon drauf (genau einmal erlaubt). Sie ist jetzt ausgewählt.',
+            einmal: 'Davon ist höchstens eins erlaubt. Das vorhandene ist jetzt ausgewählt.', voll: 'Mehr als 40 Elemente gehen nicht.',
+            tempoBleibt: 'Die Geschwindigkeit muss bleiben.', entwurf: 'Dein letzter Entwurf aus diesem Browser ist geladen.',
+            groesse: '960 × 432 Pixel wie der Mittelbereich des Fahrerdisplays (Fläche 1000 × 450 Einheiten)',
+            tastatur: 'Tastatur: Pfeile verschieben (mit Umschalt in 25er-Schritten), Entf löscht, Strg+Z / Strg+Y.',
+            sel: { links: 'links', mitte: 'mitte', rechts: 'rechts', waagrecht: 'waagrecht', senkrecht: 'senkrecht', farbe: 'Farbe', verlauf: 'Verlauf',
+                schmal: 'schmal', normal: 'normal', breit: 'breit', nadel: 'Nadel', balken: 'Balken', ring: 'Ring', fahrt: 'in Fahrtrichtung', nord: 'Norden oben',
+                beide: 'Fahrt und Ø 10 km', gleitend: 'Ø 10 km',
+                tempo: 'Geschwindigkeit', leistung: 'Leistung (kW)', akku: 'Akku (%)', reichweite: 'Reichweite', aussen: 'Außentemperatur', kmstand: 'km-Stand' },
+            typ: { rund: 'Rundinstrument', zahl: 'Zahl', balken: 'Balken', gang: 'Gang', navi: 'Navi-Pfeil', uhr: 'Uhr', karte: 'Karte', app: 'App-Fenster',
+                ring: 'Ring', linie: 'Linie', flaeche: 'Fläche', verlauf: 'Verlauf', reifen: 'Reifen (4 Räder)', verbrauch: 'Verbrauch', limit: 'Tempolimit', medien: 'Medien' },
+            neu: { tempo_rund: 'Tempo rund', tempo_zahl: 'Tempo Zahl', leistung_rund: 'Leistung rund', akku_rund: 'Akku rund', akku_balken: 'Akku Balken',
+                leistung_balken: 'Leistung Balken', akku_zahl: 'Akku %', reichweite: 'Reichweite', leistung_zahl: 'kW Zahl', aussen: 'Außentemp.', kmstand: 'km-Stand',
+                verbrauch: 'Verbrauch', reifen: 'Reifen', limit: 'Tempolimit', medien: 'Medien', karte: 'Karte', navi: 'Navi-Pfeil', uhr: 'Uhr', gang: 'Gang',
+                app: 'App-Fenster', flaeche: 'Fläche', verlauf: 'Verlauf', ring: 'Ring', linie: 'Linie' },
+            gruppen: [['Werte', ['tempo_rund', 'tempo_zahl', 'leistung_rund', 'akku_rund', 'akku_balken', 'leistung_balken', 'akku_zahl', 'reichweite', 'leistung_zahl', 'verbrauch', 'aussen', 'kmstand']],
+                ['Fahrt', ['reifen', 'limit', 'navi', 'karte', 'medien', 'uhr', 'gang', 'app']], ['Formen', ['flaeche', 'verlauf', 'ring', 'linie']]],
+            beispiele: { 'graz-klassik': 'Graz klassisch (dunkel)', 'stadt-hell': 'Stadt hell', 'nacht-ruhig': 'Nacht ruhig', 'karte-kombi': 'Karte Kombi' }
+        },
+        en: {
+            fahrt: 'Sample drive', pause: 'Stop', weiter: 'Drive on', warnungen: 'Show warnings', raster: 'Grid',
+            hell: 'Light', dunkel: 'Dark', rueck: 'Undo', vor: 'Redo',
+            hinzu: 'Add element', ebenen: 'Elements (top = front)', eigenschaften: 'Selected element',
+            keins: 'Tap an element in the preview or pick it from the list.',
+            hintergrund: 'Background', art: 'Type', farbe: 'Colour', farbe2: 'Second colour', richtung: 'Direction',
+            bild: 'Your own picture', bildWaehlen: 'Choose picture', bildWeg: 'Remove picture',
+            bildInfo: 'Scaled down to at most 480 × 216 points and placed under a veil of the background colour.',
+            datei: 'File', vorlage: 'Template', laden: 'Load', leer: 'Empty (speed only)',
+            sichern: 'Save as file (.json)', png: 'Save as picture (.png)', dateiLaden: 'Load file',
+            sichernInfo: 'The file only contains elements, colours and at most one small picture. No places, paths or credentials.',
+            lage: 'Position and size', wert: 'Value', form: 'Shape', schrift: 'Font', ausrichtung: 'Alignment', akzent: 'Accent colour',
+            min: 'Scale from', max: 'Scale to', drehung: 'Rotation (°)', blick: 'View', rahmen: 'Frame', dicke: 'Thickness', ecken: 'Corners (%)',
+            paket: 'App (package name)', paketInfo: 'e.g. com.google.android.apps.maps',
+            vorne: 'Bring forward', hinten: 'Send back', doppeln: 'Duplicate', loeschen: 'Delete',
+            kontrast: 'Contrast to the area behind', kontrastOk: 'easy to read', kontrastSchlecht: 'too pale, the app makes it white or black',
+            beimSichern: 'When saving, the app check changes:', alles_ok: 'All fine: the app takes the design exactly as you see it.',
+            geladen: 'Loaded.', gesichert: 'Saved: ', kaputt: 'This file is not a Panoptes cluster design.',
+            pngOk: 'Picture saved: ', pngFehler: 'The picture could not be saved here.', tempoDa: 'Speed is already there (allowed exactly once). It is now selected.',
+            einmal: 'Only one of these is allowed. The existing one is now selected.', voll: 'More than 40 elements are not possible.',
+            tempoBleibt: 'The speed has to stay.', entwurf: 'Your last draft from this browser has been loaded.',
+            groesse: '960 × 432 pixels like the centre area of the driver display (area 1000 × 450 units)',
+            tastatur: 'Keyboard: arrows move (with Shift in steps of 25), Del deletes, Ctrl+Z / Ctrl+Y.',
+            sel: { links: 'left', mitte: 'centre', rechts: 'right', waagrecht: 'horizontal', senkrecht: 'vertical', farbe: 'Colour', verlauf: 'Gradient',
+                schmal: 'narrow', normal: 'normal', breit: 'wide', nadel: 'Needle', balken: 'Bar', ring: 'Ring', fahrt: 'driving direction', nord: 'north up',
+                beide: 'trip and Ø 10 km', gleitend: 'Ø 10 km',
+                tempo: 'Speed', leistung: 'Power (kW)', akku: 'Battery (%)', reichweite: 'Range', aussen: 'Outside temperature', kmstand: 'Odometer' },
+            typ: { rund: 'Round gauge', zahl: 'Number', balken: 'Bar', gang: 'Gear', navi: 'Navigation arrow', uhr: 'Clock', karte: 'Map', app: 'App window',
+                ring: 'Ring', linie: 'Line', flaeche: 'Panel', verlauf: 'Gradient', reifen: 'Tyres (4 wheels)', verbrauch: 'Consumption', limit: 'Speed limit', medien: 'Media' },
+            neu: { tempo_rund: 'Speed round', tempo_zahl: 'Speed number', leistung_rund: 'Power round', akku_rund: 'Battery round', akku_balken: 'Battery bar',
+                leistung_balken: 'Power bar', akku_zahl: 'Battery %', reichweite: 'Range', leistung_zahl: 'kW number', aussen: 'Outside temp.', kmstand: 'Odometer',
+                verbrauch: 'Consumption', reifen: 'Tyres', limit: 'Speed limit', medien: 'Media', karte: 'Map', navi: 'Nav arrow', uhr: 'Clock', gang: 'Gear',
+                app: 'App window', flaeche: 'Panel', verlauf: 'Gradient', ring: 'Ring', linie: 'Line' },
+            gruppen: [['Values', ['tempo_rund', 'tempo_zahl', 'leistung_rund', 'akku_rund', 'akku_balken', 'leistung_balken', 'akku_zahl', 'reichweite', 'leistung_zahl', 'verbrauch', 'aussen', 'kmstand']],
+                ['Driving', ['reifen', 'limit', 'navi', 'karte', 'medien', 'uhr', 'gang', 'app']], ['Shapes', ['flaeche', 'verlauf', 'ring', 'linie']]],
+            beispiele: { 'graz-klassik': 'Graz classic (dark)', 'stadt-hell': 'City light', 'nacht-ruhig': 'Calm night', 'karte-kombi': 'Map combo' }
+        }
+    };
+    var tx = TX[LANG];
+
+    // ------------------------------------------------------------ Hilfen
+
+    function el(tag, attr, kinder) {
+        var e = document.createElement(tag), k;
+        if (attr) for (k in attr) if (attr.hasOwnProperty(k)) {
+            if (k === 'text') e.textContent = attr[k];
+            else if (k === 'klasse') e.className = attr[k];
+            else if (k.indexOf('on') === 0) e.addEventListener(k.slice(2), attr[k]);
+            else e.setAttribute(k, attr[k]);
+        }
+        (kinder || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+        return e;
+    }
+    function knopf(text, f, klasse, titel) {
+        return el('button', { type: 'button', klasse: 'dz-k' + (klasse ? ' ' + klasse : ''), text: text, onclick: f, title: titel || text });
+    }
+    function klemme(v, a, b) { return v < a ? a : v > b ? b : v; }
+    function feld(label, eingabe, info) {
+        return el('label', { klasse: 'dz-feld' }, [el('span', { text: label }), eingabe, info ? el('small', { text: info }) : null]);
+    }
+
+    // ------------------------------------------------------------ Zustand
+
+    var design = null, sel = -1, zurueck = [], vorwaerts = [];
+    var raster = true, laeuft = true, warnZeigen = false, sek = 0, letzt = 0;
+
+    function merken() {
+        zurueck.push(JSON.stringify(design));
+        if (zurueck.length > 60) zurueck.shift();
+        vorwaerts = [];
+    }
+    function rueck() {
+        if (!zurueck.length) return;
+        vorwaerts.push(JSON.stringify(design));
+        design = JSON.parse(zurueck.pop());
+        sel = Math.min(sel, design.elemente.length - 1);
+        alles();
+    }
+    function vor() {
+        if (!vorwaerts.length) return;
+        zurueck.push(JSON.stringify(design));
+        design = JSON.parse(vorwaerts.pop());
+        sel = Math.min(sel, design.elemente.length - 1);
+        alles();
+    }
+    function speichernLokal() {
+        try { localStorage.setItem(SPEICHER, JSON.stringify(design)); } catch (x) { /* privat: geht nicht, egal */ }
+    }
+
+    /** Mindestgrößen wie die Prüfung, damit Editor und App dasselbe zeigen. */
+    function mindest(e) {
+        if (e.wert === 'tempo') return [R.TEMPO_MIN_BREITE, R.TEMPO_MIN_HOEHE];
+        if (e.typ === 'karte') return [R.KARTE_MIN_BREITE, R.KARTE_MIN_HOEHE];
+        if (e.typ === 'app') return [R.APP_MIN_BREITE, R.APP_MIN_HOEHE];
+        return [R.MIN_GROESSE, R.MIN_GROESSE];
+    }
+    function einpassen(e) {
+        var m = mindest(e);
+        e.b = klemme(Math.round(e.b), m[0], R.BREITE);
+        e.h = klemme(Math.round(e.h), m[1], R.HOEHE);
+        e.x = klemme(Math.round(e.x), 0, R.BREITE - e.b);
+        e.y = klemme(Math.round(e.y), 0, R.HOEHE - e.h);
+    }
+
+    // ------------------------------------------------------------ Aufbau
+
+    wurzel.innerHTML = '';
+    var leiste = el('div', { klasse: 'dz-leiste', role: 'toolbar' });
+    var kFahrt = knopf('⏸ ' + tx.pause, function () { laeuft = !laeuft; kFahrt.textContent = laeuft ? '⏸ ' + tx.pause : '▶ ' + tx.weiter; });
+    var cWarn = el('input', { type: 'checkbox', onchange: function () { warnZeigen = cWarn.checked; daten(); } });
+    var cRaster = el('input', { type: 'checkbox', onchange: function () { raster = cRaster.checked; boxen(); } });
+    cRaster.checked = true;
+    var kRueck = knopf('↶ ' + tx.rueck, rueck), kVor = knopf('↷ ' + tx.vor, vor);
+    leiste.appendChild(el('span', { klasse: 'dz-gruppe' }, [kFahrt, el('label', { klasse: 'dz-schalter' }, [cWarn, ' ' + tx.warnungen])]));
+    leiste.appendChild(el('span', { klasse: 'dz-gruppe' }, [
+        knopf('☾ ' + tx.dunkel, function () { merken(); design = K.farbschema(design, 'dunkel'); alles(); }),
+        knopf('☀ ' + tx.hell, function () { merken(); design = K.farbschema(design, 'hell'); alles(); })]));
+    leiste.appendChild(el('span', { klasse: 'dz-gruppe' }, [kRueck, kVor, el('label', { klasse: 'dz-schalter' }, [cRaster, ' ' + tx.raster])]));
+
+    var buehne = el('div', { klasse: 'dz-buehne' });
+    var canvas = el('canvas', { klasse: 'dz-canvas', 'aria-label': tx.groesse, role: 'img' });
+    var ebene = el('div', { klasse: 'dz-ebene' });
+    var hilfsX = el('div', { klasse: 'dz-hilfe dz-hx', hidden: '' }), hilfsY = el('div', { klasse: 'dz-hilfe dz-hy', hidden: '' });
+    buehne.appendChild(canvas);
+    buehne.appendChild(ebene);
+    ebene.appendChild(hilfsX);
+    ebene.appendChild(hilfsY);
+    var vorschau = el('figure', { klasse: 'dz-vorschau' }, [buehne, el('figcaption', { text: tx.groesse })]);
+
+    var meldung = el('p', { klasse: 'dz-meldung', role: 'status', 'aria-live': 'polite' });
+    var pruefung = el('div', { klasse: 'dz-pruefung', 'aria-live': 'polite' });
+
+    // Hinzufügen
+    var hinzu = el('section', { klasse: 'dz-teil' }, [el('h3', { text: tx.hinzu })]);
+    tx.gruppen.forEach(function (g) {
+        var r = el('div', { klasse: 'dz-palette' });
+        g[1].forEach(function (art) { r.appendChild(knopf('+ ' + tx.neu[art], function () { hinzufuegen(art); }, 'klein')); });
+        hinzu.appendChild(el('h4', { text: g[0] }));
+        hinzu.appendChild(r);
+    });
+
+    // Liste
+    var liste = el('ol', { klasse: 'dz-liste' });
+    var listeTeil = el('section', { klasse: 'dz-teil' }, [el('h3', { text: tx.ebenen }), liste]);
+
+    // Eigenschaften
+    var eig = el('div', { klasse: 'dz-eig' });
+    var eigTeil = el('section', { klasse: 'dz-teil' }, [el('h3', { text: tx.eigenschaften }), eig]);
+
+    // Hintergrund
+    var hg = el('div', { klasse: 'dz-eig' });
+    var hgTeil = el('section', { klasse: 'dz-teil' }, [el('h3', { text: tx.hintergrund }), hg]);
+    var bildEingabe = el('input', { type: 'file', accept: 'image/png,image/jpeg', hidden: '', onchange: function () { bildLaden(bildEingabe.files[0]); bildEingabe.value = ''; } });
+
+    // Datei
+    var vorlageWahl = el('select', { 'aria-label': tx.vorlage });
+    vorlageWahl.appendChild(el('option', { value: '', text: tx.leer }));
+    var BEISPIELE = {};
+    Array.prototype.forEach.call(document.querySelectorAll('script[type="application/json"][data-beispiel]'), function (s) {
+        var n = s.getAttribute('data-beispiel');
+        BEISPIELE[n] = s.textContent;
+        vorlageWahl.appendChild(el('option', { value: n, text: tx.beispiele[n] || n }));
+    });
+    var dateiEingabe = el('input', { type: 'file', accept: '.json,application/json', hidden: '', onchange: function () { dateiLaden(dateiEingabe.files[0]); dateiEingabe.value = ''; } });
+    var dateiTeil = el('section', { klasse: 'dz-teil dz-datei' }, [
+        el('h3', { text: tx.datei }),
+        el('div', { klasse: 'dz-reihe' }, [feld(tx.vorlage, vorlageWahl), knopf(tx.laden, vorlageLaden)]),
+        el('div', { klasse: 'dz-reihe' }, [knopf('⤓ ' + tx.sichern, sichern, 'haupt'), knopf('🖼 ' + tx.png, pngSichern), knopf('⤒ ' + tx.dateiLaden, function () { dateiEingabe.click(); })]),
+        el('small', { text: tx.sichernInfo }), dateiEingabe, bildEingabe]);
+
+    var links = el('div', { klasse: 'dz-spalte' }, [hinzu, hgTeil]);
+    var rechts = el('div', { klasse: 'dz-spalte' }, [eigTeil, listeTeil]);
+    wurzel.appendChild(leiste);
+    wurzel.appendChild(vorschau);
+    wurzel.appendChild(meldung);
+    wurzel.appendChild(pruefung);
+    wurzel.appendChild(dateiTeil);
+    wurzel.appendChild(el('div', { klasse: 'dz-raster' }, [links, rechts]));
+    wurzel.appendChild(el('p', { klasse: 'dz-klein', text: tx.tastatur }));
+
+    var tacho = T.create(canvas, { design: T.EIGEN });
+
+    function melden(text, schlecht) {
+        meldung.textContent = text;
+        meldung.className = 'dz-meldung' + (schlecht ? ' schlecht' : ' gut');
+    }
+
+    // ------------------------------------------------------------ Zeichnen der Oberfläche
+
+    function name(e) {
+        var n = tx.typ[e.typ] || e.typ;
+        if (e.wert) n += ': ' + (tx.sel[e.wert] || e.wert);
+        return n;
+    }
+
+    function alles() {
+        tacho.eigen(K.kopie(design));
+        boxen();
+        listeZeigen();
+        eigZeigen();
+        hgZeigen();
+        pruefen();
+        kRueck.disabled = !zurueck.length;
+        kVor.disabled = !vorwaerts.length;
+        speichernLokal();
+    }
+    /** Nur Vorschau, Boxen und Prüfung (beim Ziehen, ohne die Felder neu zu bauen). */
+    function leicht() {
+        tacho.eigen(K.kopie(design));
+        boxen();
+        pruefen();
+    }
+
+    function pruefen() {
+        var ex = K.exportieren(design);
+        pruefung.innerHTML = '';
+        if (!ex) return;
+        var w = K.warnText(ex.warnungen, LANG);
+        if (!w.length) { pruefung.appendChild(el('p', { klasse: 'gut', text: '✓ ' + tx.alles_ok })); pruefung.className = 'dz-pruefung gut'; return; }
+        pruefung.className = 'dz-pruefung schlecht';
+        pruefung.appendChild(el('p', { text: '⚠ ' + tx.beimSichern }));
+        var ul = el('ul');
+        w.forEach(function (s) { ul.appendChild(el('li', { text: s })); });
+        pruefung.appendChild(ul);
+    }
+
+    function boxen() {
+        Array.prototype.slice.call(ebene.querySelectorAll('.dz-box')).forEach(function (b) { b.parentNode.removeChild(b); });
+        ebene.classList.toggle('mit-raster', raster);
+        design.elemente.forEach(function (e, i) {
+            var b = el('div', { klasse: 'dz-box' + (i === sel ? ' gewaehlt' : '') + (R.FORMEN.indexOf(e.typ) >= 0 ? ' form' : ''),
+                'data-i': String(i), title: name(e), 'aria-label': name(e) });
+            b.style.left = (e.x / R.BREITE * 100) + '%';
+            b.style.top = (e.y / R.HOEHE * 100) + '%';
+            b.style.width = (e.b / R.BREITE * 100) + '%';
+            b.style.height = (e.h / R.HOEHE * 100) + '%';
+            b.style.zIndex = String(i + 1);
+            if (i === sel) b.appendChild(el('span', { klasse: 'dz-griff', 'data-griff': '1', title: '↘' }));
+            b.addEventListener('pointerdown', ziehenStart);
+            ebene.appendChild(b);
+        });
+    }
+
+    function listeZeigen() {
+        liste.innerHTML = '';
+        for (var i = design.elemente.length - 1; i >= 0; i--) {
+            (function (i) {
+                var e = design.elemente[i];
+                var li = el('li', { klasse: i === sel ? 'gewaehlt' : '' }, [
+                    el('button', { type: 'button', klasse: 'dz-name', text: name(e), onclick: function () { waehlen(i); } }),
+                    el('span', { klasse: 'dz-punkt', style: 'background:' + (e.typ === 'balken' ? e.akzent : e.farbe) })]);
+                liste.appendChild(li);
+            })(i);
+        }
+    }
+
+    function waehlen(i) { sel = i; boxen(); listeZeigen(); eigZeigen(); }
+
+    function farbwahl(wert, f) {
+        var c = el('input', { type: 'color', value: wert.toLowerCase() });
+        var t = el('input', { type: 'text', value: wert, maxlength: '7', size: '8', pattern: '#[0-9A-Fa-f]{6}', spellcheck: 'false' });
+        c.addEventListener('input', function () { t.value = c.value.toUpperCase(); f(t.value, false); });
+        c.addEventListener('change', function () { f(c.value.toUpperCase(), true); });
+        t.addEventListener('change', function () { if (/^#[0-9A-Fa-f]{6}$/.test(t.value)) { c.value = t.value.toLowerCase(); f(t.value.toUpperCase(), true); } else t.value = wert; });
+        return el('span', { klasse: 'dz-farbe' }, [c, t]);
+    }
+    function auswahl(wert, werte, f) {
+        var s = el('select', { onchange: function () { f(s.value); } });
+        werte.forEach(function (w) { var o = el('option', { value: w, text: tx.sel[w] || w }); if (w === wert) o.selected = true; s.appendChild(o); });
+        return s;
+    }
+    function zahlFeld(wert, a, b, f) {
+        var z = el('input', { type: 'number', value: String(wert), min: String(a), max: String(b), step: '1', inputmode: 'numeric' });
+        z.addEventListener('change', function () { var v = parseInt(z.value, 10); if (isFinite(v)) f(klemme(v, a, b)); else z.value = wert; });
+        return z;
+    }
+
+    /** Eine Eigenschaft ändern; schwer = ganze Oberfläche neu (z. B. andere Felder). */
+    var farbMerk = false;
+    function setze(k, v, schwer, ohneMerken) {
+        if (!ohneMerken) merken();
+        var e = design.elemente[sel];
+        e[k] = v;
+        if (k === 'wert' || k === 'b' || k === 'h' || k === 'x' || k === 'y') einpassen(e);
+        if (k === 'min' || k === 'max') { if (e.max <= e.min) { e.max = e.min + 1; } }
+        if (schwer) alles(); else { leicht(); listeZeigen(); kontrastZeigen(); speichernLokal(); kRueck.disabled = !zurueck.length; }
+    }
+    function farbeSetzen(k) {
+        return function (v, fertig) {
+            if (!farbMerk) { merken(); farbMerk = true; }
+            if (fertig) farbMerk = false;
+            setze(k, v, false, true);
+        };
+    }
+
+    var kontrastZeile = null;
+    function kontrastZeigen() {
+        if (!kontrastZeile) return;
+        var k = sel >= 0 ? T.kontrastElement(design, sel) : null;
+        if (k === null) { kontrastZeile.textContent = ''; return; }
+        var ok = k >= R.MIN_KONTRAST;
+        kontrastZeile.textContent = tx.kontrast + ': ' + k.toFixed(1).replace('.', LANG === 'de' ? ',' : '.') + ' : 1 — ' + (ok ? '✓ ' + tx.kontrastOk : '⚠ ' + tx.kontrastSchlecht);
+        kontrastZeile.className = 'dz-kontrast ' + (ok ? 'gut' : 'schlecht');
+    }
+
+    function eigZeigen() {
+        eig.innerHTML = '';
+        kontrastZeile = null;
+        if (sel < 0 || !design.elemente[sel]) { eig.appendChild(el('p', { klasse: 'dz-klein', text: tx.keins })); return; }
+        var e = design.elemente[sel], t = e.typ;
+        eig.appendChild(el('p', { klasse: 'dz-titel', text: name(e) }));
+        var m = mindest(e);
+        eig.appendChild(el('div', { klasse: 'dz-vier' }, [
+            feld('x', zahlFeld(e.x, 0, R.BREITE, function (v) { setze('x', v); boxen(); eigZeigen(); })),
+            feld('y', zahlFeld(e.y, 0, R.HOEHE, function (v) { setze('y', v); eigZeigen(); })),
+            feld(LANG === 'de' ? 'Breite' : 'Width', zahlFeld(e.b, m[0], R.BREITE, function (v) { setze('b', v); eigZeigen(); })),
+            feld(LANG === 'de' ? 'Höhe' : 'Height', zahlFeld(e.h, m[1], R.HOEHE, function (v) { setze('h', v); eigZeigen(); }))]));
+        if (t === 'rund' || t === 'zahl' || t === 'balken') {
+            var werte = t === 'rund' ? R.RUND_WERTE : t === 'zahl' ? R.ZAHL_WERTE : R.BALKEN_WERTE;
+            eig.appendChild(feld(tx.wert, auswahl(e.wert, werte, function (v) {
+                if (v === 'tempo' && K.hat(design, function (x) { return x.wert === 'tempo'; }) >= 0) { melden(tx.tempoDa, true); eigZeigen(); return; }
+                if (e.wert === 'tempo') { melden(tx.tempoBleibt, true); eigZeigen(); return; }
+                merken(); e.wert = v;
+                if (t !== 'zahl') { var s = v === 'leistung' ? [-50, 150] : v === 'tempo' ? [0, 200] : [0, 100]; e.min = s[0]; e.max = s[1]; }
+                einpassen(e); alles();
+            })));
+        }
+        eig.appendChild(feld(t === 'balken' ? tx.farbe + ' (' + (LANG === 'de' ? 'Spur' : 'track') + ')' : tx.farbe, farbwahl(e.farbe, farbeSetzen('farbe'))));
+        if (e.akzent !== undefined) eig.appendChild(feld(tx.akzent, farbwahl(e.akzent, farbeSetzen('akzent'))));
+        if (t === 'verlauf') eig.appendChild(feld(tx.farbe2, farbwahl(e.farbe2, farbeSetzen('farbe2'))));
+        if (t === 'rund') eig.appendChild(feld(tx.form, auswahl(e.form, R.ZEIGERFORMEN, function (v) { setze('form', v); })));
+        if (e.schrift !== undefined) eig.appendChild(feld(tx.schrift, auswahl(e.schrift, R.SCHRIFTEN, function (v) { setze('schrift', v); })));
+        if (e.ausrichtung !== undefined) eig.appendChild(feld(tx.ausrichtung, auswahl(e.ausrichtung, R.AUSRICHTUNGEN, function (v) { setze('ausrichtung', v); })));
+        if (e.richtung !== undefined) eig.appendChild(feld(tx.richtung, auswahl(e.richtung, R.RICHTUNGEN, function (v) { setze('richtung', v); })));
+        if (t === 'verbrauch') eig.appendChild(feld(tx.art, auswahl(e.art, R.VERBRAUCH_ARTEN, function (v) { setze('art', v); })));
+        if (t === 'rund' || t === 'balken') {
+            eig.appendChild(el('div', { klasse: 'dz-vier' }, [
+                feld(tx.min, zahlFeld(e.min, -1000, 1000, function (v) { setze('min', v); eigZeigen(); })),
+                feld(tx.max, zahlFeld(e.max, -1000, 1000, function (v) { setze('max', v); eigZeigen(); })),
+                t === 'rund' ? feld(tx.drehung, zahlFeld(e.drehung, -180, 180, function (v) { setze('drehung', v); })) : null]));
+        }
+        if (t === 'karte') eig.appendChild(feld(tx.blick, auswahl(e.blick, R.KARTE_BLICKE, function (v) { setze('blick', v); })));
+        if (e.rahmen !== undefined) eig.appendChild(feld(tx.rahmen, zahlFeld(e.rahmen, 0, 12, function (v) { setze('rahmen', v); })));
+        if (e.dicke !== undefined) eig.appendChild(feld(tx.dicke, zahlFeld(e.dicke, 1, 60, function (v) { setze('dicke', v); })));
+        if (e.ecken !== undefined) eig.appendChild(feld(tx.ecken, zahlFeld(e.ecken, 0, 100, function (v) { setze('ecken', v); })));
+        if (t === 'app') {
+            var p = el('input', { type: 'text', value: e.paket || '', maxlength: '120', spellcheck: 'false', placeholder: tx.paketInfo });
+            p.addEventListener('change', function () { setze('paket', T.elementPruefen({ typ: 'app', paket: p.value }, []).paket); p.value = design.elemente[sel].paket; });
+            eig.appendChild(feld(tx.paket, p, tx.paketInfo));
+        }
+        kontrastZeile = el('p', { klasse: 'dz-kontrast' });
+        eig.appendChild(kontrastZeile);
+        kontrastZeigen();
+        eig.appendChild(el('div', { klasse: 'dz-reihe' }, [
+            knopf('▲ ' + tx.vorne, function () { ebeneTauschen(1); }, 'klein'),
+            knopf('▼ ' + tx.hinten, function () { ebeneTauschen(-1); }, 'klein'),
+            knopf('⧉ ' + tx.doppeln, doppeln, 'klein'),
+            knopf('✕ ' + tx.loeschen, loeschen, 'klein gefahr')]));
+    }
+
+    function hgZeigen() {
+        hg.innerHTML = '';
+        var h = design.hintergrund;
+        hg.appendChild(feld(tx.art, auswahl(h.art, R.HG_ARTEN, function (v) { merken(); h.art = v; alles(); })));
+        hg.appendChild(feld(tx.farbe, farbwahl(h.farbe, function (v, fertig) { if (!farbMerk) { merken(); farbMerk = true; } if (fertig) farbMerk = false; h.farbe = v; leicht(); speichernLokal(); })));
+        if (h.art === 'verlauf') {
+            hg.appendChild(feld(tx.farbe2, farbwahl(h.farbe2, function (v, fertig) { if (!farbMerk) { merken(); farbMerk = true; } if (fertig) farbMerk = false; h.farbe2 = v; leicht(); speichernLokal(); })));
+            hg.appendChild(feld(tx.richtung, auswahl(h.richtung, R.RICHTUNGEN, function (v) { merken(); h.richtung = v; alles(); })));
+        }
+        hg.appendChild(el('div', { klasse: 'dz-reihe' }, [knopf(tx.bildWaehlen, function () { bildEingabe.click(); }, 'klein'),
+            design.bild ? knopf(tx.bildWeg, function () { merken(); delete design.bild; alles(); }, 'klein') : null]));
+        hg.appendChild(el('small', { text: tx.bildInfo }));
+    }
+
+    // ------------------------------------------------------------ Bearbeiten
+
+    function hinzufuegen(art) {
+        if (design.elemente.length >= R.MAX_ELEMENTE) { melden(tx.voll, true); return; }
+        var n = K.neuesElement(art, design.hintergrund && T.kontrast('#FFFFFF', design.hintergrund.farbe) < 4.5 ? '#0B1117' : '#FFFFFF');
+        var vorhanden = -1;
+        if (n.wert === 'tempo') vorhanden = K.hat(design, function (x) { return x.wert === 'tempo'; });
+        else if (n.typ === 'karte' || n.typ === 'app') vorhanden = K.hat(design, function (x) { return x.typ === n.typ; });
+        if (vorhanden >= 0) { waehlen(vorhanden); melden(n.wert === 'tempo' ? tx.tempoDa : tx.einmal, true); return; }
+        merken();
+        if (R.FORMEN.indexOf(n.typ) >= 0) { design.elemente.unshift(n); sel = 0; }   // Formen nach hinten
+        else { design.elemente.push(n); sel = design.elemente.length - 1; }
+        alles();
+        melden('');
+    }
+    function loeschen() {
+        if (sel < 0) return;
+        if (design.elemente[sel].wert === 'tempo') { melden(tx.tempoBleibt, true); return; }
+        merken();
+        design.elemente.splice(sel, 1);
+        sel = -1;
+        alles();
+    }
+    function doppeln() {
+        if (sel < 0) return;
+        var e = design.elemente[sel];
+        if (e.wert === 'tempo' || e.typ === 'karte' || e.typ === 'app') { melden(e.wert === 'tempo' ? tx.tempoDa : tx.einmal, true); return; }
+        if (design.elemente.length >= R.MAX_ELEMENTE) { melden(tx.voll, true); return; }
+        merken();
+        var k = K.kopie(e);
+        k.x += 25; k.y += 25;
+        einpassen(k);
+        design.elemente.splice(sel + 1, 0, k);
+        sel++;
+        alles();
+    }
+    function ebeneTauschen(r) {
+        var j = sel + r;
+        if (sel < 0 || j < 0 || j >= design.elemente.length) return;
+        merken();
+        var a = design.elemente[sel];
+        design.elemente[sel] = design.elemente[j];
+        design.elemente[j] = a;
+        sel = j;
+        alles();
+    }
+
+    // Ziehen und Größe ändern (Maus, Finger, Stift)
+    var zug = null;
+    var FANG = 10;
+    function einheiten(ev) {
+        var r = ebene.getBoundingClientRect();
+        return { x: (ev.clientX - r.left) / r.width * R.BREITE, y: (ev.clientY - r.top) / r.height * R.HOEHE };
+    }
+    function ziehenStart(ev) {
+        var i = parseInt(this.getAttribute('data-i'), 10);
+        if (ev.button !== undefined && ev.button !== 0) return;
+        ev.preventDefault();
+        if (i !== sel) waehlen(i);
+        var e = design.elemente[i], p = einheiten(ev);
+        zug = { i: i, griff: !!(ev.target && ev.target.getAttribute('data-griff')), p: p, x: e.x, y: e.y, b: e.b, h: e.h, vorher: JSON.stringify(design), bewegt: false };
+        ebene.setPointerCapture(ev.pointerId);
+    }
+    /** Fangen an Raster, Bildmitte, Rändern und Kanten anderer Elemente; Hilfslinie zeigen. */
+    function fangen(wert, laenge, achse, i) {
+        var ziele = [0, (achse === 'x' ? R.BREITE : R.HOEHE) / 2, achse === 'x' ? R.BREITE : R.HOEHE];
+        design.elemente.forEach(function (o, j) {
+            if (j === i) return;
+            var a = achse === 'x' ? o.x : o.y, l = achse === 'x' ? o.b : o.h;
+            ziele.push(a, a + l / 2, a + l);
+        });
+        var best = null, linie = null;
+        [[0, wert], [laenge / 2, wert + laenge / 2], [laenge, wert + laenge]].forEach(function (k) {
+            ziele.forEach(function (z) {
+                var d = Math.abs(k[1] - z);
+                if (d <= FANG && (best === null || d < Math.abs(best.d))) best = { d: d, neu: z - k[0], linie: z };
+            });
+        });
+        if (best) { linie = best.linie; return { v: best.neu, linie: linie }; }
+        return { v: raster ? Math.round(wert / 25) * 25 : wert, linie: null };
+    }
+    function hilfe(div, wert, achse) {
+        if (wert === null) { div.hidden = true; return; }
+        div.hidden = false;
+        if (achse === 'x') div.style.left = (wert / R.BREITE * 100) + '%'; else div.style.top = (wert / R.HOEHE * 100) + '%';
+    }
+    ebene.addEventListener('pointermove', function (ev) {
+        if (!zug) return;
+        var p = einheiten(ev), dx = p.x - zug.p.x, dy = p.y - zug.p.y, e = design.elemente[zug.i];
+        if (!zug.bewegt && Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
+        zug.bewegt = true;
+        if (zug.griff) {
+            var m = mindest(e);
+            var nb = zug.b + dx, nh = zug.h + dy;
+            if (raster) { nb = Math.round((zug.x + nb) / 25) * 25 - zug.x; nh = Math.round((zug.y + nh) / 25) * 25 - zug.y; }
+            e.b = klemme(Math.round(nb), m[0], R.BREITE - e.x);
+            e.h = klemme(Math.round(nh), m[1], R.HOEHE - e.y);
+            hilfe(hilfsX, null); hilfe(hilfsY, null);
+        } else {
+            var fx = fangen(zug.x + dx, e.b, 'x', zug.i), fy = fangen(zug.y + dy, e.h, 'y', zug.i);
+            e.x = fx.v; e.y = fy.v;
+            einpassen(e);
+            hilfe(hilfsX, fx.linie, 'x'); hilfe(hilfsY, fy.linie, 'y');
+        }
+        leicht();
+    });
+    function ziehenEnde() {
+        if (!zug) return;
+        if (zug.bewegt) {
+            zurueck.push(zug.vorher);
+            if (zurueck.length > 60) zurueck.shift();
+            vorwaerts = [];
+            alles();
+        }
+        zug = null;
+        hilfe(hilfsX, null); hilfe(hilfsY, null);
+    }
+    ebene.addEventListener('pointerup', ziehenEnde);
+    ebene.addEventListener('pointercancel', ziehenEnde);
+    ebene.addEventListener('pointerdown', function (ev) { if (ev.target === ebene) waehlen(-1); });
+
+    document.addEventListener('keydown', function (ev) {
+        var t = ev.target && ev.target.tagName;
+        if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA') return;
+        var strg = ev.ctrlKey || ev.metaKey;
+        if (strg && (ev.key === 'z' || ev.key === 'Z') && !ev.shiftKey) { ev.preventDefault(); rueck(); return; }
+        if (strg && (ev.key === 'y' || ((ev.key === 'z' || ev.key === 'Z') && ev.shiftKey))) { ev.preventDefault(); vor(); return; }
+        if (sel < 0) return;
+        if (!wurzel.contains(document.activeElement) && document.activeElement !== document.body) return;
+        var s = ev.shiftKey ? 25 : 1, e = design.elemente[sel], d = null;
+        if (ev.key === 'ArrowLeft') d = [-s, 0]; else if (ev.key === 'ArrowRight') d = [s, 0];
+        else if (ev.key === 'ArrowUp') d = [0, -s]; else if (ev.key === 'ArrowDown') d = [0, s];
+        if (d) { ev.preventDefault(); merken(); e.x += d[0]; e.y += d[1]; einpassen(e); alles(); return; }
+        if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); loeschen(); return; }
+        if (ev.key === 'Escape') waehlen(-1);
+        if (strg && (ev.key === 'd' || ev.key === 'D')) { ev.preventDefault(); doppeln(); }
+    });
+
+    // ------------------------------------------------------------ Laden, Sichern
+
+    function laden(neu, text) {
+        merken();
+        design = neu;
+        sel = -1;
+        alles();
+        if (text) melden(text);
+    }
+    function vorlageLaden() {
+        var n = vorlageWahl.value;
+        if (!n) { laden(K.leer(), tx.geladen); return; }
+        var g = K.dateiPruefen(BEISPIELE[n]);
+        if (g) laden(g.eigen, tx.geladen + ' ' + (tx.beispiele[n] || n));
+    }
+    function dateiLaden(f) {
+        if (!f) return;
+        if (f.size > R.MAX_ZEICHEN * 4) { melden(tx.kaputt, true); return; }
+        var r = new FileReader();
+        r.onload = function () {
+            var g = K.dateiPruefen(String(r.result || ''));
+            if (!g) { melden(tx.kaputt, true); return; }
+            var w = K.warnText(g.warnungen, LANG);
+            laden(g.eigen, tx.geladen + (w.length ? ' ' + w.join(' ') : ''));
+        };
+        r.onerror = function () { melden(tx.kaputt, true); };
+        r.readAsText(f);
+    }
+    function herunterladen(blob, dateiname) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = dateiname;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }, 1000);
+    }
+    function sichern() {
+        var ex = K.exportieren(design);
+        if (!ex || ex.zuGross) { melden(tx.kaputt, true); return; }
+        // Was die App beim Laden ändern würde, übernimmt auch der Editor (Ansicht = Datei)
+        if (ex.warnungen.length) { merken(); design = K.kopie(ex.eigen); sel = -1; alles(); }
+        herunterladen(new Blob([ex.text], { type: 'application/json' }), K.DATEINAME);
+        var w = K.warnText(ex.warnungen, LANG);
+        melden(tx.gesichert + K.DATEINAME + (w.length ? ' — ' + w.join(' ') : ''), w.length > 0);
+    }
+    function pngSichern() {
+        var ex = K.exportieren(design);
+        if (!ex) return;
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        var c = el('canvas', { 'aria-hidden': 'true' });
+        c.style.cssText = 'position:fixed;left:-99999px;top:0;width:' + (1920 / dpr) + 'px;height:' + (864 / dpr) + 'px';
+        document.body.appendChild(c);
+        try {
+            var t = T.create(c, { design: T.EIGEN });
+            t.stop();
+            t.setze(K.fahrt(sek, warnZeigen));
+            t.eigen(ex.eigen);
+            t.jetztZeichnen();
+            c.toBlob(function (b) {
+                if (c.parentNode) c.parentNode.removeChild(c);
+                if (!b) { melden(tx.pngFehler, true); return; }
+                herunterladen(b, 'panoptes-tacho-design.png');
+                melden(tx.pngOk + 'panoptes-tacho-design.png');
+            }, 'image/png');
+        } catch (x) {
+            if (c.parentNode) c.parentNode.removeChild(c);
+            melden(tx.pngFehler, true);
+        }
+    }
+    function bildLaden(f) {
+        if (!f || !/^image\/(png|jpeg)$/.test(f.type)) return;
+        var r = new FileReader();
+        r.onload = function () {
+            var im = new Image();
+            im.onload = function () {
+                var s = K.bildVerkleinern(im, document);
+                if (!s) { melden(tx.pngFehler, true); return; }
+                merken();
+                design.bild = s;
+                alles();
+            };
+            im.src = String(r.result);
+        };
+        r.readAsDataURL(f);
+    }
+
+    // ------------------------------------------------------------ Beispielfahrt
+
+    function daten() { tacho.setze(K.fahrt(sek, warnZeigen)); }
+    setInterval(function () {
+        var jetzt = Date.now();
+        if (laeuft && letzt) sek += (jetzt - letzt) / 1000;
+        letzt = jetzt;
+        if (laeuft) daten();
+    }, 250);
+
+    // ------------------------------------------------------------ Start
+
+    (function start() {
+        var g = null;
+        try { var s = localStorage.getItem(SPEICHER); if (s) g = K.dateiPruefen(s); } catch (x) { g = null; }
+        if (g) { design = g.eigen; melden(tx.entwurf); }
+        else {
+            var erst = BEISPIELE['graz-klassik'] ? K.dateiPruefen(BEISPIELE['graz-klassik']) : null;
+            design = erst ? erst.eigen : K.leer();
+            if (erst) vorlageWahl.value = 'graz-klassik';
+        }
+        daten();
+        alles();
+    })();
+})();
