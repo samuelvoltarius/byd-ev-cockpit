@@ -55,7 +55,8 @@
                 akkutemp: 'Akku-Temperatur', frei: 'frei', kachel: 'Kachel', kreis: 'Kreis',
                 thermometer: 'Thermometer', blitz: 'Blitz', blatt: 'Blatt', stecker: 'Stecker', reifen: 'Reifen', tacho: 'Tacho', uhr: 'Uhr', navi: 'Navi',
                 musik: 'Musik', auto: 'Auto', gang: 'Gang', limit: 'Limit', verbrauch: 'Verbrauch', reifendruck: 'Reifendruck', medien: 'Medien',
-                laden: 'Laden', rekuperation: 'Rekuperation', fahrmodus: 'Fahrmodus' },
+                laden: 'Laden', rekuperation: 'Rekuperation', fahrmodus: 'Fahrmodus',
+                sport: 'Sport (kursiv, fett)', flach: 'flach', metall: 'Metall', fein: 'fein', rechteck: 'Rechteck', kombi: 'Kombi-Umriss', zahlen: 'nur Zahlen' },
             typ: { rund: 'Rundinstrument', zahl: 'Zahl', balken: 'Balken', gang: 'Gang', navi: 'Navi-Pfeil', uhr: 'Uhr', karte: 'Karte', app: 'App-Fenster',
                 ring: 'Ring', linie: 'Linie', flaeche: 'Fläche', verlauf: 'Verlauf', reifen: 'Reifen (4 Räder)', verbrauch: 'Verbrauch', limit: 'Tempolimit', medien: 'Medien',
                 segmente: 'Segment-Balken', leds: 'LED-Reihe', symbol: 'Symbol', text: 'Beschriftung', modus: 'Fahrmodus', kamera: 'Kamera-Feld' },
@@ -76,6 +77,7 @@
             v3: 'Dieses Design nutzt neue Elemente (Format 3). Panoptes lädt es ab der Version, die Format 3 kann; ältere Versionen sagen „kein Panoptes-Tacho-Design“.',
             anzahl: 'Anzahl', luecke: 'Lücke (%)', zeichen: 'Zeichen', wort: 'Wort', zahlen: 'Zahlen an der Skala', zone: 'Farbzone ab', zonenfarbe: 'Zonenfarbe',
             verlauf2: 'Verlauf bis', rand: 'Rand', randfarbe: 'Randfarbe', mitVerlauf: 'mit Verlauf', mitZone: 'mit Farbzone',
+            leuchten: 'Leuchten (0–3)', stilRund: 'Lünette', striche: 'Striche', schraeg: 'Schräg (−30 bis 30)', reifenForm: 'Darstellung', hgForm: 'Form',
             beispiele: { 'graz-klassik': 'Graz klassisch (dunkel)', 'stadt-hell': 'Stadt hell', 'nacht-ruhig': 'Nacht ruhig', 'karte-kombi': 'Karte Kombi', 'sport-kacheln': 'Sport mit Kacheln (Format 3)', 'kamera-reifen': 'Kamera und Reifen (Format 3)' }
         },
         en: {
@@ -116,7 +118,8 @@
                 akkutemp: 'Battery temperature', frei: 'free', kachel: 'Tile', kreis: 'Circle',
                 thermometer: 'Thermometer', blitz: 'Lightning', blatt: 'Leaf', stecker: 'Plug', reifen: 'Tyre', tacho: 'Gauge', uhr: 'Clock', navi: 'Navigation',
                 musik: 'Music', auto: 'Car', gang: 'Gear', limit: 'Limit', verbrauch: 'Consumption', reifendruck: 'Tyre pressure', medien: 'Media',
-                laden: 'Charging', rekuperation: 'Regen', fahrmodus: 'Drive mode' },
+                laden: 'Charging', rekuperation: 'Regen', fahrmodus: 'Drive mode',
+                sport: 'Sport (italic, bold)', flach: 'flat', metall: 'Metal', fein: 'fine', rechteck: 'Rectangle', kombi: 'Cluster outline', zahlen: 'numbers only' },
             typ: { rund: 'Round gauge', zahl: 'Number', balken: 'Bar', gang: 'Gear', navi: 'Navigation arrow', uhr: 'Clock', karte: 'Map', app: 'App window',
                 ring: 'Ring', linie: 'Line', flaeche: 'Panel', verlauf: 'Gradient', reifen: 'Tyres (4 wheels)', verbrauch: 'Consumption', limit: 'Speed limit', medien: 'Media',
                 segmente: 'Segment bar', leds: 'LED row', symbol: 'Symbol', text: 'Label', modus: 'Drive mode', kamera: 'Camera field' },
@@ -137,6 +140,7 @@
             v3: 'This design uses new elements (format 3). Panoptes loads it from the version that supports format 3; older versions say “not a Panoptes cluster design”.',
             anzahl: 'Count', luecke: 'Gap (%)', zeichen: 'Symbol', wort: 'Word', zahlen: 'Numbers on the scale', zone: 'Colour zone from', zonenfarbe: 'Zone colour',
             verlauf2: 'Gradient to', rand: 'Border', randfarbe: 'Border colour', mitVerlauf: 'with gradient', mitZone: 'with colour zone',
+            leuchten: 'Glow (0–3)', stilRund: 'Bezel', striche: 'Ticks', schraeg: 'Slant (−30 to 30)', reifenForm: 'Display', hgForm: 'Shape',
             beispiele: { 'graz-klassik': 'Graz classic (dark)', 'stadt-hell': 'City light', 'nacht-ruhig': 'Calm night', 'karte-kombi': 'Map combo', 'sport-kacheln': 'Sport with tiles (format 3)', 'kamera-reifen': 'Camera and tyres (format 3)' }
         }
     };
@@ -442,7 +446,7 @@
         if (e.akzent !== undefined) eig.appendChild(feld(tx.akzent, farbwahl(e.akzent, farbeSetzen('akzent'))));
         if (t === 'verlauf') eig.appendChild(feld(tx.farbe2, farbwahl(e.farbe2, farbeSetzen('farbe2'))));
         if (t === 'rund') eig.appendChild(feld(tx.form, auswahl(e.form, R.ZEIGERFORMEN, function (v) { setze('form', v); })));
-        if (e.schrift !== undefined) eig.appendChild(feld(tx.schrift, auswahl(e.schrift, R.SCHRIFTEN, function (v) { setze('schrift', v); })));
+        if (e.schrift !== undefined) eig.appendChild(feld(tx.schrift, auswahl(e.schrift, R.SCHRIFTEN_FREI || R.SCHRIFTEN, function (v) { setze('schrift', v); })));
         if (e.ausrichtung !== undefined) eig.appendChild(feld(tx.ausrichtung, auswahl(e.ausrichtung, R.AUSRICHTUNGEN, function (v) { setze('ausrichtung', v); })));
         if (e.richtung !== undefined) eig.appendChild(feld(tx.richtung, auswahl(e.richtung, R.RICHTUNGEN, function (v) { setze('richtung', v); })));
         if (t === 'verbrauch') eig.appendChild(feld(tx.art, auswahl(e.art, R.VERBRAUCH_ARTEN, function (v) { setze('art', v); })));
@@ -505,6 +509,22 @@
             p.addEventListener('change', function () { setze('paket', T.elementPruefen({ typ: 'app', paket: p.value }, []).paket); p.value = design.elemente[sel].paket; });
             eig.appendChild(feld(tx.paket, p, tx.paketInfo));
         }
+        // Stil-Paket (Format 3): nur gespeichert, wenn vom Standard abweichend
+        function opt(k, v, std) { merken(); if (v === std) delete e[k]; else e[k] = v; alles(); }
+        if (R.LEUCHT_TYPEN && R.LEUCHT_TYPEN.indexOf(t) >= 0) {
+            eig.appendChild(feld(tx.leuchten, zahlFeld(e.leuchten || 0, 0, R.LEUCHTEN_MAX, function (v) { opt('leuchten', v, 0); })));
+        }
+        if (t === 'rund' && R.RUND_STILE) {
+            eig.appendChild(el('div', { klasse: 'dz-vier' }, [
+                feld(tx.stilRund, auswahl(e.stil || 'flach', R.RUND_STILE, function (v) { opt('stil', v, 'flach'); })),
+                feld(tx.striche, auswahl(e.striche || 'normal', R.STRICHE, function (v) { opt('striche', v, 'normal'); }))]));
+        }
+        if (t === 'flaeche' && R.SCHRAEG_MAX) {
+            eig.appendChild(feld(tx.schraeg, zahlFeld(e.schraeg || 0, -R.SCHRAEG_MAX, R.SCHRAEG_MAX, function (v) { opt('schraeg', v, 0); })));
+        }
+        if (t === 'reifen' && R.REIFEN_FORMEN) {
+            eig.appendChild(feld(tx.reifenForm, auswahl(e.form || 'zahlen', R.REIFEN_FORMEN, function (v) { opt('form', v, 'zahlen'); })));
+        }
         kontrastZeile = el('p', { klasse: 'dz-kontrast' });
         eig.appendChild(kontrastZeile);
         kontrastZeigen();
@@ -519,6 +539,9 @@
         hg.innerHTML = '';
         var h = design.hintergrund;
         hg.appendChild(feld(tx.art, auswahl(h.art, R.HG_ARTEN, function (v) { merken(); h.art = v; alles(); })));
+        if (R.HG_FORMEN) hg.appendChild(feld(tx.hgForm, auswahl(h.form || 'rechteck', R.HG_FORMEN, function (v) {
+            merken(); if (v === 'rechteck') delete h.form; else h.form = v; alles();
+        })));
         hg.appendChild(feld(tx.farbe, farbwahl(h.farbe, function (v, fertig) { if (!farbMerk) { merken(); farbMerk = true; } if (fertig) farbMerk = false; h.farbe = v; leicht(); speichernLokal(); })));
         if (h.art === 'verlauf') {
             hg.appendChild(feld(tx.farbe2, farbwahl(h.farbe2, function (v, fertig) { if (!farbMerk) { merken(); farbMerk = true; } if (fertig) farbMerk = false; h.farbe2 = v; leicht(); speichernLokal(); })));

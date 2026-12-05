@@ -6,76 +6,73 @@
   "art": "farbe",
   "farbe": "#0A0A0C",
   "farbe2": "#0A0A0C",
-  "richtung": "senkrecht"
+  "richtung": "senkrecht",
+  "form": "kombi"
  },
  "elemente": [
   {
    "typ": "flaeche",
-   "x": 0,
-   "y": 0,
-   "b": 1000,
-   "h": 8,
-   "farbe": "#E10600",
-   "ecken": 0
-  },
-  {
-   "typ": "flaeche",
-   "x": 24,
-   "y": 20,
-   "b": 266,
-   "h": 420,
-   "farbe": "#111115",
-   "ecken": 6,
-   "rand": 2,
-   "randfarbe": "#6A140E"
-  },
-  {
-   "typ": "flaeche",
-   "x": 714,
-   "y": 20,
-   "b": 262,
-   "h": 420,
-   "farbe": "#111115",
-   "ecken": 6,
-   "rand": 2,
-   "randfarbe": "#6A140E"
-  },
-  {
-   "typ": "flaeche",
-   "x": 300,
-   "y": 40,
-   "b": 400,
+   "x": 40,
+   "y": 30,
+   "b": 250,
    "h": 400,
+   "farbe": "#111115",
+   "ecken": 0,
+   "rand": 2,
+   "randfarbe": "#8A1A10",
+   "schraeg": 6
+  },
+  {
+   "typ": "flaeche",
+   "x": 710,
+   "y": 30,
+   "b": 250,
+   "h": 400,
+   "farbe": "#111115",
+   "ecken": 0,
+   "rand": 2,
+   "randfarbe": "#8A1A10",
+   "schraeg": -6
+  },
+  {
+   "typ": "flaeche",
+   "x": 320,
+   "y": 50,
+   "b": 360,
+   "h": 360,
    "farbe": "#111115",
    "ecken": 100
   },
   {
    "typ": "ring",
-   "x": 290,
-   "y": 30,
-   "b": 420,
-   "h": 420,
+   "x": 310,
+   "y": 40,
+   "b": 380,
+   "h": 380,
    "farbe": "#2C2C34",
    "dicke": 4
   },
   {
    "typ": "rund",
    "wert": "tempo",
-   "x": 290,
-   "y": 30,
-   "b": 420,
-   "h": 420,
+   "x": 310,
+   "y": 40,
+   "b": 380,
+   "h": 380,
    "farbe": "#FFFFFF",
    "form": "ring",
    "min": 0,
    "max": 200,
    "drehung": 0,
    "akzent": "#FFB020",
-   "schrift": "schmal",
+   "schrift": "sport",
    "zahlen": true,
    "zone": 160,
    "zonenfarbe": "#FF4B3A",
-   "akzent2": "#FF2A1A"
+   "akzent2": "#FF2A1A",
+   "leuchten": 2,
+   "stil": "metall",
+   "striche": "fein"
   },
   {
    "typ": "text",
@@ -96,7 +93,7 @@
    "b": 234,
    "h": 96,
    "farbe": "#FFFFFF",
-   "schrift": "schmal",
+   "schrift": "sport",
    "ausrichtung": "links"
   },
   {
@@ -113,7 +110,8 @@
    "richtung": "waagrecht",
    "luecke": 30,
    "akzent": "#FFB020",
-   "akzent2": "#FF3B2A"
+   "akzent2": "#FF3B2A",
+   "leuchten": 1
   },
   {
    "typ": "text",
@@ -134,7 +132,7 @@
    "b": 234,
    "h": 76,
    "farbe": "#FFFFFF",
-   "schrift": "schmal",
+   "schrift": "sport",
    "ausrichtung": "links"
   },
   {
@@ -154,8 +152,9 @@
    "b": 110,
    "h": 120,
    "farbe": "#FFD400",
-   "schrift": "schmal",
-   "ausrichtung": "links"
+   "schrift": "sport",
+   "ausrichtung": "links",
+   "leuchten": 1
   },
   {
    "typ": "modus",
@@ -186,7 +185,7 @@
    "b": 112,
    "h": 46,
    "farbe": "#FFFFFF",
-   "schrift": "schmal",
+   "schrift": "sport",
    "ausrichtung": "rechts"
   },
   {
@@ -202,7 +201,8 @@
    "anzahl": 10,
    "richtung": "waagrecht",
    "luecke": 30,
-   "akzent": "#34E07A"
+   "akzent": "#34E07A",
+   "leuchten": 1
   },
   {
    "typ": "limit",
@@ -233,7 +233,7 @@
    "b": 112,
    "h": 60,
    "farbe": "#FFFFFF",
-   "schrift": "schmal",
+   "schrift": "sport",
    "ausrichtung": "rechts"
   }
  ]

@@ -90,7 +90,8 @@
    "b": 270,
    "h": 256,
    "farbe": "#E6F4FF",
-   "schrift": "normal"
+   "schrift": "normal",
+   "form": "auto"
   },
   {
    "typ": "gang",
@@ -150,7 +151,8 @@
    "richtung": "waagrecht",
    "luecke": 30,
    "akzent": "#7FD4FF",
-   "akzent2": "#FFB86B"
+   "akzent2": "#FFB86B",
+   "leuchten": 1
   },
   {
    "typ": "zahl",
@@ -187,7 +189,9 @@
    "drehung": 0,
    "akzent": "#7FD4FF",
    "schrift": "normal",
-   "zahlen": true
+   "zahlen": true,
+   "leuchten": 1,
+   "stil": "metall"
   },
   {
    "typ": "text",

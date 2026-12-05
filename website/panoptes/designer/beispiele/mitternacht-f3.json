@@ -27,7 +27,8 @@
    "h": 240,
    "farbe": "#D9963F",
    "schrift": "schmal",
-   "ausrichtung": "mitte"
+   "ausrichtung": "mitte",
+   "leuchten": 1
   },
   {
    "typ": "gang",

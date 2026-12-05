@@ -114,7 +114,8 @@
    "b": 250,
    "h": 160,
    "farbe": "#FFFFFF",
-   "schrift": "schmal"
+   "schrift": "schmal",
+   "leuchten": 1
   },
   {
    "typ": "karte",

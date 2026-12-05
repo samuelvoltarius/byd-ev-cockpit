@@ -56,7 +56,7 @@ test('tacho-designs.js = Panoptes v0.1.43.29 + Erweiterung v3 (TACHO_DESIGNS_V3.
     assert.ok(o.join(NL) === neu, 'tacho-designs.js weicht von Basis + Diff ab (Diff neu erzeugen)');
 });
 
-for (const datei of ['tacho-frei-faelle.json', 'tacho-frei-app-faelle.json', 'tacho-v3-faelle.json']) {
+for (const datei of ['tacho-frei-faelle.json', 'tacho-frei-app-faelle.json', 'tacho-v3-faelle.json', 'tacho-stil-faelle.json']) {
     const faelle = JSON.parse(fs.readFileSync(path.join(__dirname, datei), 'utf8'));
     test('Vertragsfälle ' + datei + ' (' + faelle.length + ')', () => {
         for (const f of faelle) {

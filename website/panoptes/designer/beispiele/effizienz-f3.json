@@ -162,7 +162,8 @@
    "richtung": "waagrecht",
    "min": -60,
    "max": 120,
-   "akzent": "#5EE3A1"
+   "akzent": "#5EE3A1",
+   "leuchten": 1
   },
   {
    "typ": "symbol",

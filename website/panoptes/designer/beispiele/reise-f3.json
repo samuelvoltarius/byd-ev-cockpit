@@ -6,7 +6,8 @@
   "art": "verlauf",
   "farbe": "#111A28",
   "farbe2": "#070B12",
-  "richtung": "senkrecht"
+  "richtung": "senkrecht",
+  "form": "kombi"
  },
  "elemente": [
   {
@@ -146,7 +147,10 @@
    "akzent": "#3DD6A0",
    "schrift": "normal",
    "zahlen": true,
-   "akzent2": "#6FD3FF"
+   "akzent2": "#6FD3FF",
+   "leuchten": 1,
+   "stil": "metall",
+   "striche": "fein"
   },
   {
    "typ": "zahl",

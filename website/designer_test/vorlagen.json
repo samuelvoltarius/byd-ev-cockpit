@@ -162,16 +162,16 @@
  {
   "name": "ladestand",
   "format": 2,
-  "de": "Ladestand",
-  "en": "Charge level",
+  "de": "Laden",
+  "en": "Charging",
   "text_de": "Akku als großer Ring, Ladeleistung und Reichweite daneben, Tempo bleibt groß.",
   "text_en": "Battery as a large ring, charging power and range beside it, speed stays large."
  },
  {
   "name": "ladestand-f3",
   "format": 3,
-  "de": "Ladestand",
-  "en": "Charge level",
+  "de": "Laden",
+  "en": "Charging",
   "text_de": "Akku als großer Ring, Ladeleistung und Reichweite daneben, Tempo bleibt groß.",
   "text_en": "Battery as a large ring, charging power and range beside it, speed stays large."
  },

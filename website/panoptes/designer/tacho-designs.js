@@ -213,7 +213,8 @@
 
     function text(c, s, x, y, px, farbe, opt) {
         opt = opt || {};
-        c.font = (opt.kursiv ? 'italic ' : '') + (opt.gewicht || '500') + ' ' + Math.max(1, Math.round(px)) + 'px ' + (opt.familie || COND);
+        var sport = opt.familie === SPORT;
+        c.font = (opt.kursiv || sport ? 'italic ' : '') + (sport ? '800' : opt.gewicht || '500') + ' ' + Math.max(1, Math.round(px)) + 'px ' + (opt.familie || COND);
         c.fillStyle = farbe;
         c.textAlign = opt.ausrichtung || 'center';
         c.textBaseline = opt.basis || 'middle';
@@ -695,15 +696,31 @@
         RICHTUNGEN: ['waagrecht', 'senkrecht'],
         AUSRICHTUNGEN: ['links', 'mitte', 'rechts'],
         HG_ARTEN: ['farbe', 'verlauf'],
+        // Stil-Paket (05.12.2026, Alfred nach DashArc-Vergleich: „alles einbauen was uns fehlt“), alles statisch, Format v3:
+        // leuchten 1–3 (ruhiger Schein), rund.stil metall + rund.striche fein, Schrift sport (kursiv, fett), Hintergrund-Form
+        // kombi (Umriss eines Kombi-Instruments), flaeche.schraeg (schräge Kachel), reifen.form auto (Auto-Draufsicht).
+        SCHRIFTEN_FREI: ['schmal', 'normal', 'breit', 'sport'],
+        LEUCHTEN_MAX: 3,
+        LEUCHT_TYPEN: ['rund', 'zahl', 'gang', 'uhr', 'modus', 'text', 'segmente', 'leds', 'balken', 'ring', 'linie', 'symbol', 'navi'],
+        RUND_STILE: ['flach', 'metall'],
+        STRICHE: ['normal', 'fein'],
+        HG_FORMEN: ['rechteck', 'kombi'],
+        SCHRAEG_MAX: 30,
+        REIFEN_FORMEN: ['zahlen', 'auto'],
+        // Umriss „kombi“ in Einheiten (Vieleck, Kern TachoFrei.KOMBI gleich); außerhalb ist es schwarz
+        KOMBI: [30, 40, 150, 22, 300, 12, 500, 8, 700, 12, 850, 22, 970, 40, 992, 200, 990, 320, 962, 418, 930, 444,
+            70, 444, 38, 418, 10, 320, 8, 200],
         // 0.1.43.9 (T2) App-Fenster: höchstens eins, Mindestgröße, nie über der Geschwindigkeit (wie TachoFrei.java)
         APP_MIN_BREITE: 300,
         APP_MIN_HOEHE: 180,
         APP_MAX_RAHMEN: 12
     };
+    var SPORT = "'Roboto Condensed','sans-serif-condensed','Arial Narrow','Helvetica Neue',sans-serif ";   // Leerzeichen = Marke
     var FAMILIEN = {
         schmal: COND,
         normal: SANS,
-        breit: "Verdana,'DejaVu Sans','Roboto',sans-serif"
+        breit: "Verdana,'DejaVu Sans','Roboto',sans-serif",
+        sport: SPORT
     };
     var HEXFARBE = /^#[0-9A-Fa-f]{6}$/;
 
@@ -951,6 +968,9 @@
             if (E.V3_TYPEN.indexOf(e.typ) >= 0 || e.wert === 'akkutemp') return true;
             if (e.zahlen !== undefined || e.zone !== undefined || e.rand !== undefined) return true;
             if (e.typ === 'rund' && e.akzent2 !== undefined) return true;
+            // Stil-Paket
+            if (e.leuchten !== undefined || e.stil !== undefined || e.striche !== undefined || e.schraeg !== undefined) return true;
+            if (e.schrift === 'sport' || (e.typ === 'reifen' && e.form !== undefined)) return true;
         }
         return false;
     }
@@ -1031,6 +1051,33 @@
         } catch (x) { return false; }
     }
 
+    /** Stil-Paket: optionale Felder, nur gespeichert, wenn sie vom Standard abweichen (dann ist das Design v3). */
+    function stilPruefen(r, e) {
+        if (E.LEUCHT_TYPEN.indexOf(e.typ) >= 0) {
+            var l = klemme(ganz(r, 'leuchten', 0), 0, E.LEUCHTEN_MAX);
+            if (l > 0) e.leuchten = l;
+        }
+        if (e.typ === 'rund') {
+            if (liste2(r.stil, E.RUND_STILE, 'flach') === 'metall') e.stil = 'metall';
+            if (liste2(r.striche, E.STRICHE, 'normal') === 'fein') e.striche = 'fein';
+        }
+        if (e.typ === 'flaeche') {
+            var sch = klemme(ganz(r, 'schraeg', 0), -E.SCHRAEG_MAX, E.SCHRAEG_MAX);
+            if (sch !== 0) e.schraeg = sch;
+        }
+        if (e.typ === 'reifen' && liste2(r.form, E.REIFEN_FORMEN, 'zahlen') === 'auto') e.form = 'auto';
+    }
+
+    /** Liegt der Punkt im Umriss „kombi“? (Strahlverfahren, wie TachoFrei.imKombi) */
+    function imKombi(x, y) {
+        var p = E.KOMBI, n = p.length / 2, drin = false;
+        for (var i = 0, j = n - 1; i < n; j = i++) {
+            var xi = p[2 * i], yi = p[2 * i + 1], xj = p[2 * j], yj = p[2 * j + 1];
+            if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) drin = !drin;
+        }
+        return drin;
+    }
+
     function elementPruefen(r, warn) {
         if (!r || typeof r !== 'object') return null;
         var typ = liste2(r.typ, E.TYPEN, '');
@@ -1055,7 +1102,7 @@
             e.min = mn; e.max = mx;
             if (typ === 'rund') e.drehung = klemme(ganz(r, 'drehung', 0), -180, 180);
             e.akzent = farbe2(r, 'akzent', '#B5F23D', warn);
-            if (typ === 'rund') e.schrift = liste2(r.schrift, E.SCHRIFTEN, 'schmal');
+            if (typ === 'rund') e.schrift = liste2(r.schrift, E.SCHRIFTEN_FREI, 'schmal');
             if (typ === 'rund') {
                 // v3: Skalenzahlen, Farbzone ab Wert, Verlauf des Bogens (nur wenn gesetzt)
                 if (r.zahlen === true) e.zahlen = true;
@@ -1092,21 +1139,21 @@
             var wo = liste2(r.wort, E.WOERTER, '');
             if (!wo) return null;
             e.wort = wo;
-            e.schrift = liste2(r.schrift, E.SCHRIFTEN, 'schmal');
+            e.schrift = liste2(r.schrift, E.SCHRIFTEN_FREI, 'schmal');
             e.ausrichtung = liste2(r.ausrichtung, E.AUSRICHTUNGEN, 'links');
         } else if (typ === 'modus') {
-            e.schrift = liste2(r.schrift, E.SCHRIFTEN, 'schmal');
+            e.schrift = liste2(r.schrift, E.SCHRIFTEN_FREI, 'schmal');
             e.ausrichtung = liste2(r.ausrichtung, E.AUSRICHTUNGEN, 'mitte');
         } else if (typ === 'kamera') {
             e.rahmen = klemme(ganz(r, 'rahmen', 4), 0, E.KAMERA_MAX_RAHMEN);
             e.akzent = farbe2(r, 'akzent', '#35D0E6', warn);
         } else if (typ === 'zahl' || typ === 'gang' || typ === 'uhr') {
-            e.schrift = liste2(r.schrift, E.SCHRIFTEN, 'schmal');
+            e.schrift = liste2(r.schrift, E.SCHRIFTEN_FREI, 'schmal');
             e.ausrichtung = liste2(r.ausrichtung, E.AUSRICHTUNGEN, 'mitte');
         } else if (typ === 'navi' || typ === 'reifen' || typ === 'limit') {
-            e.schrift = liste2(r.schrift, E.SCHRIFTEN, 'schmal');
+            e.schrift = liste2(r.schrift, E.SCHRIFTEN_FREI, 'schmal');
         } else if (typ === 'medien' || typ === 'verbrauch') {
-            e.schrift = liste2(r.schrift, E.SCHRIFTEN, 'schmal');
+            e.schrift = liste2(r.schrift, E.SCHRIFTEN_FREI, 'schmal');
             e.ausrichtung = liste2(r.ausrichtung, E.AUSRICHTUNGEN, 'mitte');
             if (typ === 'verbrauch') e.art = liste2(r.art, E.VERBRAUCH_ARTEN, 'beide');
         } else if (typ === 'karte') {
@@ -1128,6 +1175,7 @@
             e.farbe2 = farbe2(r, 'farbe2', '#000000', warn);
             e.richtung = liste2(r.richtung, E.RICHTUNGEN, 'waagrecht');
         }
+        stilPruefen(r, e);
         return e;
     }
 
@@ -1142,6 +1190,7 @@
             if (f.typ === 'flaeche') return [f.farbe];
             return [mischeHex(f.farbe, f.farbe2, f.richtung === 'senkrecht' ? (cy - f.y) / f.h : (cx - f.x) / f.b)];
         }
+        if (hg.form === 'kombi' && !imKombi(cx, cy)) return ['#000000'];   // außerhalb des Umrisses ist es schwarz
         var grund = hg.farbe;
         if (hg.art === 'verlauf') grund = mischeHex(hg.farbe, hg.farbe2, hg.richtung === 'waagrecht' ? cx / E.BREITE : cy / E.HOEHE);
         if (!mitBild) return [grund];
@@ -1185,6 +1234,7 @@
             farbe2: farbe2(rh, 'farbe2', '#05090D', warn),
             richtung: liste2(rh ? rh.richtung : '', E.RICHTUNGEN, 'senkrecht')
         };
+        if (liste2(rh ? rh.form : '', E.HG_FORMEN, 'rechteck') === 'kombi') hg.form = 'kombi';
         var bild = null;
         if (typeof roh.bild === 'string' && roh.bild.length > 0) { if (bildOk(roh.bild)) bild = roh.bild; else warn.push('bild_ungueltig'); }
         var re = Object.prototype.toString.call(roh.elemente) === '[object Array]' ? roh.elemente : [], el = [];
@@ -1265,7 +1315,7 @@
             warn.push('bild_kontrast');
         }
         if (kw) warn.push('kontrast');
-        var o = { format: E.FORMAT, version: istV3(el) ? E.VERSION_V3 : E.VERSION_FREI, basis: liste2(roh.basis, DESIGNS, 'klar'), hintergrund: hg };
+        var o = { format: E.FORMAT, version: istV3(el) || hg.form ? E.VERSION_V3 : E.VERSION_FREI, basis: liste2(roh.basis, DESIGNS, 'klar'), hintergrund: hg };
         if (bild) o.bild = bild;
         o.elemente = el;
         return { eigen: o, warnungen: warn };
@@ -1282,6 +1332,11 @@
      * zerlegt = false, wenn das Design eine eigene Zeichnung hat, die sich nicht zerlegen lässt (ehrlicher Hinweis).
      */
     function zuElementen(v1, dsg) {
+        // 0.1.43.30: Tacho-Vorlagen sind schon Designs der Version 2 und werden vollständig übernommen.
+        if (EXTRA[dsg] && EXTRA[dsg].frei) {
+            var gv = pruefeFrei(JSON.parse(JSON.stringify(EXTRA[dsg].frei)));
+            return { eigen: gv.eigen, zerlegt: true, warnungen: gv.warnungen };
+        }
         var f = v1.farben, p = v1.plaetze, el = [], i;
         var zeiger = v1.zeiger === 'nadel' ? 'nadel' : 'ring';
         var gross = { links: [35, 103, 270, 270], mitte: [335, 103, 330, 270], rechts: [695, 103, 270, 270] };
@@ -1368,6 +1423,8 @@
         c.beginPath();
         c.arc(cx, cy, r, von, von + spanne);
         c.stroke();
+        if (e.stil === 'metall') luenetteMetall(c, cx, cy, r);
+        if (e.striche === 'fein') feineStriche(c, e, cx, cy, r, von, spanne);
         c.globalAlpha = 0.6;
         c.lineWidth = Math.max(1, r * 0.018);
         for (var i = 0; i <= 10; i++) {
@@ -1624,6 +1681,7 @@
     }
 
     function reifenZeichnen(c, e, d, warn, wf) {
+        if (e.form === 'auto') { reifenAuto(c, e, d, warn, wf); return; }
         var r = d.reifen, w = d.warn || {}, fam = schriftFam(e.schrift);
         var bx = e.x + e.b * 0.36, bw = e.b * 0.28, by = e.y + e.h * 0.14, bh = e.h * 0.72;
         c.save();
@@ -1909,6 +1967,7 @@
                 return;
             }
             case 'flaeche':
+                if (e.schraeg) { schraegZeichnen(c, e); return; }
                 c.save(); rund(c, e.x, e.y, e.b, e.h, Math.min(e.b, e.h) / 2 * e.ecken / 100); c.fillStyle = e.farbe; c.fill();
                 if (e.rand) {
                     rund(c, e.x + e.rand / 2, e.y + e.rand / 2, e.b - e.rand, e.h - e.rand, Math.max(0, Math.min(e.b, e.h) / 2 * e.ecken / 100 - e.rand / 2));
@@ -1933,13 +1992,115 @@
         }
     }
 
+    // ------------------------------------------------------------ Stil-Paket zeichnen (statisch, nichts bewegt sich)
+
+    function kombiPfad(c) {
+        var p = E.KOMBI;
+        c.beginPath();
+        c.moveTo(p[0], p[1]);
+        for (var i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
+        c.closePath();
+    }
+    /** Umriss eines Kombi-Instruments: Hintergrund nur innen, feine helle Kante, oben ein leichter Glanz. */
+    function kombiZeichnen(c, hg) {
+        c.save();
+        kombiPfad(c); c.clip();
+        hgFuellen(c, 0, 0, E.BREITE, E.HOEHE, hg);
+        var g = c.createLinearGradient(0, 0, 0, E.HOEHE * 0.45);
+        g.addColorStop(0, 'rgba(255,255,255,0.07)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = g; c.fillRect(0, 0, E.BREITE, E.HOEHE * 0.45);
+        c.restore();
+        c.save();
+        kombiPfad(c);
+        c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.22)'; c.stroke();
+        c.restore();
+    }
+    /** Ruhiger Schein um das Element in seiner Akzent- bzw. Schriftfarbe (Canvas-Schatten, kein Blinken). */
+    function leuchtend(c, el, s, zeichnen) {
+        var f = el.akzent && el.typ !== 'symbol' ? el.akzent : el.farbe;
+        c.save();
+        c.shadowColor = f;
+        c.shadowBlur = [0, 8, 16, 26][el.leuchten] * s;
+        zeichnen();
+        c.restore();
+    }
+    /** Lünette in Metall: heller-dunkler Verlauf als Ring außen um den Bogen (nur Gestaltung, keine Information). */
+    function luenetteMetall(c, cx, cy, r) {
+        var ra = r * 1.13, g = c.createLinearGradient(cx - ra, cy - ra, cx + ra, cy + ra);
+        g.addColorStop(0, '#F4F6F8'); g.addColorStop(0.3, '#8A9098'); g.addColorStop(0.55, '#E2E5E9');
+        g.addColorStop(0.8, '#50555C'); g.addColorStop(1, '#C9CDD2');
+        c.save();
+        c.globalAlpha = 1;
+        c.strokeStyle = g; c.lineWidth = r * 0.06;
+        c.beginPath(); c.arc(cx, cy, ra, 0, TAU); c.stroke();
+        c.strokeStyle = 'rgba(0,0,0,0.55)'; c.lineWidth = r * 0.015;
+        c.beginPath(); c.arc(cx, cy, ra - r * 0.04, 0, TAU); c.stroke();
+        c.restore();
+    }
+    /** Feine Skala: 50 kleine Striche zwischen den großen. */
+    function feineStriche(c, e, cx, cy, r, von, spanne) {
+        c.save();
+        c.globalAlpha = 0.45; c.strokeStyle = e.farbe; c.lineWidth = Math.max(1, r * 0.009);
+        for (var i = 0; i <= 50; i++) {
+            if (i % 5 === 0) continue;
+            var wi = von + spanne * i / 50;
+            c.beginPath();
+            c.moveTo(cx + Math.cos(wi) * (r - r * 0.06), cy + Math.sin(wi) * (r - r * 0.06));
+            c.lineTo(cx + Math.cos(wi) * (r - r * 0.1), cy + Math.sin(wi) * (r - r * 0.1));
+            c.stroke();
+        }
+        c.restore();
+    }
+    /** Schräge Kachel (Parallelogramm um die Mitte), mit Rand wie die gerade Fläche. */
+    function schraegZeichnen(c, e) {
+        var v = Math.tan(e.schraeg * Math.PI / 180) * e.h / 2;
+        c.save();
+        c.beginPath();
+        c.moveTo(e.x + v, e.y); c.lineTo(e.x + e.b + v, e.y); c.lineTo(e.x + e.b - v, e.y + e.h); c.lineTo(e.x - v, e.y + e.h);
+        c.closePath();
+        c.fillStyle = e.farbe; c.fill();
+        if (e.rand) { c.lineJoin = 'round'; c.strokeStyle = e.randfarbe; c.lineWidth = e.rand; c.stroke(); }
+        c.restore();
+    }
+    /** Reifendruck mit Auto-Draufsicht (eigene Zeichnung): Karosserie, Scheiben, vier Räder, Werte an den Ecken. */
+    function reifenAuto(c, e, d, warn, wf) {
+        var r = d.reifen, w = d.warn || {}, fam = schriftFam(e.schrift);
+        var bw = Math.min(e.b * 0.34, e.h * 0.42), bh = e.h * 0.8, bx = e.x + (e.b - bw) / 2, by = e.y + e.h * 0.12;
+        c.save();
+        // Karosserie: leichter Verlauf in der Elementfarbe, Kontur
+        var g = c.createLinearGradient(bx, 0, bx + bw, 0);
+        g.addColorStop(0, 'rgba(255,255,255,0.04)'); g.addColorStop(0.5, 'rgba(255,255,255,0.16)'); g.addColorStop(1, 'rgba(255,255,255,0.04)');
+        rund(c, bx, by, bw, bh, bw * 0.38); c.fillStyle = g; c.fill();
+        c.globalAlpha = 0.7; c.strokeStyle = e.farbe; c.lineWidth = Math.max(2, bw * 0.03); c.stroke();
+        // Scheiben vorne und hinten, Dach
+        c.globalAlpha = 0.45;
+        c.beginPath(); c.moveTo(bx + bw * 0.16, by + bh * 0.3); c.quadraticCurveTo(bx + bw / 2, by + bh * 0.2, bx + bw * 0.84, by + bh * 0.3);
+        c.lineTo(bx + bw * 0.78, by + bh * 0.4); c.lineTo(bx + bw * 0.22, by + bh * 0.4); c.closePath(); c.stroke();
+        c.beginPath(); c.moveTo(bx + bw * 0.2, by + bh * 0.78); c.lineTo(bx + bw * 0.8, by + bh * 0.78);
+        c.lineTo(bx + bw * 0.76, by + bh * 0.86); c.lineTo(bx + bw * 0.24, by + bh * 0.86); c.closePath(); c.stroke();
+        rund(c, bx + bw * 0.24, by + bh * 0.44, bw * 0.52, bh * 0.3, bw * 0.08); c.stroke();
+        c.restore();
+        var px = Math.min(e.h * 0.13, e.b * 0.11);
+        text(c, 'bar', e.x + e.b / 2, e.y + e.h * 0.05, px * 0.55, e.farbe, { gewicht: '600', familie: fam });
+        for (var i = 0; i < 4; i++) {
+            var v = r && zahl(r[i]) ? r[i] : null, tief = warn && w.raeder && w.raeder[i], f = tief ? wf : e.farbe;
+            var links = i % 2 === 0, oben = i < 2;
+            var rx = links ? bx - bw * 0.1 : bx + bw * 0.96, ry = by + (oben ? bh * 0.14 : bh * 0.68);
+            c.save(); c.globalAlpha = tief ? 1 : 0.75; c.fillStyle = f; rund(c, rx, ry, bw * 0.14, bh * 0.18, bw * 0.04); c.fill(); c.restore();
+            text(c, v === null ? '–' : komma(v), links ? bx - bw * 0.18 : bx + bw * 1.18, ry + bh * 0.09, px, f,
+                { gewicht: '700', familie: fam, ausrichtung: links ? 'right' : 'left' });
+        }
+    }
+
     /** Version 2 zeichnen: Fläche mittig, Hintergrund über das ganze Bild. Nichts blinkt, nichts pulsiert. */
     function zeichneFrei(c, w, h, e, d, jetzt) {
         var s = Math.min(w / E.BREITE, h / E.HOEHE), ox = (w - E.BREITE * s) / 2, oy = (h - E.HOEHE * s) / 2;
-        hgFuellen(c, 0, 0, w, h, e.hintergrund);
+        var kombi = e.hintergrund.form === 'kombi';
+        if (kombi) { c.fillStyle = '#000000'; c.fillRect(0, 0, w, h); } else hgFuellen(c, 0, 0, w, h, e.hintergrund);
         c.save();
         c.translate(ox, oy);
         c.scale(s, s);
+        if (kombi) kombiZeichnen(c, e.hintergrund);
         if (e.bild) {
             var im = bildVon(e.bild);
             if (im.complete && im.naturalWidth) {
@@ -1981,7 +2142,8 @@
                 warnZeichen(c, el, wf, dahinter(e.elemente, i, e.hintergrund, false)[0]);
                 continue;
             }
-            elementZeichnen(c, el, d, jetzt);
+            if (el.leuchten) leuchtend(c, el, s, function () { elementZeichnen(c, el, d, jetzt); });
+            else elementZeichnen(c, el, d, jetzt);
         }
         hinweisZeile(c, d, e.hintergrund);
         c.restore();
@@ -2223,7 +2385,9 @@
         TAU: TAU, COND: COND, SANS: SANS, clamp: clamp, zahl: zahl, tausender: tausender, entfernung: entfernung,
         dauer: dauer, uhr: uhr, text: text, ring: ring, nadel: nadel, pfeil: pfeil, akkuBalken: akkuBalken, rund: rund,
         mische: mische, hintergrund: hintergrund, kopfzeile: kopfzeile, fusszeile: fusszeile, mitte: mitte,
-        routeSkizze: routeSkizze, kwSkala: kwSkala, ringKw: ringKw, ringTempo: ringTempo, karte: karteZeichnen
+        routeSkizze: routeSkizze, kwSkala: kwSkala, ringKw: ringKw, ringTempo: ringTempo, karte: karteZeichnen,
+        // 0.1.43.30: Tacho-Vorlagen (tacho-vorlagen.js) zeichnen ein geprüftes Design der Version 2
+        frei: zeichneFrei
     };
 
     window.PanoptesTacho = {
@@ -2257,7 +2421,8 @@
         mischeHex: mischeHex,
         elementPruefen: elementPruefen,
         // v3 (05.12.2026): Braucht ein Design Version 3?
-        istV3: function (e) { return istV3((e && e.elemente) || []); },
+        istV3: function (e) { return istV3((e && e.elemente) || []) || !!(e && e.hintergrund && e.hintergrund.form); },
+        imKombi: imKombi,
         // 0.1.43.9 (T2) App-Fenster: überdeckt der Kasten die Geschwindigkeit? (Editor warnt vor dem Speichern)
         // v3: Pflicht-Tempo (nur rund/zahl) und Kamera-Feld über der Geschwindigkeit (Editor warnt vor dem Speichern)
         istTempo: istTempo,

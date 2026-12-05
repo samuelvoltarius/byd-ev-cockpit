@@ -45,6 +45,25 @@ const FAELLE = {
     v2_datei_mit_neuen_typen: Object.assign(d([{ typ: 'leds', wert: 'akku', x: 20, y: 60, b: 40, h: 300 }]), { version: 2 })
 };
 
+const STIL = {
+    stil_alles: d([{ typ: 'rund', wert: 'leistung', x: 20, y: 60, b: 300, h: 300, stil: 'metall', striche: 'fein', leuchten: 2, schrift: 'sport' },
+        { typ: 'flaeche', x: 660, y: 10, b: 330, h: 200, farbe: '#111C24', schraeg: 12 },
+        { typ: 'reifen', x: 700, y: 220, b: 260, h: 220, form: 'auto', leuchten: 1 }]),
+    stil_standard_bleibt_v2: d([{ typ: 'rund', wert: 'akku', x: 20, y: 60, b: 300, h: 300, stil: 'flach', striche: 'normal', leuchten: 0 },
+        { typ: 'flaeche', x: 660, y: 10, b: 330, h: 200, farbe: '#111C24', schraeg: 0 }, { typ: 'reifen', x: 700, y: 220, b: 260, h: 220, form: 'zahlen' }]),
+    stil_klemmen: d([{ typ: 'zahl', wert: 'akku', x: 20, y: 20, b: 200, h: 60, leuchten: 9 }, { typ: 'flaeche', x: 660, y: 10, b: 330, h: 200, farbe: '#111C24', schraeg: -99 }]),
+    stil_unbekannt: d([{ typ: 'rund', wert: 'akku', x: 20, y: 60, b: 300, h: 300, stil: 'chrom', striche: 'dick', schrift: 'comic' }, { typ: 'karte', x: 600, y: 20, b: 300, h: 200, leuchten: 2 }]),
+    stil_nur_schrift_sport: d([{ typ: 'uhr', x: 20, y: 20, b: 200, h: 60, schrift: 'sport' }]),
+    kombi_form: Object.assign(d([{ typ: 'zahl', wert: 'akku', x: 0, y: 0, b: 160, h: 50, farbe: '#000000' }]), { hintergrund: { art: 'farbe', farbe: '#FFFFFF', form: 'kombi' } }),
+    kombi_unbekannt: Object.assign(d([]), { hintergrund: { art: 'farbe', farbe: '#0E1620', form: 'stern' } })
+};
+const stil = [];
+for (const [name, ein] of Object.entries(STIL)) {
+    const g = JSON.parse(JSON.stringify(T.pruefeFrei(JSON.parse(JSON.stringify(ein)))));
+    stil.push({ name, ein, aus: g.eigen, warnungen: g.warnungen });
+}
+fs.writeFileSync(path.join(__dirname, 'tacho-stil-faelle.json'), JSON.stringify(stil, null, 1) + '\n', 'utf8');
+
 const aus = [];
 for (const [name, ein] of Object.entries(FAELLE)) {
     const g = JSON.parse(JSON.stringify(T.pruefeFrei(JSON.parse(JSON.stringify(ein)))));

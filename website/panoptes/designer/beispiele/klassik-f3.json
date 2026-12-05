@@ -6,7 +6,8 @@
   "art": "verlauf",
   "farbe": "#1C1A17",
   "farbe2": "#0B0B0A",
-  "richtung": "senkrecht"
+  "richtung": "senkrecht",
+  "form": "kombi"
  },
  "elemente": [
   {
@@ -98,7 +99,9 @@
    "schrift": "normal",
    "zahlen": true,
    "zone": 120,
-   "zonenfarbe": "#F0603A"
+   "zonenfarbe": "#F0603A",
+   "stil": "metall",
+   "striche": "fein"
   },
   {
    "typ": "rund",
@@ -116,7 +119,10 @@
    "schrift": "normal",
    "zahlen": true,
    "zone": 130,
-   "zonenfarbe": "#F0603A"
+   "zonenfarbe": "#F0603A",
+   "leuchten": 1,
+   "stil": "metall",
+   "striche": "fein"
   },
   {
    "typ": "rund",
@@ -132,7 +138,9 @@
    "drehung": 0,
    "akzent": "#7FC8A9",
    "schrift": "normal",
-   "zahlen": true
+   "zahlen": true,
+   "stil": "metall",
+   "striche": "fein"
   },
   {
    "typ": "uhr",
