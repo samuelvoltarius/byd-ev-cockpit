@@ -1,0 +1,120 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 2,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "farbe",
+  "farbe": "#13202E",
+  "farbe2": "#13202E",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "linie",
+   "x": 60,
+   "y": 34,
+   "b": 120,
+   "h": 8,
+   "farbe": "#5AA9E6",
+   "dicke": 6
+  },
+  {
+   "typ": "linie",
+   "x": 680,
+   "y": 34,
+   "b": 80,
+   "h": 8,
+   "farbe": "#5FD39A",
+   "dicke": 6
+  },
+  {
+   "typ": "linie",
+   "x": 680,
+   "y": 244,
+   "b": 80,
+   "h": 8,
+   "farbe": "#F2A65A",
+   "dicke": 6
+  },
+  {
+   "typ": "flaeche",
+   "x": 20,
+   "y": 20,
+   "b": 600,
+   "h": 410,
+   "farbe": "#1F344A",
+   "ecken": 22
+  },
+  {
+   "typ": "zahl",
+   "wert": "tempo",
+   "x": 50,
+   "y": 50,
+   "b": 540,
+   "h": 270,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "uhr",
+   "x": 50,
+   "y": 340,
+   "b": 250,
+   "h": 70,
+   "farbe": "#E1EAF2",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "gang",
+   "x": 400,
+   "y": 340,
+   "b": 190,
+   "h": 70,
+   "farbe": "#FFD27A",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "flaeche",
+   "x": 640,
+   "y": 20,
+   "b": 340,
+   "h": 200,
+   "farbe": "#1F4A3C",
+   "ecken": 30
+  },
+  {
+   "typ": "zahl",
+   "wert": "akku",
+   "x": 660,
+   "y": 50,
+   "b": 300,
+   "h": 140,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "flaeche",
+   "x": 640,
+   "y": 230,
+   "b": 340,
+   "h": 200,
+   "farbe": "#4A3524",
+   "ecken": 30
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 660,
+   "y": 260,
+   "b": 300,
+   "h": 140,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  }
+ ]
+}

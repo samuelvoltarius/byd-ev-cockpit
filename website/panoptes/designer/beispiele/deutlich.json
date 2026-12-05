@@ -1,0 +1,74 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 2,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "farbe",
+  "farbe": "#000000",
+  "farbe2": "#000000",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "zahl",
+   "wert": "tempo",
+   "x": 20,
+   "y": 30,
+   "b": 640,
+   "h": 330,
+   "farbe": "#FFE500",
+   "schrift": "breit",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "linie",
+   "x": 680,
+   "y": 30,
+   "b": 8,
+   "h": 390,
+   "farbe": "#FFFFFF",
+   "dicke": 6
+  },
+  {
+   "typ": "limit",
+   "x": 740,
+   "y": 24,
+   "b": 200,
+   "h": 190,
+   "farbe": "#FFFFFF",
+   "schrift": "breit"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akku",
+   "x": 704,
+   "y": 230,
+   "b": 276,
+   "h": 100,
+   "farbe": "#FFFFFF",
+   "schrift": "breit",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 704,
+   "y": 344,
+   "b": 276,
+   "h": 86,
+   "farbe": "#FFFFFF",
+   "schrift": "breit",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "gang",
+   "x": 20,
+   "y": 366,
+   "b": 220,
+   "h": 76,
+   "farbe": "#FFFFFF",
+   "schrift": "breit",
+   "ausrichtung": "links"
+  }
+ ]
+}

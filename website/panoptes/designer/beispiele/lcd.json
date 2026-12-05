@@ -1,0 +1,128 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 2,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "verlauf",
+  "farbe": "#C2D2AE",
+  "farbe2": "#ADC096",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "flaeche",
+   "x": 6,
+   "y": 6,
+   "b": 988,
+   "h": 438,
+   "farbe": "#8EA27A",
+   "ecken": 10
+  },
+  {
+   "typ": "flaeche",
+   "x": 12,
+   "y": 12,
+   "b": 976,
+   "h": 426,
+   "farbe": "#B8C9A2",
+   "ecken": 6
+  },
+  {
+   "typ": "linie",
+   "x": 40,
+   "y": 300,
+   "b": 920,
+   "h": 6,
+   "farbe": "#7D8E6A",
+   "dicke": 3
+  },
+  {
+   "typ": "uhr",
+   "x": 40,
+   "y": 24,
+   "b": 200,
+   "h": 56,
+   "farbe": "#16210F",
+   "schrift": "breit",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "gang",
+   "x": 780,
+   "y": 24,
+   "b": 180,
+   "h": 64,
+   "farbe": "#16210F",
+   "schrift": "breit",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "zahl",
+   "wert": "tempo",
+   "x": 240,
+   "y": 70,
+   "b": 520,
+   "h": 230,
+   "farbe": "#0E160A",
+   "schrift": "breit",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "balken",
+   "wert": "akku",
+   "x": 40,
+   "y": 322,
+   "b": 520,
+   "h": 40,
+   "farbe": "#6E805C",
+   "richtung": "waagrecht",
+   "min": 0,
+   "max": 100,
+   "akzent": "#1E2A16"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akku",
+   "x": 580,
+   "y": 316,
+   "b": 170,
+   "h": 56,
+   "farbe": "#16210F",
+   "schrift": "breit",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 760,
+   "y": 316,
+   "b": 200,
+   "h": 56,
+   "farbe": "#16210F",
+   "schrift": "breit",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "zahl",
+   "wert": "leistung",
+   "x": 40,
+   "y": 380,
+   "b": 240,
+   "h": 50,
+   "farbe": "#16210F",
+   "schrift": "breit",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "kmstand",
+   "x": 660,
+   "y": 384,
+   "b": 300,
+   "h": 46,
+   "farbe": "#2A3820",
+   "schrift": "breit",
+   "ausrichtung": "rechts"
+  }
+ ]
+}

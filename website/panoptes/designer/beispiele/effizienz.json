@@ -1,0 +1,155 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 2,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "verlauf",
+  "farbe": "#0C1C15",
+  "farbe2": "#06100C",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "flaeche",
+   "x": 20,
+   "y": 20,
+   "b": 350,
+   "h": 260,
+   "farbe": "#1F4A36",
+   "ecken": 14
+  },
+  {
+   "typ": "flaeche",
+   "x": 22,
+   "y": 22,
+   "b": 346,
+   "h": 256,
+   "farbe": "#0F2219",
+   "ecken": 14
+  },
+  {
+   "typ": "flaeche",
+   "x": 690,
+   "y": 20,
+   "b": 290,
+   "h": 260,
+   "farbe": "#1F4A36",
+   "ecken": 14
+  },
+  {
+   "typ": "flaeche",
+   "x": 692,
+   "y": 22,
+   "b": 286,
+   "h": 256,
+   "farbe": "#0F2219",
+   "ecken": 14
+  },
+  {
+   "typ": "flaeche",
+   "x": 20,
+   "y": 282,
+   "b": 960,
+   "h": 152,
+   "farbe": "#1F4A36",
+   "ecken": 14
+  },
+  {
+   "typ": "flaeche",
+   "x": 22,
+   "y": 284,
+   "b": 956,
+   "h": 148,
+   "farbe": "#0D1E16",
+   "ecken": 14
+  },
+  {
+   "typ": "verbrauch",
+   "x": 30,
+   "y": 30,
+   "b": 330,
+   "h": 230,
+   "farbe": "#E2F6EA",
+   "schrift": "normal",
+   "ausrichtung": "mitte",
+   "art": "beide"
+  },
+  {
+   "typ": "zahl",
+   "wert": "tempo",
+   "x": 380,
+   "y": 40,
+   "b": 300,
+   "h": 210,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 700,
+   "y": 50,
+   "b": 270,
+   "h": 120,
+   "farbe": "#9BE8BA",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "gang",
+   "x": 700,
+   "y": 180,
+   "b": 270,
+   "h": 70,
+   "farbe": "#E2F6EA",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "balken",
+   "wert": "leistung",
+   "x": 50,
+   "y": 290,
+   "b": 900,
+   "h": 34,
+   "farbe": "#4E7A64",
+   "richtung": "waagrecht",
+   "min": -60,
+   "max": 120,
+   "akzent": "#5EE3A1"
+  },
+  {
+   "typ": "zahl",
+   "wert": "leistung",
+   "x": 400,
+   "y": 340,
+   "b": 200,
+   "h": 80,
+   "farbe": "#E2F6EA",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akku",
+   "x": 50,
+   "y": 350,
+   "b": 200,
+   "h": 66,
+   "farbe": "#E2F6EA",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "uhr",
+   "x": 750,
+   "y": 350,
+   "b": 200,
+   "h": 66,
+   "farbe": "#B5D9C4",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  }
+ ]
+}

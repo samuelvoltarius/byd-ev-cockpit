@@ -1,0 +1,212 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 3,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "verlauf",
+  "farbe": "#0C1C15",
+  "farbe2": "#06100C",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "flaeche",
+   "x": 20,
+   "y": 20,
+   "b": 350,
+   "h": 260,
+   "farbe": "#0F2219",
+   "ecken": 14,
+   "rand": 2,
+   "randfarbe": "#2A6A4C"
+  },
+  {
+   "typ": "flaeche",
+   "x": 690,
+   "y": 20,
+   "b": 290,
+   "h": 260,
+   "farbe": "#0F2219",
+   "ecken": 14,
+   "rand": 2,
+   "randfarbe": "#2A6A4C"
+  },
+  {
+   "typ": "flaeche",
+   "x": 20,
+   "y": 284,
+   "b": 960,
+   "h": 150,
+   "farbe": "#0D1E16",
+   "ecken": 14,
+   "rand": 2,
+   "randfarbe": "#2A6A4C"
+  },
+  {
+   "typ": "symbol",
+   "x": 36,
+   "y": 32,
+   "b": 40,
+   "h": 40,
+   "farbe": "#5EE3A1",
+   "zeichen": "blatt",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#5EE3A1"
+  },
+  {
+   "typ": "text",
+   "x": 84,
+   "y": 38,
+   "b": 260,
+   "h": 28,
+   "farbe": "#9BE8BA",
+   "wort": "verbrauch",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "verbrauch",
+   "x": 30,
+   "y": 76,
+   "b": 330,
+   "h": 196,
+   "farbe": "#E2F6EA",
+   "schrift": "normal",
+   "ausrichtung": "mitte",
+   "art": "beide"
+  },
+  {
+   "typ": "zahl",
+   "wert": "tempo",
+   "x": 380,
+   "y": 40,
+   "b": 300,
+   "h": 210,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "text",
+   "x": 706,
+   "y": 34,
+   "b": 260,
+   "h": 28,
+   "farbe": "#9BE8BA",
+   "wort": "reichweite",
+   "schrift": "schmal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 700,
+   "y": 66,
+   "b": 270,
+   "h": 110,
+   "farbe": "#9BE8BA",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "modus",
+   "x": 706,
+   "y": 196,
+   "b": 130,
+   "h": 56,
+   "farbe": "#5EE3A1",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "gang",
+   "x": 840,
+   "y": 186,
+   "b": 130,
+   "h": 74,
+   "farbe": "#E2F6EA",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "text",
+   "x": 40,
+   "y": 296,
+   "b": 300,
+   "h": 26,
+   "farbe": "#5EE3A1",
+   "wort": "rekuperation",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "text",
+   "x": 660,
+   "y": 296,
+   "b": 300,
+   "h": 26,
+   "farbe": "#9BE8BA",
+   "wort": "leistung",
+   "schrift": "schmal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "balken",
+   "wert": "leistung",
+   "x": 40,
+   "y": 328,
+   "b": 920,
+   "h": 30,
+   "farbe": "#4E7A64",
+   "richtung": "waagrecht",
+   "min": -60,
+   "max": 120,
+   "akzent": "#5EE3A1"
+  },
+  {
+   "typ": "symbol",
+   "x": 40,
+   "y": 372,
+   "b": 44,
+   "h": 44,
+   "farbe": "#E2F6EA",
+   "zeichen": "akku",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#E2F6EA"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akku",
+   "x": 90,
+   "y": 366,
+   "b": 180,
+   "h": 60,
+   "farbe": "#E2F6EA",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "leistung",
+   "x": 400,
+   "y": 364,
+   "b": 200,
+   "h": 64,
+   "farbe": "#E2F6EA",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "uhr",
+   "x": 750,
+   "y": 366,
+   "b": 200,
+   "h": 60,
+   "farbe": "#B5D9C4",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  }
+ ]
+}

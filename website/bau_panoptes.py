@@ -2422,6 +2422,8 @@ DZ = {
                    "Unter der Vorschau steht immer, was die Prüfung von Panoptes beim Laden ändern würde."],
         "karte_nb": "Die Karte zeigt hier nur ein Kartenzeichen. Im Auto zeigt sie die Straßenkarte aus der Kartenquelle, die du in Panoptes gewählt hast. Ohne gewählte Quelle bleibt es auch dort beim Zeichen.",
         "beispiele_h": "Beispiel-Designs zum Herunterladen",
+        "gruppe_eigen": "Beispiele", "gruppe_f2": "Vorlagen (laufen mit Panoptes 0.1.43.29)", "gruppe_f3": "Vorlagen mit neuen Elementen (Format 3)",
+        "vorlagen_nb": "Die Vorlagen-Sammlung ist eigene Gestaltung für Panoptes. Jede Vorlage gibt es zweimal: einmal für das heutige Panoptes und einmal mit den neuen Elementen (Format 3), die erst eine kommende Panoptes-Version laden kann.",
         "beispiele": {"graz-klassik": ("Graz klassisch", "Dunkel, Leistung links, Tempo rechts, Navi und Reichweite in der Mitte."),
                       "stadt-hell": ("Stadt hell", "Hell für Sonne: großes Tempo mit Limit, Verbrauch, Reifen und Medien."),
                       "nacht-ruhig": ("Nacht ruhig", "Schwarz mit gedämpftem Bernstein, nur das Nötigste."),
@@ -2466,6 +2468,8 @@ DZ = {
                    "Below the preview you always see what the Panoptes check would change when loading."],
         "karte_nb": "Here the map only shows a map symbol. In the car it shows the street map from the map source you chose in Panoptes. Without a chosen source it stays a symbol there too.",
         "beispiele_h": "Sample designs to download",
+        "gruppe_eigen": "Samples", "gruppe_f2": "Templates (work with Panoptes 0.1.43.29)", "gruppe_f3": "Templates with new elements (format 3)",
+        "vorlagen_nb": "The template collection is designed for Panoptes. Each template comes twice: once for today's Panoptes and once with the new elements (format 3), which only an upcoming Panoptes version can load.",
         "beispiele": {"graz-klassik": ("Graz classic", "Dark, power on the left, speed on the right, navigation and range in the middle."),
                       "stadt-hell": ("City light", "Light for sunshine: large speed with limit, consumption, tyres and media."),
                       "nacht-ruhig": ("Calm night", "Black with muted amber, only the essentials."),
@@ -2479,6 +2483,20 @@ DZ = {
         "laden": "Download",
     },
 }
+
+
+def designer_vorlagen(t):
+    """Alle Vorlagen: eigene Beispiele, dann die Sammlung der Vorlagen-Sitzung (designer_test/vorlagen.json). (name, titel, text, gruppe)"""
+    import json
+    g = DZ[t["lang"]]
+    o = [(n, g["beispiele"][n][0], g["beispiele"][n][1], g["gruppe_eigen"]) for n in DESIGNER_BEISPIELE]
+    datei = os.path.join(HIER, "designer_test", "vorlagen.json")
+    if os.path.exists(datei):
+        de = t["lang"] == "de"
+        for v in json.load(open(datei, encoding="utf-8")):
+            o.append((v["name"], v["de"] if de else v["en"], v["text_de"] if de else v["text_en"],
+                      g["gruppe_f3"] if v["format"] == 3 else g["gruppe_f2"]))
+    return o
 
 
 def designer_v(datei):
@@ -2504,21 +2522,28 @@ def designer_seite(t):
              % (g["ins_auto_h"], "".join("<li>%s</li>" % x for x in g["ins_auto"]), g["ins_auto_nb"]))
     o.append('  <h2 id="kann">%s</h2>\n  <ul class="liste">%s</ul>' % (g["kann_h"], "".join("<li>%s</li>" % x for x in g["kann"])))
     o.append('  <h2 id="regeln">%s</h2>\n  <ul class="liste">%s</ul>' % (g["regeln_h"], "".join("<li>%s</li>" % x for x in g["regeln"])))
-    o.append('  <h2 id="beispiele">%s</h2>\n  <ul class="dz-beispiele">' % g["beispiele_h"])
-    for n in DESIGNER_BEISPIELE:
-        titel, text = g["beispiele"][n]
-        o.append('    <li><b>%s</b><br><span class="dz-klein">%s</span><br><a href="/panoptes/designer/beispiele/%s.json" download="%s.json">%s (.json)</a></li>'
-                 % (html.escape(titel), html.escape(text), n, n, g["laden"]))
-    o.append('  </ul>')
+    o.append('  <h2 id="beispiele">%s</h2>' % g["beispiele_h"])
+    alle = designer_vorlagen(t)
+    for gruppe in (g["gruppe_eigen"], g["gruppe_f2"], g["gruppe_f3"]):
+        teil = [x for x in alle if x[3] == gruppe]
+        if not teil:
+            continue
+        o.append('  <h3>%s</h3>\n  <ul class="dz-beispiele">' % html.escape(gruppe))
+        for n, titel, text, _ in teil:
+            o.append('    <li><b>%s</b><br><span class="dz-klein">%s</span><br><a href="/panoptes/designer/beispiele/%s.json" download="%s.json">%s (.json)</a></li>'
+                     % (html.escape(titel), html.escape(text), n, n, g["laden"]))
+        o.append('  </ul>')
+    o.append('  <p class="dz-klein">%s</p>' % g["vorlagen_nb"])
     o.append('  <h2 id="format">%s</h2>\n  <p>%s</p>' % (g["format_h"], g["format"]))
     o.append('  <pre class="dz-code">{\n "format": "panoptes-tacho-design",\n "version": 2,\n "basis": "klar",\n'
              ' "hintergrund": { "art": "farbe", "farbe": "#0E1620", "farbe2": "#05090D", "richtung": "senkrecht" },\n'
              ' "elemente": [\n  { "typ": "zahl", "wert": "tempo", "x": 370, "y": 150, "b": 260, "h": 150,\n'
              '    "farbe": "#FFFFFF", "schrift": "schmal", "ausrichtung": "mitte" }\n ]\n}</pre>')
     o.append('  <h2 id="privat">%s</h2>\n  <p>%s</p>' % (g["privat_h"], g["privat"]))
-    for n in DESIGNER_BEISPIELE:
+    for n, titel, _, gruppe in alle:
         text = open(os.path.join(DESIGNER_ORDNER, "beispiele", n + ".json"), encoding="utf-8").read().strip()
-        o.append('<script type="application/json" data-beispiel="%s">%s</script>' % (n, text.replace("</", "<\\/")))
+        o.append('<script type="application/json" data-beispiel="%s" data-name="%s" data-gruppe="%s">%s</script>'
+                 % (n, html.escape(titel), html.escape(gruppe), text.replace("</", "<\\/")))
     for js in ("tacho-designs.js", "designer-kern.js", "tacho-teilen.js", "qr.js", "designer.js"):
         o.append('<script src="/panoptes/designer/%s?v=%s"></script>' % (js, designer_v(js)))
     o.append(fuss(t, andere))

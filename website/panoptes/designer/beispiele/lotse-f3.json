@@ -1,0 +1,152 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 3,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "farbe",
+  "farbe": "#0A0F14",
+  "farbe2": "#0A0F14",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "flaeche",
+   "x": 310,
+   "y": 10,
+   "b": 380,
+   "h": 345,
+   "farbe": "#111A24",
+   "ecken": 18,
+   "rand": 2,
+   "randfarbe": "#3A4A5A"
+  },
+  {
+   "typ": "linie",
+   "x": 0,
+   "y": 270,
+   "b": 300,
+   "h": 4,
+   "farbe": "#1E2A36",
+   "dicke": 2
+  },
+  {
+   "typ": "modus",
+   "x": 20,
+   "y": 14,
+   "b": 200,
+   "h": 40,
+   "farbe": "#C8D2DC",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "tempo",
+   "x": 20,
+   "y": 60,
+   "b": 280,
+   "h": 200,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "limit",
+   "x": 95,
+   "y": 280,
+   "b": 130,
+   "h": 130,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "navi",
+   "x": 320,
+   "y": 16,
+   "b": 360,
+   "h": 330,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "karte",
+   "x": 704,
+   "y": 24,
+   "b": 276,
+   "h": 250,
+   "farbe": "#FFFFFF",
+   "blick": "fahrt",
+   "rahmen": 3,
+   "akzent": "#FFC24A"
+  },
+  {
+   "typ": "symbol",
+   "x": 704,
+   "y": 290,
+   "b": 34,
+   "h": 34,
+   "farbe": "#C8D2DC",
+   "zeichen": "akku",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#C8D2DC"
+  },
+  {
+   "typ": "segmente",
+   "wert": "akku",
+   "x": 746,
+   "y": 298,
+   "b": 234,
+   "h": 20,
+   "farbe": "#3A4656",
+   "min": 0,
+   "max": 100,
+   "anzahl": 10,
+   "richtung": "waagrecht",
+   "luecke": 30,
+   "akzent": "#FFC24A"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akku",
+   "x": 704,
+   "y": 330,
+   "b": 130,
+   "h": 50,
+   "farbe": "#C8D2DC",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 840,
+   "y": 330,
+   "b": 140,
+   "h": 50,
+   "farbe": "#C8D2DC",
+   "schrift": "schmal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "gang",
+   "x": 400,
+   "y": 366,
+   "b": 200,
+   "h": 70,
+   "farbe": "#FFC24A",
+   "schrift": "schmal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "uhr",
+   "x": 704,
+   "y": 390,
+   "b": 276,
+   "h": 50,
+   "farbe": "#C8D2DC",
+   "schrift": "schmal",
+   "ausrichtung": "rechts"
+  }
+ ]
+}

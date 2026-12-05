@@ -1,0 +1,271 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 3,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "verlauf",
+  "farbe": "#111A28",
+  "farbe2": "#070B12",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "verlauf",
+   "x": 0,
+   "y": 0,
+   "b": 1000,
+   "h": 72,
+   "farbe": "#1A2638",
+   "farbe2": "#111A28",
+   "richtung": "senkrecht"
+  },
+  {
+   "typ": "linie",
+   "x": 0,
+   "y": 70,
+   "b": 1000,
+   "h": 4,
+   "farbe": "#2A3C55",
+   "dicke": 2
+  },
+  {
+   "typ": "flaeche",
+   "x": 24,
+   "y": 80,
+   "b": 260,
+   "h": 260,
+   "farbe": "#0C1320",
+   "ecken": 100
+  },
+  {
+   "typ": "ring",
+   "x": 24,
+   "y": 80,
+   "b": 260,
+   "h": 260,
+   "farbe": "#2F4766",
+   "dicke": 3
+  },
+  {
+   "typ": "flaeche",
+   "x": 700,
+   "y": 80,
+   "b": 290,
+   "h": 190,
+   "farbe": "#0E1626",
+   "ecken": 14,
+   "rand": 2,
+   "randfarbe": "#2F4766"
+  },
+  {
+   "typ": "linie",
+   "x": 24,
+   "y": 340,
+   "b": 952,
+   "h": 4,
+   "farbe": "#22324A",
+   "dicke": 2
+  },
+  {
+   "typ": "symbol",
+   "x": 24,
+   "y": 22,
+   "b": 32,
+   "h": 32,
+   "farbe": "#C3D0E0",
+   "zeichen": "uhr",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#C3D0E0"
+  },
+  {
+   "typ": "uhr",
+   "x": 62,
+   "y": 14,
+   "b": 170,
+   "h": 50,
+   "farbe": "#C3D0E0",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "gang",
+   "x": 440,
+   "y": 14,
+   "b": 100,
+   "h": 50,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "modus",
+   "x": 550,
+   "y": 22,
+   "b": 140,
+   "h": 34,
+   "farbe": "#6FD3FF",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "symbol",
+   "x": 760,
+   "y": 22,
+   "b": 32,
+   "h": 32,
+   "farbe": "#C3D0E0",
+   "zeichen": "thermometer",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#C3D0E0"
+  },
+  {
+   "typ": "zahl",
+   "wert": "aussen",
+   "x": 800,
+   "y": 14,
+   "b": 176,
+   "h": 50,
+   "farbe": "#C3D0E0",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "rund",
+   "wert": "akku",
+   "x": 24,
+   "y": 80,
+   "b": 260,
+   "h": 260,
+   "farbe": "#EAF0F8",
+   "form": "ring",
+   "min": 0,
+   "max": 100,
+   "drehung": 0,
+   "akzent": "#3DD6A0",
+   "schrift": "normal",
+   "zahlen": true,
+   "akzent2": "#6FD3FF"
+  },
+  {
+   "typ": "zahl",
+   "wert": "tempo",
+   "x": 310,
+   "y": 78,
+   "b": 380,
+   "h": 210,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "text",
+   "x": 310,
+   "y": 300,
+   "b": 160,
+   "h": 28,
+   "farbe": "#9FD8FF",
+   "wort": "reichweite",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 480,
+   "y": 288,
+   "b": 210,
+   "h": 50,
+   "farbe": "#9FD8FF",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "limit",
+   "x": 710,
+   "y": 92,
+   "b": 110,
+   "h": 110,
+   "farbe": "#FFFFFF",
+   "schrift": "normal"
+  },
+  {
+   "typ": "navi",
+   "x": 830,
+   "y": 86,
+   "b": 150,
+   "h": 176,
+   "farbe": "#FFFFFF",
+   "schrift": "normal"
+  },
+  {
+   "typ": "symbol",
+   "x": 24,
+   "y": 372,
+   "b": 40,
+   "h": 40,
+   "farbe": "#5EE3A1",
+   "zeichen": "blatt",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#5EE3A1"
+  },
+  {
+   "typ": "verbrauch",
+   "x": 70,
+   "y": 350,
+   "b": 250,
+   "h": 96,
+   "farbe": "#C3D0E0",
+   "schrift": "normal",
+   "ausrichtung": "mitte",
+   "art": "gleitend"
+  },
+  {
+   "typ": "symbol",
+   "x": 360,
+   "y": 372,
+   "b": 40,
+   "h": 40,
+   "farbe": "#C3D0E0",
+   "zeichen": "akkutemp",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#C3D0E0"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akkutemp",
+   "x": 405,
+   "y": 362,
+   "b": 160,
+   "h": 60,
+   "farbe": "#C3D0E0",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "text",
+   "x": 700,
+   "y": 358,
+   "b": 276,
+   "h": 24,
+   "farbe": "#A9B6C6",
+   "wort": "kmstand",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "zahl",
+   "wert": "kmstand",
+   "x": 700,
+   "y": 388,
+   "b": 276,
+   "h": 48,
+   "farbe": "#A9B6C6",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  }
+ ]
+}

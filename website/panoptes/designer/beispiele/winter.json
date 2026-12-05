@@ -1,0 +1,155 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 2,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "verlauf",
+  "farbe": "#0F2436",
+  "farbe2": "#071420",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "flaeche",
+   "x": 14,
+   "y": 140,
+   "b": 290,
+   "h": 300,
+   "farbe": "#2E5878",
+   "ecken": 16
+  },
+  {
+   "typ": "flaeche",
+   "x": 16,
+   "y": 142,
+   "b": 286,
+   "h": 296,
+   "farbe": "#0D2032",
+   "ecken": 16
+  },
+  {
+   "typ": "flaeche",
+   "x": 310,
+   "y": 280,
+   "b": 380,
+   "h": 160,
+   "farbe": "#2E5878",
+   "ecken": 16
+  },
+  {
+   "typ": "flaeche",
+   "x": 312,
+   "y": 282,
+   "b": 376,
+   "h": 156,
+   "farbe": "#0D2032",
+   "ecken": 16
+  },
+  {
+   "typ": "flaeche",
+   "x": 716,
+   "y": 24,
+   "b": 260,
+   "h": 260,
+   "farbe": "#0A1B2A",
+   "ecken": 100
+  },
+  {
+   "typ": "ring",
+   "x": 716,
+   "y": 24,
+   "b": 260,
+   "h": 260,
+   "farbe": "#3B6E94",
+   "dicke": 3
+  },
+  {
+   "typ": "zahl",
+   "wert": "aussen",
+   "x": 24,
+   "y": 16,
+   "b": 260,
+   "h": 110,
+   "farbe": "#BFE6FF",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "reifen",
+   "x": 24,
+   "y": 150,
+   "b": 270,
+   "h": 284,
+   "farbe": "#E6F4FF",
+   "schrift": "normal"
+  },
+  {
+   "typ": "zahl",
+   "wert": "tempo",
+   "x": 320,
+   "y": 62,
+   "b": 360,
+   "h": 210,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "gang",
+   "x": 450,
+   "y": 14,
+   "b": 100,
+   "h": 40,
+   "farbe": "#BFE6FF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "verbrauch",
+   "x": 320,
+   "y": 290,
+   "b": 360,
+   "h": 146,
+   "farbe": "#CFE9FF",
+   "schrift": "normal",
+   "ausrichtung": "mitte",
+   "art": "gleitend"
+  },
+  {
+   "typ": "rund",
+   "wert": "akku",
+   "x": 716,
+   "y": 24,
+   "b": 260,
+   "h": 260,
+   "farbe": "#EAF6FF",
+   "form": "ring",
+   "min": 0,
+   "max": 100,
+   "drehung": 0,
+   "akzent": "#7FD4FF",
+   "schrift": "normal"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 706,
+   "y": 300,
+   "b": 280,
+   "h": 100,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "uhr",
+   "x": 776,
+   "y": 400,
+   "b": 200,
+   "h": 44,
+   "farbe": "#BFE6FF",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  }
+ ]
+}

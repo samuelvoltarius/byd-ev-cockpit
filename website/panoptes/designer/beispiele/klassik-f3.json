@@ -1,0 +1,223 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 3,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "verlauf",
+  "farbe": "#1C1A17",
+  "farbe2": "#0B0B0A",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "verlauf",
+   "x": 0,
+   "y": 0,
+   "b": 1000,
+   "h": 70,
+   "farbe": "#26231F",
+   "farbe2": "#1C1A17",
+   "richtung": "senkrecht"
+  },
+  {
+   "typ": "flaeche",
+   "x": 20,
+   "y": 85,
+   "b": 285,
+   "h": 285,
+   "farbe": "#151412",
+   "ecken": 100
+  },
+  {
+   "typ": "ring",
+   "x": 20,
+   "y": 85,
+   "b": 285,
+   "h": 285,
+   "farbe": "#5E574E",
+   "dicke": 5
+  },
+  {
+   "typ": "flaeche",
+   "x": 315,
+   "y": 20,
+   "b": 370,
+   "h": 370,
+   "farbe": "#151412",
+   "ecken": 100
+  },
+  {
+   "typ": "ring",
+   "x": 315,
+   "y": 20,
+   "b": 370,
+   "h": 370,
+   "farbe": "#6E665B",
+   "dicke": 6
+  },
+  {
+   "typ": "flaeche",
+   "x": 690,
+   "y": 95,
+   "b": 270,
+   "h": 270,
+   "farbe": "#151412",
+   "ecken": 100
+  },
+  {
+   "typ": "ring",
+   "x": 690,
+   "y": 95,
+   "b": 270,
+   "h": 270,
+   "farbe": "#5E574E",
+   "dicke": 5
+  },
+  {
+   "typ": "linie",
+   "x": 30,
+   "y": 384,
+   "b": 940,
+   "h": 6,
+   "farbe": "#2E2A25",
+   "dicke": 2
+  },
+  {
+   "typ": "rund",
+   "wert": "leistung",
+   "x": 20,
+   "y": 85,
+   "b": 285,
+   "h": 285,
+   "farbe": "#EDE6D6",
+   "form": "nadel",
+   "min": -40,
+   "max": 160,
+   "drehung": 0,
+   "akzent": "#E8792B",
+   "schrift": "normal",
+   "zahlen": true,
+   "zone": 120,
+   "zonenfarbe": "#F0603A"
+  },
+  {
+   "typ": "rund",
+   "wert": "tempo",
+   "x": 315,
+   "y": 20,
+   "b": 370,
+   "h": 370,
+   "farbe": "#F7F1E5",
+   "form": "nadel",
+   "min": 0,
+   "max": 200,
+   "drehung": 0,
+   "akzent": "#E8792B",
+   "schrift": "normal",
+   "zahlen": true,
+   "zone": 130,
+   "zonenfarbe": "#F0603A"
+  },
+  {
+   "typ": "rund",
+   "wert": "akku",
+   "x": 690,
+   "y": 95,
+   "b": 270,
+   "h": 270,
+   "farbe": "#EDE6D6",
+   "form": "nadel",
+   "min": 0,
+   "max": 100,
+   "drehung": 0,
+   "akzent": "#7FC8A9",
+   "schrift": "normal",
+   "zahlen": true
+  },
+  {
+   "typ": "uhr",
+   "x": 30,
+   "y": 14,
+   "b": 170,
+   "h": 48,
+   "farbe": "#D2CABB",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "aussen",
+   "x": 800,
+   "y": 14,
+   "b": 170,
+   "h": 48,
+   "farbe": "#D2CABB",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "text",
+   "x": 30,
+   "y": 404,
+   "b": 120,
+   "h": 26,
+   "farbe": "#A9A194",
+   "wort": "reichweite",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 162,
+   "y": 394,
+   "b": 140,
+   "h": 50,
+   "farbe": "#E2DACB",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "gang",
+   "x": 440,
+   "y": 394,
+   "b": 120,
+   "h": 52,
+   "farbe": "#F0A060",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "modus",
+   "x": 575,
+   "y": 404,
+   "b": 120,
+   "h": 30,
+   "farbe": "#A9A194",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "text",
+   "x": 700,
+   "y": 404,
+   "b": 100,
+   "h": 26,
+   "farbe": "#A9A194",
+   "wort": "kmstand",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "zahl",
+   "wert": "kmstand",
+   "x": 805,
+   "y": 394,
+   "b": 165,
+   "h": 50,
+   "farbe": "#C9C1B2",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  }
+ ]
+}

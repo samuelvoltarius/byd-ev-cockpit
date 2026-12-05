@@ -1,0 +1,194 @@
+[
+ {
+  "name": "klassik",
+  "format": 2,
+  "de": "Klassisch",
+  "en": "Classic",
+  "text_de": "Drei Rundinstrumente mit Nadel, Tempo groß in der Mitte, warmes Licht.",
+  "text_en": "Three needle dials, large speed in the middle, warm light."
+ },
+ {
+  "name": "klassik-f3",
+  "format": 3,
+  "de": "Klassisch",
+  "en": "Classic",
+  "text_de": "Drei Rundinstrumente mit Nadel, Tempo groß in der Mitte, warmes Licht.",
+  "text_en": "Three needle dials, large speed in the middle, warm light."
+ },
+ {
+  "name": "sprint",
+  "format": 2,
+  "de": "Sprint",
+  "en": "Sprint",
+  "text_de": "Roter Segmentring, Leistung und Akku als hohe Säulen, Gang groß.",
+  "text_en": "Red segment ring, power and battery as tall columns, large gear."
+ },
+ {
+  "name": "sprint-f3",
+  "format": 3,
+  "de": "Sprint",
+  "en": "Sprint",
+  "text_de": "Roter Segmentring, Leistung und Akku als hohe Säulen, Gang groß.",
+  "text_en": "Red segment ring, power and battery as tall columns, large gear."
+ },
+ {
+  "name": "mitternacht",
+  "format": 2,
+  "de": "Mitternacht",
+  "en": "Midnight",
+  "text_de": "Fast nur das Tempo, gedämpftes Bernstein auf Schwarz, ruhig für die Nacht.",
+  "text_en": "Almost only the speed, muted amber on black, calm at night."
+ },
+ {
+  "name": "mitternacht-f3",
+  "format": 3,
+  "de": "Mitternacht",
+  "en": "Midnight",
+  "text_de": "Fast nur das Tempo, gedämpftes Bernstein auf Schwarz, ruhig für die Nacht.",
+  "text_en": "Almost only the speed, muted amber on black, calm at night."
+ },
+ {
+  "name": "effizienz",
+  "format": 2,
+  "de": "Effizienz",
+  "en": "Efficiency",
+  "text_de": "Verbrauch groß, Leistungsband mit Rekuperation, Reichweite im Blick.",
+  "text_en": "Large consumption, power band with regeneration, range in view."
+ },
+ {
+  "name": "effizienz-f3",
+  "format": 3,
+  "de": "Effizienz",
+  "en": "Efficiency",
+  "text_de": "Verbrauch groß, Leistungsband mit Rekuperation, Reichweite im Blick.",
+  "text_en": "Large consumption, power band with regeneration, range in view."
+ },
+ {
+  "name": "kartenblick",
+  "format": 2,
+  "de": "Kartenblick",
+  "en": "Map view",
+  "text_de": "Straßenkarte fast über die ganze Fläche, Tempo und Abbiegepfeil links.",
+  "text_en": "Road map across almost the whole area, speed and turn arrow on the left."
+ },
+ {
+  "name": "kartenblick-f3",
+  "format": 3,
+  "de": "Kartenblick",
+  "en": "Map view",
+  "text_de": "Straßenkarte fast über die ganze Fläche, Tempo und Abbiegepfeil links.",
+  "text_en": "Road map across almost the whole area, speed and turn arrow on the left."
+ },
+ {
+  "name": "reise",
+  "format": 2,
+  "de": "Reise",
+  "en": "Road trip",
+  "text_de": "Für die Langstrecke: Akkuring, Reichweite, Verbrauch der letzten 10 km, Limit, Pfeil.",
+  "text_en": "For long trips: battery ring, range, consumption of the last 10 km, limit, arrow."
+ },
+ {
+  "name": "reise-f3",
+  "format": 3,
+  "de": "Reise",
+  "en": "Road trip",
+  "text_de": "Für die Langstrecke: Akkuring, Reichweite, Verbrauch der letzten 10 km, Limit, Pfeil.",
+  "text_en": "For long trips: battery ring, range, consumption of the last 10 km, limit, arrow."
+ },
+ {
+  "name": "lcd",
+  "format": 2,
+  "de": "Retro-LCD",
+  "en": "Retro LCD",
+  "text_de": "Helle Flüssigkristall-Fläche mit dunklen Ziffern, gut lesbar bei Sonne.",
+  "text_en": "Light liquid-crystal look with dark digits, easy to read in sunlight."
+ },
+ {
+  "name": "lcd-f3",
+  "format": 3,
+  "de": "Retro-LCD",
+  "en": "Retro LCD",
+  "text_de": "Helle Flüssigkristall-Fläche mit dunklen Ziffern, gut lesbar bei Sonne.",
+  "text_en": "Light liquid-crystal look with dark digits, easy to read in sunlight."
+ },
+ {
+  "name": "familie",
+  "format": 2,
+  "de": "Familie",
+  "en": "Family",
+  "text_de": "Große, freundliche Karten mit runden Ecken, wenige Werte, sehr gut lesbar.",
+  "text_en": "Large friendly cards with round corners, few values, very easy to read."
+ },
+ {
+  "name": "familie-f3",
+  "format": 3,
+  "de": "Familie",
+  "en": "Family",
+  "text_de": "Große, freundliche Karten mit runden Ecken, wenige Werte, sehr gut lesbar.",
+  "text_en": "Large friendly cards with round corners, few values, very easy to read."
+ },
+ {
+  "name": "deutlich",
+  "format": 2,
+  "de": "Deutlich",
+  "en": "Bold & clear",
+  "text_de": "Gelb auf Schwarz, breite Schrift, Tempo riesig, Limit gut sichtbar.",
+  "text_en": "Yellow on black, wide font, huge speed, clearly visible limit."
+ },
+ {
+  "name": "deutlich-f3",
+  "format": 3,
+  "de": "Deutlich",
+  "en": "Bold & clear",
+  "text_de": "Gelb auf Schwarz, breite Schrift, Tempo riesig, Limit gut sichtbar.",
+  "text_en": "Yellow on black, wide font, huge speed, clearly visible limit."
+ },
+ {
+  "name": "winter",
+  "format": 2,
+  "de": "Winter",
+  "en": "Winter",
+  "text_de": "Außentemperatur, Reifendruck, Akku und Reichweite im Blick, kühles Blau.",
+  "text_en": "Outside temperature, tyre pressure, battery and range in view, cool blue."
+ },
+ {
+  "name": "winter-f3",
+  "format": 3,
+  "de": "Winter",
+  "en": "Winter",
+  "text_de": "Außentemperatur, Reifendruck, Akku und Reichweite im Blick, kühles Blau.",
+  "text_en": "Outside temperature, tyre pressure, battery and range in view, cool blue."
+ },
+ {
+  "name": "ladestand",
+  "format": 2,
+  "de": "Ladestand",
+  "en": "Charge level",
+  "text_de": "Akku als großer Ring, Ladeleistung und Reichweite daneben, Tempo bleibt groß.",
+  "text_en": "Battery as a large ring, charging power and range beside it, speed stays large."
+ },
+ {
+  "name": "ladestand-f3",
+  "format": 3,
+  "de": "Ladestand",
+  "en": "Charge level",
+  "text_de": "Akku als großer Ring, Ladeleistung und Reichweite daneben, Tempo bleibt groß.",
+  "text_en": "Battery as a large ring, charging power and range beside it, speed stays large."
+ },
+ {
+  "name": "lotse",
+  "format": 2,
+  "de": "Lotse",
+  "en": "Navigator",
+  "text_de": "Großer Abbiegepfeil in der Mitte, kleine Karte rechts, Tempo und Limit links.",
+  "text_en": "Large turn arrow in the middle, small map on the right, speed and limit on the left."
+ },
+ {
+  "name": "lotse-f3",
+  "format": 3,
+  "de": "Lotse",
+  "en": "Navigator",
+  "text_de": "Großer Abbiegepfeil in der Mitte, kleine Karte rechts, Tempo und Limit links.",
+  "text_en": "Large turn arrow in the middle, small map on the right, speed and limit on the left."
+ }
+]

@@ -264,7 +264,10 @@
     Array.prototype.forEach.call(document.querySelectorAll('script[type="application/json"][data-beispiel]'), function (s) {
         var n = s.getAttribute('data-beispiel');
         BEISPIELE[n] = s.textContent;
-        vorlageWahl.appendChild(el('option', { value: n, text: tx.beispiele[n] || n }));
+        var gr = s.getAttribute('data-gruppe') || '', ziel = null;
+        Array.prototype.forEach.call(vorlageWahl.querySelectorAll('optgroup'), function (o) { if (o.label === gr) ziel = o; });
+        if (gr && !ziel) { ziel = el('optgroup', { label: gr }); vorlageWahl.appendChild(ziel); }
+        (ziel || vorlageWahl).appendChild(el('option', { value: n, text: s.getAttribute('data-name') || tx.beispiele[n] || n }));
     });
     var dateiEingabe = el('input', { type: 'file', accept: '.json,application/json', hidden: '', onchange: function () { dateiLaden(dateiEingabe.files[0]); dateiEingabe.value = ''; } });
     var dateiTeil = el('section', { klasse: 'dz-teil dz-datei' }, [
@@ -689,7 +692,7 @@
         var n = vorlageWahl.value;
         if (!n) { laden(K.leer(), tx.geladen); return; }
         var g = K.dateiPruefen(BEISPIELE[n]);
-        if (g) laden(g.eigen, tx.geladen + ' ' + (tx.beispiele[n] || n));
+        if (g) laden(g.eigen, tx.geladen + ' ' + (vorlageWahl.options[vorlageWahl.selectedIndex].text || n));
     }
     function dateiLaden(f) {
         if (!f) return;

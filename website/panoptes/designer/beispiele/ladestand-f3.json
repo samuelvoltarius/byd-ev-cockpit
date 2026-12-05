@@ -1,0 +1,223 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 3,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "verlauf",
+  "farbe": "#0F1B13",
+  "farbe2": "#07100A",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "flaeche",
+   "x": 300,
+   "y": 20,
+   "b": 410,
+   "h": 410,
+   "farbe": "#0B160E",
+   "ecken": 100
+  },
+  {
+   "typ": "ring",
+   "x": 300,
+   "y": 20,
+   "b": 410,
+   "h": 410,
+   "farbe": "#2C5A3A",
+   "dicke": 4
+  },
+  {
+   "typ": "flaeche",
+   "x": 14,
+   "y": 30,
+   "b": 280,
+   "h": 400,
+   "farbe": "#0C1810",
+   "ecken": 14,
+   "rand": 2,
+   "randfarbe": "#2F6A44"
+  },
+  {
+   "typ": "flaeche",
+   "x": 706,
+   "y": 30,
+   "b": 280,
+   "h": 400,
+   "farbe": "#0C1810",
+   "ecken": 14,
+   "rand": 2,
+   "randfarbe": "#2F6A44"
+  },
+  {
+   "typ": "rund",
+   "wert": "akku",
+   "x": 300,
+   "y": 20,
+   "b": 410,
+   "h": 410,
+   "farbe": "#FFFFFF",
+   "form": "ring",
+   "min": 0,
+   "max": 100,
+   "drehung": 0,
+   "akzent": "#E0E84B",
+   "schrift": "normal",
+   "zahlen": true,
+   "akzent2": "#4BE38A"
+  },
+  {
+   "typ": "symbol",
+   "x": 30,
+   "y": 44,
+   "b": 44,
+   "h": 44,
+   "farbe": "#A8F0C4",
+   "zeichen": "stecker",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#A8F0C4"
+  },
+  {
+   "typ": "text",
+   "x": 84,
+   "y": 52,
+   "b": 200,
+   "h": 28,
+   "farbe": "#A8F0C4",
+   "wort": "laden",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "leistung",
+   "x": 30,
+   "y": 92,
+   "b": 250,
+   "h": 92,
+   "farbe": "#A8F0C4",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "text",
+   "x": 30,
+   "y": 200,
+   "b": 250,
+   "h": 26,
+   "farbe": "#D8EEDF",
+   "wort": "reichweite",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 30,
+   "y": 228,
+   "b": 250,
+   "h": 90,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "symbol",
+   "x": 30,
+   "y": 336,
+   "b": 40,
+   "h": 40,
+   "farbe": "#D8EEDF",
+   "zeichen": "akkutemp",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#D8EEDF"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akkutemp",
+   "x": 76,
+   "y": 328,
+   "b": 204,
+   "h": 52,
+   "farbe": "#D8EEDF",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "kmstand",
+   "x": 30,
+   "y": 388,
+   "b": 250,
+   "h": 36,
+   "farbe": "#B5CDBD",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "tempo",
+   "x": 716,
+   "y": 40,
+   "b": 260,
+   "h": 172,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "gang",
+   "x": 720,
+   "y": 222,
+   "b": 100,
+   "h": 60,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "uhr",
+   "x": 820,
+   "y": 222,
+   "b": 156,
+   "h": 60,
+   "farbe": "#E2F2E8",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "text",
+   "x": 720,
+   "y": 302,
+   "b": 150,
+   "h": 26,
+   "farbe": "#B5CDBD",
+   "wort": "aussen",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "aussen",
+   "x": 716,
+   "y": 330,
+   "b": 260,
+   "h": 56,
+   "farbe": "#E2F2E8",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "modus",
+   "x": 716,
+   "y": 390,
+   "b": 260,
+   "h": 36,
+   "farbe": "#B5CDBD",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  }
+ ]
+}

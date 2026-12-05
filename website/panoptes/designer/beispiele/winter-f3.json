@@ -1,0 +1,225 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 3,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "verlauf",
+  "farbe": "#0F2436",
+  "farbe2": "#071420",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "flaeche",
+   "x": 14,
+   "y": 140,
+   "b": 290,
+   "h": 300,
+   "farbe": "#0D2032",
+   "ecken": 16,
+   "rand": 2,
+   "randfarbe": "#3B6E94"
+  },
+  {
+   "typ": "flaeche",
+   "x": 310,
+   "y": 280,
+   "b": 380,
+   "h": 160,
+   "farbe": "#0D2032",
+   "ecken": 16,
+   "rand": 2,
+   "randfarbe": "#3B6E94"
+  },
+  {
+   "typ": "flaeche",
+   "x": 716,
+   "y": 24,
+   "b": 260,
+   "h": 260,
+   "farbe": "#0A1B2A",
+   "ecken": 100
+  },
+  {
+   "typ": "ring",
+   "x": 716,
+   "y": 24,
+   "b": 260,
+   "h": 260,
+   "farbe": "#3B6E94",
+   "dicke": 3
+  },
+  {
+   "typ": "symbol",
+   "x": 24,
+   "y": 32,
+   "b": 56,
+   "h": 56,
+   "farbe": "#BFE6FF",
+   "zeichen": "thermometer",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#BFE6FF"
+  },
+  {
+   "typ": "zahl",
+   "wert": "aussen",
+   "x": 86,
+   "y": 16,
+   "b": 214,
+   "h": 106,
+   "farbe": "#BFE6FF",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "text",
+   "x": 24,
+   "y": 150,
+   "b": 270,
+   "h": 26,
+   "farbe": "#BFE6FF",
+   "wort": "reifendruck",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "reifen",
+   "x": 24,
+   "y": 178,
+   "b": 270,
+   "h": 256,
+   "farbe": "#E6F4FF",
+   "schrift": "normal"
+  },
+  {
+   "typ": "gang",
+   "x": 450,
+   "y": 14,
+   "b": 100,
+   "h": 40,
+   "farbe": "#BFE6FF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "zahl",
+   "wert": "tempo",
+   "x": 320,
+   "y": 62,
+   "b": 360,
+   "h": 210,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "symbol",
+   "x": 326,
+   "y": 292,
+   "b": 40,
+   "h": 40,
+   "farbe": "#BFE6FF",
+   "zeichen": "akkutemp",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#BFE6FF"
+  },
+  {
+   "typ": "text",
+   "x": 372,
+   "y": 298,
+   "b": 300,
+   "h": 26,
+   "farbe": "#BFE6FF",
+   "wort": "akkutemp",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "segmente",
+   "wert": "akkutemp",
+   "x": 326,
+   "y": 338,
+   "b": 348,
+   "h": 22,
+   "farbe": "#2E5070",
+   "min": -20,
+   "max": 60,
+   "anzahl": 16,
+   "richtung": "waagrecht",
+   "luecke": 30,
+   "akzent": "#7FD4FF",
+   "akzent2": "#FFB86B"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akkutemp",
+   "x": 326,
+   "y": 372,
+   "b": 170,
+   "h": 60,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "modus",
+   "x": 500,
+   "y": 380,
+   "b": 174,
+   "h": 46,
+   "farbe": "#BFE6FF",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "rund",
+   "wert": "akku",
+   "x": 716,
+   "y": 24,
+   "b": 260,
+   "h": 260,
+   "farbe": "#EAF6FF",
+   "form": "ring",
+   "min": 0,
+   "max": 100,
+   "drehung": 0,
+   "akzent": "#7FD4FF",
+   "schrift": "normal",
+   "zahlen": true
+  },
+  {
+   "typ": "text",
+   "x": 706,
+   "y": 294,
+   "b": 280,
+   "h": 26,
+   "farbe": "#BFE6FF",
+   "wort": "reichweite",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 706,
+   "y": 322,
+   "b": 280,
+   "h": 78,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "uhr",
+   "x": 776,
+   "y": 404,
+   "b": 200,
+   "h": 40,
+   "farbe": "#BFE6FF",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  }
+ ]
+}

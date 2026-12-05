@@ -1,0 +1,240 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 3,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "farbe",
+  "farbe": "#0A0A0C",
+  "farbe2": "#0A0A0C",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "flaeche",
+   "x": 0,
+   "y": 0,
+   "b": 1000,
+   "h": 8,
+   "farbe": "#E10600",
+   "ecken": 0
+  },
+  {
+   "typ": "flaeche",
+   "x": 24,
+   "y": 20,
+   "b": 266,
+   "h": 420,
+   "farbe": "#111115",
+   "ecken": 6,
+   "rand": 2,
+   "randfarbe": "#6A140E"
+  },
+  {
+   "typ": "flaeche",
+   "x": 714,
+   "y": 20,
+   "b": 262,
+   "h": 420,
+   "farbe": "#111115",
+   "ecken": 6,
+   "rand": 2,
+   "randfarbe": "#6A140E"
+  },
+  {
+   "typ": "flaeche",
+   "x": 300,
+   "y": 40,
+   "b": 400,
+   "h": 400,
+   "farbe": "#111115",
+   "ecken": 100
+  },
+  {
+   "typ": "ring",
+   "x": 290,
+   "y": 30,
+   "b": 420,
+   "h": 420,
+   "farbe": "#2C2C34",
+   "dicke": 4
+  },
+  {
+   "typ": "rund",
+   "wert": "tempo",
+   "x": 290,
+   "y": 30,
+   "b": 420,
+   "h": 420,
+   "farbe": "#FFFFFF",
+   "form": "ring",
+   "min": 0,
+   "max": 200,
+   "drehung": 0,
+   "akzent": "#FFB020",
+   "schrift": "schmal",
+   "zahlen": true,
+   "zone": 160,
+   "zonenfarbe": "#FF4B3A",
+   "akzent2": "#FF2A1A"
+  },
+  {
+   "typ": "text",
+   "x": 40,
+   "y": 34,
+   "b": 200,
+   "h": 26,
+   "farbe": "#FF8A7A",
+   "wort": "leistung",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "leistung",
+   "x": 40,
+   "y": 64,
+   "b": 234,
+   "h": 96,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "segmente",
+   "wert": "leistung",
+   "x": 40,
+   "y": 170,
+   "b": 234,
+   "h": 40,
+   "farbe": "#3A3A44",
+   "min": 0,
+   "max": 150,
+   "anzahl": 12,
+   "richtung": "waagrecht",
+   "luecke": 30,
+   "akzent": "#FFB020",
+   "akzent2": "#FF3B2A"
+  },
+  {
+   "typ": "text",
+   "x": 40,
+   "y": 236,
+   "b": 200,
+   "h": 26,
+   "farbe": "#FF8A7A",
+   "wort": "reichweite",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 40,
+   "y": 266,
+   "b": 234,
+   "h": 76,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "uhr",
+   "x": 40,
+   "y": 370,
+   "b": 234,
+   "h": 56,
+   "farbe": "#C8C8D0",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "gang",
+   "x": 730,
+   "y": 34,
+   "b": 110,
+   "h": 120,
+   "farbe": "#FFD400",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "modus",
+   "x": 846,
+   "y": 74,
+   "b": 116,
+   "h": 44,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "text",
+   "x": 730,
+   "y": 170,
+   "b": 120,
+   "h": 26,
+   "farbe": "#FF8A7A",
+   "wort": "akku",
+   "schrift": "schmal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akku",
+   "x": 850,
+   "y": 160,
+   "b": 112,
+   "h": 46,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "segmente",
+   "wert": "akku",
+   "x": 730,
+   "y": 214,
+   "b": 232,
+   "h": 30,
+   "farbe": "#3A3A44",
+   "min": 0,
+   "max": 100,
+   "anzahl": 10,
+   "richtung": "waagrecht",
+   "luecke": 30,
+   "akzent": "#34E07A"
+  },
+  {
+   "typ": "limit",
+   "x": 730,
+   "y": 318,
+   "b": 110,
+   "h": 110,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal"
+  },
+  {
+   "typ": "symbol",
+   "x": 850,
+   "y": 270,
+   "b": 40,
+   "h": 40,
+   "farbe": "#FF8A7A",
+   "zeichen": "akkutemp",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#FF8A7A"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akkutemp",
+   "x": 850,
+   "y": 318,
+   "b": 112,
+   "h": 60,
+   "farbe": "#FFFFFF",
+   "schrift": "schmal",
+   "ausrichtung": "rechts"
+  }
+ ]
+}

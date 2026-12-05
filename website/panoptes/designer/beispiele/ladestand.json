@@ -1,0 +1,166 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 2,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "verlauf",
+  "farbe": "#0F1B13",
+  "farbe2": "#07100A",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "flaeche",
+   "x": 300,
+   "y": 20,
+   "b": 410,
+   "h": 410,
+   "farbe": "#0B160E",
+   "ecken": 100
+  },
+  {
+   "typ": "ring",
+   "x": 300,
+   "y": 20,
+   "b": 410,
+   "h": 410,
+   "farbe": "#2C5A3A",
+   "dicke": 4
+  },
+  {
+   "typ": "ring",
+   "x": 340,
+   "y": 60,
+   "b": 330,
+   "h": 330,
+   "farbe": "#17301F",
+   "dicke": 2
+  },
+  {
+   "typ": "flaeche",
+   "x": 14,
+   "y": 30,
+   "b": 280,
+   "h": 400,
+   "farbe": "#25452F",
+   "ecken": 14
+  },
+  {
+   "typ": "flaeche",
+   "x": 16,
+   "y": 32,
+   "b": 276,
+   "h": 396,
+   "farbe": "#0C1810",
+   "ecken": 14
+  },
+  {
+   "typ": "flaeche",
+   "x": 706,
+   "y": 30,
+   "b": 280,
+   "h": 400,
+   "farbe": "#25452F",
+   "ecken": 14
+  },
+  {
+   "typ": "flaeche",
+   "x": 708,
+   "y": 32,
+   "b": 276,
+   "h": 396,
+   "farbe": "#0C1810",
+   "ecken": 14
+  },
+  {
+   "typ": "rund",
+   "wert": "akku",
+   "x": 300,
+   "y": 20,
+   "b": 400,
+   "h": 410,
+   "farbe": "#FFFFFF",
+   "form": "ring",
+   "min": 0,
+   "max": 100,
+   "drehung": 0,
+   "akzent": "#4BE38A",
+   "schrift": "normal"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 24,
+   "y": 40,
+   "b": 260,
+   "h": 120,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "leistung",
+   "x": 24,
+   "y": 180,
+   "b": 260,
+   "h": 100,
+   "farbe": "#A8F0C4",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "gang",
+   "x": 24,
+   "y": 300,
+   "b": 120,
+   "h": 60,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "kmstand",
+   "x": 24,
+   "y": 380,
+   "b": 260,
+   "h": 50,
+   "farbe": "#B5CDBD",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "tempo",
+   "x": 716,
+   "y": 40,
+   "b": 260,
+   "h": 180,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "uhr",
+   "x": 716,
+   "y": 250,
+   "b": 260,
+   "h": 80,
+   "farbe": "#E2F2E8",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "zahl",
+   "wert": "aussen",
+   "x": 716,
+   "y": 350,
+   "b": 260,
+   "h": 70,
+   "farbe": "#B5CDBD",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  }
+ ]
+}

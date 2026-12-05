@@ -1,0 +1,168 @@
+{
+ "format": "panoptes-tacho-design",
+ "version": 3,
+ "basis": "klar",
+ "hintergrund": {
+  "art": "farbe",
+  "farbe": "#13202E",
+  "farbe2": "#13202E",
+  "richtung": "senkrecht"
+ },
+ "elemente": [
+  {
+   "typ": "flaeche",
+   "x": 20,
+   "y": 20,
+   "b": 600,
+   "h": 410,
+   "farbe": "#1F344A",
+   "ecken": 22,
+   "rand": 3,
+   "randfarbe": "#5AA9E6"
+  },
+  {
+   "typ": "flaeche",
+   "x": 640,
+   "y": 20,
+   "b": 340,
+   "h": 200,
+   "farbe": "#1F4A3C",
+   "ecken": 30,
+   "rand": 3,
+   "randfarbe": "#5FD39A"
+  },
+  {
+   "typ": "flaeche",
+   "x": 640,
+   "y": 230,
+   "b": 340,
+   "h": 200,
+   "farbe": "#4A3524",
+   "ecken": 30,
+   "rand": 3,
+   "randfarbe": "#F2A65A"
+  },
+  {
+   "typ": "symbol",
+   "x": 50,
+   "y": 40,
+   "b": 44,
+   "h": 44,
+   "farbe": "#E1EAF2",
+   "zeichen": "tacho",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#E1EAF2"
+  },
+  {
+   "typ": "text",
+   "x": 102,
+   "y": 48,
+   "b": 220,
+   "h": 30,
+   "farbe": "#E1EAF2",
+   "wort": "tempo",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "tempo",
+   "x": 50,
+   "y": 86,
+   "b": 540,
+   "h": 250,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "uhr",
+   "x": 50,
+   "y": 346,
+   "b": 250,
+   "h": 66,
+   "farbe": "#E1EAF2",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "gang",
+   "x": 400,
+   "y": 346,
+   "b": 190,
+   "h": 66,
+   "farbe": "#FFD27A",
+   "schrift": "normal",
+   "ausrichtung": "rechts"
+  },
+  {
+   "typ": "symbol",
+   "x": 664,
+   "y": 36,
+   "b": 44,
+   "h": 44,
+   "farbe": "#FFFFFF",
+   "zeichen": "akku",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#FFFFFF"
+  },
+  {
+   "typ": "text",
+   "x": 716,
+   "y": 44,
+   "b": 230,
+   "h": 30,
+   "farbe": "#D8F2E6",
+   "wort": "akku",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "akku",
+   "x": 660,
+   "y": 86,
+   "b": 300,
+   "h": 120,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  },
+  {
+   "typ": "symbol",
+   "x": 664,
+   "y": 246,
+   "b": 44,
+   "h": 44,
+   "farbe": "#FFFFFF",
+   "zeichen": "auto",
+   "form": "frei",
+   "rahmen": 0,
+   "akzent": "#FFFFFF"
+  },
+  {
+   "typ": "text",
+   "x": 716,
+   "y": 254,
+   "b": 240,
+   "h": 30,
+   "farbe": "#F7E2CC",
+   "wort": "reichweite",
+   "schrift": "normal",
+   "ausrichtung": "links"
+  },
+  {
+   "typ": "zahl",
+   "wert": "reichweite",
+   "x": 660,
+   "y": 296,
+   "b": 300,
+   "h": 120,
+   "farbe": "#FFFFFF",
+   "schrift": "normal",
+   "ausrichtung": "mitte"
+  }
+ ]
+}
