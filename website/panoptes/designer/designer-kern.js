@@ -32,14 +32,47 @@
      * Dateitext prüfen wie die App (tacho-gestalten.js lokal() + TachoEigen.pruefenText).
      * null = keine Panoptes-Tacho-Design-Datei. Sonst { eigen (Version 2), warnungen }.
      */
-    function dateiPruefen(text) {
+    function dateiPruefen(text, vorlagenBild) {
         try {
             text = String(text == null ? '' : text);
             if (text.length > R.MAX_ZEICHEN) return null;
             var o = JSON.parse(text);
             if (!o || typeof o !== 'object' || o.format !== R.FORMAT || [R.VERSION, R.VERSION_FREI, R.VERSION_V3].indexOf(o.version) < 0) return null;
-            return alsFrei(T.pruefeEigen(o));
+            var v = o.hintergrund && typeof o.hintergrund === 'object' ? o.hintergrund.vorlage : null;
+            // Hintergrund-Vorlage ohne eingebettetes Bild (z. B. aus dem Link): Bild aus der eigenen Sammlung, dann wie ein Bild prüfen
+            if (vorlageGueltig(v) && !o.bild && typeof vorlagenBild === 'string') o.bild = vorlagenBild;
+            var hatteBild = typeof o.bild === 'string' && o.bild !== '';
+            var g = alsFrei(T.pruefeEigen(o));
+            if (g) vorlageAnhaengen(g.eigen, v, hatteBild);
+            return g;
         } catch (x) { return null; }
+    }
+
+    // ------------------------------------------------------------ Hintergrund-Vorlagen (Vorschlag für Panoptes 0.1.43.31)
+
+    /**
+     * hintergrund.vorlage = Name eines fertigen Hintergrunds (tacho-hintergruende.js). Panoptes bis 0.1.43.30 kennt das Feld
+     * nicht und lässt es in pruefeFrei still weg (Rückfall: Farbe/Verlauf, ein eingebettetes Bild bleibt). Der Designer hängt
+     * es nach der Prüfung wieder an: nur bekannte Namen, und nicht, wenn die Prüfung das Bild verworfen hat (bild_kontrast).
+     */
+    var VORLAGE_RE = /^[a-z0-9-]{2,30}$/, VORLAGEN = null;
+    function vorlagenSetzen(ids) { VORLAGEN = ids ? ids.slice() : null; }
+    function vorlagenListe() {
+        if (VORLAGEN) return VORLAGEN;
+        var H = typeof window !== 'undefined' ? window.PanoptesTachoHintergruende : null;
+        return H && H.LISTE ? H.LISTE.map(function (h) { return h.id; }) : [];
+    }
+    function vorlageGueltig(v) { return typeof v === 'string' && VORLAGE_RE.test(v) && vorlagenListe().indexOf(v) >= 0; }
+    function vorlageAnhaengen(eigen, v, hatteBild) {
+        if (!eigen || !eigen.hintergrund || !vorlageGueltig(v)) return eigen;
+        if (hatteBild && !eigen.bild) return eigen;   // Bild fiel bei der Prüfung weg → Vorlage auch
+        eigen.hintergrund.vorlage = v;
+        return eigen;
+    }
+    /** Name der Hintergrund-Vorlage in einem Dateitext (nur bekannte Namen), sonst ''. */
+    function vorlageImText(text) {
+        try { var o = JSON.parse(String(text)); var v = o && o.hintergrund && o.hintergrund.vorlage; return vorlageGueltig(v) && !o.bild ? v : ''; }
+        catch (x) { return ''; }
     }
 
     /**
@@ -49,6 +82,7 @@
     function exportieren(design) {
         var g = T.pruefeEigen(kopie(design));
         if (!g) return null;
+        if (design && design.hintergrund) vorlageAnhaengen(g.eigen, design.hintergrund.vorlage, typeof design.bild === 'string' && design.bild !== '');
         var text = JSON.stringify(g.eigen, null, 1);
         return { text: text, eigen: g.eigen, warnungen: g.warnungen, zuGross: text.length > R.MAX_ZEICHEN };
     }
@@ -296,6 +330,7 @@
         d.bild = daten;
         d.hintergrund.art = 'farbe';
         d.hintergrund.farbe = h.schleier;
+        d.hintergrund.vorlage = h.id;
         return lesbarMachen(d, h.ziffern);
     }
     /** Jedes Farbfeld eines Elements, das gegen den Hintergrund (mit Bild: schlechtester Fall) nicht reicht, wird zu `ziel`. */
@@ -411,6 +446,9 @@
         bildKomprimieren: bildKomprimieren,
         hintergrundAnwenden: hintergrundAnwenden,
         lesbarMachen: lesbarMachen,
+        vorlagenSetzen: vorlagenSetzen,
+        vorlageGueltig: vorlageGueltig,
+        vorlageImText: vorlageImText,
         warnText: warnText
     };
 });

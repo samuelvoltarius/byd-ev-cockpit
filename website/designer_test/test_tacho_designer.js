@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { lade, DESIGNER } = require('./lade');
 const { T, K } = lade();
@@ -361,6 +362,92 @@ test('lesbarMachen ändert nur Farben, die nicht reichen', () => {
     d.elemente[1].farbe = '#101010';
     assert.strictEqual(K.lesbarMachen(d, '#FFFFFF'), 1);
     assert.strictEqual(d.elemente[1].farbe, '#FFFFFF');
+});
+
+// ---- Hintergrund-Vorlagen im Link (hintergrund.vorlage, Vorschlag für Panoptes 0.1.43.31)
+
+const TeilenV = require(path.join(DESIGNER, 'tacho-teilen.js'));
+const ausLink = (link) => TeilenV.ausPt1(link.slice(link.indexOf('#pt1.') + 5));
+
+test('Vorlage: Datei hat Bild UND Namen; Panoptes 0.1.43.30 (pruefeFrei) lässt den Namen still weg, Bild bleibt, keine Warnung', () => {
+    for (const h of HG.LISTE) {
+        const d = K.dateiPruefen(fs.readFileSync(path.join(DESIGNER, 'beispiele', 'graz-klassik.json'), 'utf8')).eigen;
+        K.hintergrundAnwenden(d, h, hgDaten(h));
+        const ex = K.exportieren(d);
+        assert.strictEqual(ex.eigen.hintergrund.vorlage, h.id);
+        assert.strictEqual(ex.eigen.bild, hgDaten(h));
+        assert.strictEqual(ex.eigen.version, 2, 'Vorlage ändert die Version nicht');
+        const alt = rein(T.pruefeFrei(JSON.parse(ex.text)));
+        assert.deepStrictEqual(alt.warnungen, [], h.id);
+        assert.strictEqual(alt.eigen.hintergrund.vorlage, undefined, h.id + ': 0.1.43.30 kennt das Feld nicht');
+        assert.strictEqual(alt.eigen.bild, ex.eigen.bild, h.id + ': Bild bleibt in 0.1.43.30');
+        // Wieder laden im Designer: Name bleibt
+        assert.strictEqual(K.dateiPruefen(ex.text).eigen.hintergrund.vorlage, h.id);
+    }
+});
+
+test('Vorlage im Link: nur der Name geht mit, passt in den QR; mit Bild aus der Sammlung entsteht wieder genau das Design', () => {
+    let n = 0;
+    for (const h of HG.LISTE) {
+        for (const f of beispiele) {
+            const d = K.dateiPruefen(fs.readFileSync(path.join(DESIGNER, 'beispiele', f), 'utf8')).eigen;
+            K.hintergrundAnwenden(d, h, hgDaten(h));
+            const ex = K.exportieren(d);
+            const t = TeilenV.teilLink(rein(ex.eigen));
+            assert.ok(t, h.id + ' auf ' + f + ': passt nicht in den Link');
+            const text = ausLink(t.link);
+            assert.ok(TeilenV.pruefeGeteilt(text).ok, h.id + ' auf ' + f + ': pruefeGeteilt');
+            const o = JSON.parse(text);
+            assert.strictEqual(o.bild, undefined); assert.strictEqual(o.hintergrund.vorlage, h.id);
+            assert.strictEqual(K.vorlageImText(text), h.id);
+            // Empfänger mit Sammlung (Designer, Panoptes ab 0.1.43.31): gleiches Design wie die Datei
+            const g = K.dateiPruefen(text, hgDaten(h));
+            assert.deepStrictEqual(rein(g.warnungen), [], h.id + ' auf ' + f);
+            assert.deepStrictEqual(rein(g.eigen), rein(ex.eigen), h.id + ' auf ' + f + ': Rückweg');
+            // Empfänger ohne Sammlung (Panoptes 0.1.43.30): Farbe, kein Bild, keine Warnung (lesbar auch ohne Bild)
+            const alt = rein(T.pruefeFrei(JSON.parse(text)));
+            assert.deepStrictEqual(alt.warnungen, [], h.id + ' auf ' + f + ': 0.1.43.30');
+            assert.strictEqual(alt.eigen.bild, undefined);
+            n++;
+        }
+    }
+    assert.ok(n >= 16 * 30);
+});
+
+test('Vorlage: unbekannte oder kaputte Namen fallen weg; verwirft die Prüfung das Bild, fällt auch der Name weg', () => {
+    for (const v of ['unbekannt', 'Carbon', '../carbon', 'carbon.jpg', '', 7, null, 'x'.repeat(40)]) {
+        const d = K.leer(); d.hintergrund.vorlage = v;
+        assert.strictEqual(K.exportieren(d).eigen.hintergrund.vorlage, undefined, String(v));
+        assert.strictEqual(K.vorlageImText(JSON.stringify(Object.assign(K.leer(), { hintergrund: { art: 'farbe', farbe: '#000000', vorlage: v } }))), '');
+    }
+    // Mittelgrau unter dem Bild: weder Weiß noch Schwarz reicht → App wirft das Bild weg (bild_kontrast), Vorlage geht mit
+    const h = HG.LISTE[0], d = K.leer();
+    d.bild = hgDaten(h); d.hintergrund = { art: 'farbe', farbe: '#777777', farbe2: '#777777', richtung: 'senkrecht', vorlage: h.id };
+    const ex = K.exportieren(d);
+    assert.ok(ex.warnungen.indexOf('bild_kontrast') >= 0);
+    assert.strictEqual(ex.eigen.bild, undefined);
+    assert.strictEqual(ex.eigen.hintergrund.vorlage, undefined);
+});
+
+test('Vertragsfälle Hintergrund-Vorlagen für die App (tacho-hg-vorlage-faelle.json) stimmen mit dem Designer überein', () => {
+    const faelle = JSON.parse(fs.readFileSync(path.join(__dirname, 'tacho-hg-vorlage-faelle.json'), 'utf8'));
+    assert.ok(faelle.vorlagen.length === HG.LISTE.length);
+    for (const v of faelle.vorlagen) {
+        const h = HG.LISTE.find((x) => x.id === v.id);
+        assert.ok(h && h.sha256 === v.sha256 && h.schleier === v.schleier, v.id);
+        assert.strictEqual(crypto.createHash('sha256').update(fs.readFileSync(path.join(DESIGNER, h.datei))).digest('hex'), v.sha256, v.id + ': Datei');
+    }
+    for (const f of faelle.faelle) {
+        const bild = f.bild_aus_sammlung ? hgDaten(HG.LISTE.find((x) => x.id === f.bild_aus_sammlung)) : undefined;
+        const g = K.dateiPruefen(JSON.stringify(f.ein), bild);
+        const aus = rein(g.eigen);
+        if (aus.bild) aus.bild = 'sha256:' + crypto.createHash('sha256').update(aus.bild).digest('hex');
+        assert.deepStrictEqual(aus, f.aus_031, f.name + ' (ab 0.1.43.31)');
+        assert.deepStrictEqual(rein(g.warnungen), f.warnungen_031, f.name);
+        const alt = rein(T.pruefeFrei(f.ein));
+        if (alt.eigen.bild) alt.eigen.bild = 'sha256:' + crypto.createHash('sha256').update(alt.eigen.bild).digest('hex');
+        assert.deepStrictEqual(alt.eigen, f.aus_030, f.name + ' (0.1.43.30)');
+    }
 });
 
 console.log('\n' + (n - fehl) + ' von ' + n + ' Tests ok');

@@ -23,7 +23,10 @@ function lade() {
     const T = fenster.PanoptesTacho;
     if (!T || typeof T.pruefeFrei !== 'function') throw new Error('PanoptesTacho nicht geladen');
     const bau = require(path.join(DESIGNER, 'designer-kern.js'));
-    return { T, K: bau(T) };
+    const K = bau(T);
+    const hg = path.join(DESIGNER, 'tacho-hintergruende.js');
+    if (fs.existsSync(hg)) K.vorlagenSetzen(require(hg).LISTE.map((h) => h.id));
+    return { T, K };
 }
 
 module.exports = { lade, DESIGNER };

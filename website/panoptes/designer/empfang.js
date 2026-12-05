@@ -54,9 +54,23 @@
     var h = String(location.hash || '');
     if (h.indexOf('#pt1.') !== 0) { meldung(tx.leer); return; }
     var code = h.slice(5);
+    // Fertiger Hintergrund nur als Name im Link: Bild aus der Sammlung neben dieser Seite holen (gleicher Server, kein Dritter)
+    var HG = window.PanoptesTachoHintergruende;
+    var hgBasis = (function () {
+        var s = document.querySelector('script[src*="tacho-hintergruende.js"]');
+        return s ? s.getAttribute('src').replace(/tacho-hintergruende\.js.*$/, '') : '';
+    })();
+    function mitVorlage(text) {
+        var v = text ? K.vorlageImText(text) : '';
+        if (!v || !HG) return Promise.resolve(undefined);
+        return new Promise(function (ok) { HG.laden(v, hgBasis, function (d) { ok(d || undefined); }); });
+    }
     pt1Text(code).then(function (text) {
+        return mitVorlage(text).then(function (bild) { return { text: text, bild: bild }; });
+    }).then(function (x) {
+        var text = x.text;
         var streng = text ? TEILEN.pruefeGeteilt(text) : null;
-        var g = streng && streng.ok ? K.dateiPruefen(text) : null;
+        var g = streng && streng.ok ? K.dateiPruefen(text, x.bild) : null;
         if (!g) { meldung(tx.kaputt, true); return; }
         wurzel.innerHTML = '';
         var buehne = el('div', { klasse: 'dz-buehne' }), c = el('canvas', { klasse: 'dz-canvas', role: 'img', 'aria-label': 'Tacho' });

@@ -7,6 +7,7 @@ Jedes Bild liegt in Panoptes unter einem Schleier der Hintergrundfarbe (70 %); d
 Feste Zufallszahlen: gleiche Eingabe, gleiche Bilder.
 """
 import base64
+import hashlib
 import io
 import json
 import math
@@ -382,7 +383,7 @@ def main():
         open(os.path.join(ordner, hid + ".jpg"), "wb").write(d)
         zeichen = len("data:image/jpeg;base64,") + len(base64.b64encode(d))
         liste.append({"id": hid, "de": de, "en": en, "datei": "hintergruende/" + hid + ".jpg",
-                      "schleier": schleier, "ziffern": ziffern, "zeichen": zeichen})
+                      "schleier": schleier, "ziffern": ziffern, "zeichen": zeichen, "sha256": hashlib.sha256(d).hexdigest()})
         print("%-14s %-13s %6d Bytes %6d Zeichen" % (hid, q, len(d), zeichen))
     js = ("/* Panoptes Tacho-Designer: Hintergrund-Sammlung. Alle Bilder selbst mit Code gezeichnet (designer_test/hintergruende_bauen.py),\n"
           "   keine Fotos, keine KI-Bilder, keine Logos. Je Bild ein Vorschlag fuer Schleier- (= Hintergrund-) und Ziffernfarbe.\n"

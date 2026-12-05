@@ -2651,7 +2651,7 @@ def empfang_seite(t):
     o.append('  <div id="empfang" class="dz"><noscript><p class="dz-noscript">%s</p></noscript></div>' % g["noscript"])
     o.append('  <h2 id="schritte">%s</h2>\n  <ol class="liste">%s</ol>\n  <p>%s</p>\n  <p>%s</p>'
              % (g["schritte_h"], "".join("<li>%s</li>" % x for x in g["schritte"]), g["ehrlich"], g["designer"]))
-    for js in ("tacho-designs.js", "tacho-worte.js", "designer-kern.js", "tacho-teilen.js", "empfang.js"):
+    for js in ("tacho-designs.js", "tacho-worte.js", "designer-kern.js", "tacho-teilen.js", "tacho-hintergruende.js", "empfang.js"):
         o.append('<script src="/panoptes/designer/%s?v=%s"></script>' % (js, designer_v(js)))
     o.append(fuss(t, andere))
     return re.sub(r' data-umami-event(-[a-z]+)?="[^"]*"', "", "\n".join(o))

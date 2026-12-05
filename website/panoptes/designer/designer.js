@@ -43,6 +43,7 @@
                 '„Übernehmen und am Tacho zeigen“ tippen (nur im Stand). Panoptes prüft das Design noch einmal.'],
             sendenEhrlich: 'Am einfachsten geht das Einfügen in der Panoptes-Oberfläche am Handy. Ein kurzer Code zum Eintippen im Auto kommt, sobald die Tacho-Galerie online ist.',
             ohneBild: 'Das Hintergrundbild passt nicht in den Link; es bleibt nur in der Datei.',
+            ohneBildVorlage: 'Der fertige Hintergrund „{n}“ geht nur als Name mit. Panoptes ab 0.1.43.31 zeigt ihn aus der eigenen Sammlung; ältere Versionen zeigen die Hintergrundfarbe. Die Datei enthält das Bild immer.',
             zuLang: 'Dieses Design ist zu groß für einen Link. Bitte als Datei sichern.',
             codeH: 'Kurzer Code', codeFehler: 'Der Code ließ sich gerade nicht holen. Der Link oben geht immer.',
             sichernInfo: 'Die Datei enthält nur Elemente, Farben und höchstens ein kleines Bild. Keine Orte, Pfade oder Zugangsdaten.',
@@ -117,6 +118,7 @@
                 'Tap “Apply and show in cluster” (only when parked). Panoptes checks the design again.'],
             sendenEhrlich: 'Pasting is easiest in the Panoptes interface on your phone. A short code to type in the car will come as soon as the cluster gallery is online.',
             ohneBild: 'The background picture does not fit into the link; it stays in the file only.',
+            ohneBildVorlage: 'The ready-made background “{n}” only travels as a name. Panoptes from 0.1.43.31 shows it from its own collection; older versions show the background colour. The file always contains the picture.',
             zuLang: 'This design is too large for a link. Please save it as a file.',
             codeH: 'Short code', codeFehler: 'The code could not be fetched right now. The link above always works.',
             sichernInfo: 'The file only contains elements, colours and at most one small picture. No places, paths or credentials.',
@@ -572,13 +574,13 @@
             hg.appendChild(feld(tx.richtung, auswahl(h.richtung, R.RICHTUNGEN, function (v) { merken(); h.richtung = v; alles(); })));
         }
         hg.appendChild(el('div', { klasse: 'dz-reihe' }, [knopf('⤒ ' + tx.bildWaehlen, function () { bildEingabe.click(); }, 'klein'),
-            design.bild ? knopf(tx.bildWeg, function () { merken(); delete design.bild; alles(); }, 'klein') : null]));
+            design.bild ? knopf(tx.bildWeg, function () { merken(); delete design.bild; delete design.hintergrund.vorlage; alles(); }, 'klein') : null]));
         hg.appendChild(el('small', { text: tx.bildInfo }));
         if (hgGalerie) {
             hg.appendChild(el('h4', { text: tx.hgSammlung }));
             hg.appendChild(el('small', { text: tx.hgSammlungInfo }));
             Array.prototype.forEach.call(hgGalerie.children, function (k) {
-                k.setAttribute('aria-pressed', design.bild && design.bild === hgDaten && k.getAttribute('data-hg') === hgAktiv ? 'true' : 'false');
+                k.setAttribute('aria-pressed', design.bild && design.hintergrund.vorlage === k.getAttribute('data-hg') ? 'true' : 'false');
             });
             hg.appendChild(hgGalerie);
         }
@@ -586,7 +588,7 @@
 
     // ------------------------------------------------------------ Fertige Hintergründe (tacho-hintergruende.js)
 
-    var HG = window.PanoptesTachoHintergruende, hgAktiv = '', hgDaten = '';
+    var HG = window.PanoptesTachoHintergruende;
     var hgBasis = (function () {
         var s = document.querySelector('script[src*="tacho-hintergruende.js"]');
         return s ? s.getAttribute('src').replace(/tacho-hintergruende\.js.*$/, '') : '';
@@ -607,7 +609,6 @@
             if (!daten || daten.length > R.MAX_BILD) { melden(tx.hgFehler, true); return; }
             merken();
             var n = K.hintergrundAnwenden(design, h, daten);
-            hgAktiv = h.id; hgDaten = daten;
             alles();
             melden(tx.hgUebernommen + (LANG === 'en' ? h.en : h.de) + (n ? tx.hgFarben.replace('{n}', n) : '.'));
         });
@@ -771,6 +772,15 @@
         sel = -1;
         alles();
         if (text) melden(text);
+        vorlageAbgleichen();
+    }
+    /** Gehört das eingebettete Bild nicht zur genannten Hintergrund-Vorlage (Datei von Hand geändert), fällt der Name weg. */
+    function vorlageAbgleichen() {
+        var v = design.hintergrund && design.hintergrund.vorlage, bild = design.bild;
+        if (!v || !bild || !HG) return;
+        HG.laden(v, hgBasis, function (daten) {
+            if (daten && daten !== bild && design.bild === bild && design.hintergrund.vorlage === v) { delete design.hintergrund.vorlage; alles(); }
+        });
     }
     function vorlageLaden() {
         var n = vorlageWahl.value;
@@ -778,15 +788,22 @@
         var g = K.dateiPruefen(BEISPIELE[n]);
         if (g) laden(g.eigen, tx.geladen + ' ' + (vorlageWahl.options[vorlageWahl.selectedIndex].text || n));
     }
+    /** Dateitext prüfen; steht darin nur der Name eines fertigen Hintergrunds (Link), kommt das Bild aus der Sammlung. */
+    function pruefenMitVorlage(text, fertig) {
+        var v = K.vorlageImText(text);
+        if (!v || !HG) { fertig(K.dateiPruefen(text)); return; }
+        HG.laden(v, hgBasis, function (daten) { fertig(K.dateiPruefen(text, daten || undefined)); });
+    }
     function dateiLaden(f) {
         if (!f) return;
         if (f.size > R.MAX_ZEICHEN * 4) { melden(tx.kaputt, true); return; }
         var r = new FileReader();
         r.onload = function () {
-            var g = K.dateiPruefen(String(r.result || ''));
-            if (!g) { melden(tx.kaputt, true); return; }
-            var w = K.warnText(g.warnungen, LANG);
-            laden(g.eigen, tx.geladen + (w.length ? ' ' + w.join(' ') : ''));
+            pruefenMitVorlage(String(r.result || ''), function (g) {
+                if (!g) { melden(tx.kaputt, true); return; }
+                var w = K.warnText(g.warnungen, LANG);
+                laden(g.eigen, tx.geladen + (w.length ? ' ' + w.join(' ') : ''));
+            });
         };
         r.onerror = function () { melden(tx.kaputt, true); };
         r.readAsText(f);
@@ -835,7 +852,8 @@
                 if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.link).then(ok, function () { document.execCommand('copy'); ok(); });
                 else { document.execCommand('copy'); ok(); }
             }), meld]));
-            if (t.ohneBild) dialog.appendChild(el('p', { klasse: 'dz-klein', text: tx.ohneBild }));
+            var vo = ex.eigen.hintergrund && ex.eigen.hintergrund.vorlage, vh = vo && HG ? HG.LISTE.filter(function (x) { return x.id === vo; })[0] : null;
+            if (t.ohneBild) dialog.appendChild(el('p', { klasse: 'dz-klein', text: vh ? tx.ohneBildVorlage.replace('{n}', LANG === 'en' ? vh.en : vh.de) : tx.ohneBild }));
             var ol = el('ol', { klasse: 'dz-schritte' });
             tx.sendenSchritte.forEach(function (x) { ol.appendChild(el('li', { text: x })); });
             dialog.appendChild(ol);
@@ -908,7 +926,7 @@
         var ok = knopf(tx.zUebernehmen, function () {
             var e = K.bildKomprimieren(arbeit, document);
             if (!e) { groesse.textContent = tx.zZuGross; return; }
-            merken(); design.bild = e.daten; hgAktiv = ''; zDialog.close(); alles();
+            merken(); design.bild = e.daten; delete design.hintergrund.vorlage; zDialog.close(); alles();
             melden(tx.zGroesse.replace('{a}', zahlText(e.zeichen)).replace('{b}', zahlText(R.MAX_BILD)).replace('{w}', e.breite).replace('{h}', e.hoehe).replace('{q}', e.qualitaet));
         }, 'haupt');
         if (!zDialog) { zDialog = el('dialog', { klasse: 'dz-dialog dz-z', 'aria-labelledby': 'dz-z-h' }); document.body.appendChild(zDialog); }
@@ -1027,10 +1045,12 @@
         var h = String(location.hash || '');
         if (h.indexOf('#pt1.') !== 0) return;
         pt1Text(h.slice(5)).then(function (text) {
-            var ok = text && TEILEN && TEILEN.pruefeGeteilt(text).ok ? K.dateiPruefen(text) : null;
-            if (!ok) { melden(tx.kaputt, true); return; }
-            laden(ok.eigen, tx.geladen);
-            try { history.replaceState(null, '', location.pathname); } catch (x) { /* egal */ }
+            if (!(text && TEILEN && TEILEN.pruefeGeteilt(text).ok)) { melden(tx.kaputt, true); return; }
+            pruefenMitVorlage(text, function (ok) {
+                if (!ok) { melden(tx.kaputt, true); return; }
+                laden(ok.eigen, tx.geladen);
+                try { history.replaceState(null, '', location.pathname); } catch (x) { /* egal */ }
+            });
         });
     }
 
