@@ -2,6 +2,9 @@
 """1.24: EINE Planer-Ansicht im Cockpit (PLANER_VERTRAG.md, plan-ergebnis/1): Ziel -> planen -> Etappen/Ladestopps (Ladestand, Kosten,
 Live-Belegung) -> Ankunft inkl. Verkehr -> "Reicht es noch?" -> grosser Knopf "Ins Auto" (an-auto mit plan_id).
 
+1.26.1 (V-4): Ist das Auto gekoppelt, plant das AUTO (plan_vorschau, wie die Handy-App) und "Ins Auto" schickt genau diesen
+Plan (route mit plan_id); die eigene Planer-Kopplung ist dann nicht noetig und nur noch Rueckfall ohne gekoppeltes Auto.
+
 Nachbau statt Einbetten: Der Geraete-Schluessel bleibt im Cockpit-Prozess, der Browser spricht nur mit dem eigenen Python-Teil.
 Ratenbremse wie im Vertrag §1: hoechstens 10 Planungen je Minute und nur EINE laufende Planung; nie automatisch, nur auf Tipp.
 Antwortet der Planer noch mit der vollen Form (Server-§6 noch nicht gebaut), wird die bisherige Kurzform umgerechnet (plan_id = None,
@@ -168,10 +171,12 @@ SEITE = """<!doctype html><html lang=de><head><meta charset=utf-8>
 <h1>Route planen</h1>
 <div class=sub>Ziel eingeben, planen lassen, ins Auto schicken. Ladestopps sucht der Routenplaner selbst.</div>
 <div class=card id=p_nicht style="display:none" data-collapse=off><h3>Noch nicht verbunden</h3>
- <div class=sub>Das Cockpit muss einmal mit dem Routenplaner verbunden werden.</div><a class=btn href="/setup">Mit dem Routenplaner verbinden</a></div>
+ <div class=sub>Koppel das Cockpit einmal mit deinem Auto (QR-Code in Panoptes am Auto). Ohne Panoptes geht es auch mit dem Routenplaner allein.</div><a class=btn href="/setup">Einrichten</a></div>
 <div class=card id=p_eingabe data-collapse=off>
  <label for=p_ziel>Wohin?</label><input id=p_ziel autocomplete=off placeholder="Ort oder Adresse, z. B. Graz">
  <div id=p_vorschlag class=pvor></div>
+ <div id=p_zwliste></div>
+ <button type=button class=pplus id=p_zwplus onclick="zwNeu()">+ Zwischenstopp</button>
  <div class=sub id=p_start style="margin-top:12px"></div>
  <details id=p_andersd><summary>Anderer Start</summary><input id=p_startein autocomplete=off placeholder="Ort oder Adresse"><div id=p_startvor class=pvor></div></details>
  <button type=button id=p_los onclick="planen()" style="width:100%;margin-top:14px;min-height:60px;font-size:18px">Route berechnen</button>
@@ -190,6 +195,8 @@ SEITE = """<!doctype html><html lang=de><head><meta charset=utf-8>
 </div>
 </div>
 <style>
+.pplus{margin-top:10px;background:rgba(255,255,255,.085);color:var(--txt);border:1px solid var(--line);min-height:44px}
+.pzw{margin-top:10px}.pzw .zk{display:flex;gap:8px}.pzw input{flex:1}.pzw .zk button{flex:0 0 auto;min-height:44px}
 .pvor{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pvor button{justify-content:flex-start;text-align:left;min-height:48px;background:rgba(255,255,255,.085);color:var(--txt);border:1px solid var(--line)}
 .preicht{border-width:2px}.preicht.ja{border-color:var(--lime)}.preicht.knapp{border-color:var(--amber)}.preicht.nein{border-color:var(--coral)}
 .prgross{font:700 22px 'Sora',system-ui,sans-serif;line-height:1.3}
@@ -202,7 +209,9 @@ SEITE = """<!doctype html><html lang=de><head><meta charset=utf-8>
 #p_karte svg{width:100%;height:auto;background:#071a2b;border-radius:14px;border:1px solid var(--line)}
 </style>
 <script>
-const el=id=>document.getElementById(id);let ZIEL=null,START=null,T={},PLANT=false,PLAN=null;
+const el=id=>document.getElementById(id);let ZIEL=null,START=null,T={},PLANT=false,PLAN=null,WEG='',ZW={},ZWN=0;
+const warte=ms=>new Promise(r=>setTimeout(r,ms));
+async function post(p,b){return (await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})})).json();}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function uhr(z){if(!z)return '–';const d=new Date(z);return isNaN(d)?'–':d.toLocaleTimeString(window.__LANG__==='en'?'en-GB':'de-AT',{hour:'2-digit',minute:'2-digit'})+(new Date().toDateString()!==d.toDateString()?' ('+d.toLocaleDateString(window.__LANG__==='en'?'en-GB':'de-AT',{weekday:'short'})+')':'');}
 function dauer(m){if(m==null)return '–';m=Math.round(m);return m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min':m+' min';}
@@ -213,20 +222,45 @@ function suche(feld,box,setzen){el(feld).addEventListener('input',()=>{const q=e
   el(box).innerHTML='';(d.orte||[]).forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.name;b.onclick=()=>{el(feld).value=o.name;setzen(o);el(box).innerHTML='';};el(box).appendChild(b);});
   if(d.ok===false)el(box).textContent=__T(d.error||'');}catch(e){}},300);});}
 suche('p_ziel','p_vorschlag',o=>ZIEL=o);suche('p_startein','p_startvor',o=>START=o);
+function zwNeu(){if(el('p_zwliste').children.length>=5)return;const i=ZWN++,d=document.createElement('div');d.className='pzw';d.dataset.i=i;ZW[i]=null;
+ d.innerHTML='<label for=p_zw'+i+'>'+esc(__T('Zwischenstopp'))+'</label><div class=zk><input id=p_zw'+i+' autocomplete=off placeholder="'+esc(__T('Ort oder Adresse'))+'">'
+  +'<button type=button title="'+esc(__T('entfernen'))+'">✕</button></div><div id=p_zwv'+i+' class=pvor></div>';
+ d.querySelector('.zk button').onclick=()=>{delete ZW[i];d.remove();el('p_zwplus').disabled=false;};
+ el('p_zwliste').appendChild(d);suche('p_zw'+i,'p_zwv'+i,o=>ZW[i]=o);el('p_zwplus').disabled=el('p_zwliste').children.length>=5;el('p_zw'+i).focus();}
+function zwischen(){return [...el('p_zwliste').children].map(d=>ZW[d.dataset.i]);}
 async function vorgaben(){try{const v=await (await fetch('/rp/vorgaben')).json();
  if(!v.verbunden){el('p_nicht').style.display='';el('p_eingabe').style.display='none';return;}
+ WEG=v.weg||'planer';
+ if(WEG==='auto'){el('p_andersd').style.display='none';
+  el('p_start').textContent=__T('Start: Mein Auto')+(v.soc!=null?' · '+__T('Akku')+' '+v.soc+' %':'')+' · '+__T('Das Auto plant mit seiner Position, seinem Akku und deinen Lade-Vorlieben.');return;}
  el('p_start').textContent=v.auto?__T('Start: Mein Auto')+(v.soc!=null?' · '+__T('Akku')+' '+v.soc+' %':'')+(v.fahrzeug?' · '+v.fahrzeug:''):__T('Die Position des Autos ist gerade unbekannt. Bitte unten einen Start eingeben.');
  if(!v.auto)el('p_andersd').open=true;}catch(e){}}
 async function planen(){if(PLANT)return;const m=el('p_msg');
  if(!ZIEL){m.textContent='⚠️ '+__T('Bitte ein Ziel aus der Liste antippen.');return;}
  if(el('p_andersd').open&&el('p_startein').value.trim()&&!START){m.textContent='⚠️ '+__T('Bitte den Start aus der Liste antippen.');return;}
+ const zw=zwischen();if(zw.some(x=>!x)){m.textContent='⚠️ '+__T('Bitte jeden Zwischenstopp aus der Liste wählen oder entfernen.');return;}
  PLANT=true;el('p_los').disabled=true;m.textContent='⏳ '+__T('Ich plane die Route. Das kann bis zu einer Minute dauern.');
  const ab=new AbortController(),tt=setTimeout(()=>ab.abort(),250000);
  try{const r=await (await fetch('/rp/plan',{method:'POST',signal:ab.signal,headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({ziel:[ZIEL.lat,ZIEL.lon],ziel_name:ZIEL.name,start:START?[START.lat,START.lon]:null,start_name:START?START.name:''})})).json();
-  if(!r.ok){m.textContent='⚠️ '+__T(r.error||'Das hat nicht geklappt.');}else{m.textContent='';PLAN=r.plan;zeige(r.plan,r.reicht);}}
+   body:JSON.stringify({ziel:[ZIEL.lat,ZIEL.lon],ziel_name:ZIEL.name,start:START&&WEG!=='auto'?[START.lat,START.lon]:null,start_name:START&&WEG!=='auto'?START.name:'',
+    zwischen:zw.map(o=>({name:o.name,lat:o.lat,lon:o.lon})),via:zw.map(o=>({name:o.name,lat:o.lat,lon:o.lon,aufenthalt_min:0}))})})).json();
+  if(!r.ok){m.textContent='⚠️ '+__T(r.error||'Das hat nicht geklappt.');}
+  else if(r.weg==='auto'){const s=await planAbwarten(m);if(s){m.textContent='';PLAN=s.plan;zeige(s.plan,s.reicht);}}
+  else{m.textContent='';PLAN=r.plan;zeige(r.plan,r.reicht);}}
  catch(e){m.textContent='⚠️ '+__T(e.name==='AbortError'?'Der Routenplaner hat zu lange gebraucht. Bitte noch einmal.':'Das Cockpit erreicht sich selbst nicht – bitte neu starten.');}
  clearTimeout(tt);PLANT=false;el('p_los').disabled=false;}
+async function planAbwarten(m){let leer=0;
+ for(let i=0;i<100;i++){await warte(3000);let s;try{s=await post('/rp/stand',{was:'plan'});}catch(e){continue;}
+  if(!s.ok||s.status==='fehler'){m.textContent='⚠️ '+__T(s.error||'Das hat nicht geklappt.');return null;}
+  if(s.status==='bereit')return s;
+  if(s.status==='keiner'&&++leer>=3){m.textContent='⚠️ '+__T('Das Auto plant gerade nichts. Bitte noch einmal berechnen.');return null;}}
+ m.textContent='⚠️ '+__T('Das Auto hat nach 5 Minuten noch keinen Plan. Bitte noch einmal.');return null;}
+async function routeAbwarten(m){
+ for(let i=0;i<45;i++){await warte(4000);let s;try{s=await post('/rp/stand',{was:'route'});}catch(e){continue;}
+  if(!s.ok){m.textContent='⚠️ '+__T(s.error||'Das hat nicht geklappt.');return;}
+  if(s.status==='fehler'){m.textContent='⚠️ '+__T(s.error||'Das hat nicht geklappt.');if(s.neu)el('p_auto').disabled=true;return;}
+  if(s.status==='bereit'){m.textContent='✓ '+__T('Im Auto erscheint „Route übernehmen?“ – dort einmal tippen.')+(s.titel?' ('+s.titel+')':'');return;}}
+ m.textContent='ℹ️ '+__T('Das Auto hat sich noch nicht zurückgemeldet. Bitte am Auto nachsehen.');}
 // 'Reicht es noch?' als Satz mit Zahlen (uebersetzbar); Stufe und Zahlen rechnet der Cockpit-Server (planer_ansicht.reicht)
 function reichtSatz(r){if(r.stufe!=='ja'&&r.stufe!=='knapp')return __T(r.satz);
  const st=r.n===0?__T('ohne Ladestopp'):r.n===1?__T('mit einem Ladestopp'):__T('mit {n} Ladestopps').replace('{n}',r.n);
@@ -271,7 +305,8 @@ function karte(p){const g=(p.geometrie||[]).slice(),pk=[];(p.etappen||[]).forEac
   +pk.map(e=>pkt([e.lat,e.lon],e.art==='laden'?'#B5F23D':'#5FD6E6',e.art==='laden'?e.nr:'•')).join('')+(p.ziel&&p.ziel.lat!=null?pkt([p.ziel.lat,p.ziel.lon],'#FFC266','Z'):'')+'</svg>';}
 async function insAuto(){const m=el('p_automsg'),b=el('p_auto');b.disabled=true;m.textContent='⏳';
  try{const r=await (await fetch('/rp/an-auto',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();
-  m.textContent=r.ok?'✓ '+__T('Gesendet. Im Auto erscheint „Route übernehmen?“ – dort einmal tippen.'):'⚠️ '+__T(r.error||'Das hat nicht geklappt.');}
+  if(r.ok&&r.weg==='auto'){m.textContent='⏳ '+__T('Die Route geht ins Auto …');await routeAbwarten(m);}
+  else m.textContent=r.ok?'✓ '+__T('Gesendet. Im Auto erscheint „Route übernehmen?“ – dort einmal tippen.'):'⚠️ '+__T(r.error||'Das hat nicht geklappt.');}
  catch(e){m.textContent='⚠️ '+__T('Das Cockpit erreicht sich selbst nicht – bitte neu starten.');}
  b.disabled=false;}
 el('p_ziel').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();planen();}});
@@ -281,8 +316,17 @@ vorgaben();
 EN = {
     "Route planen": "Plan a route", "Ziel eingeben, planen lassen, ins Auto schicken. Ladestopps sucht der Routenplaner selbst.":
         "Enter a destination, let it plan, send it to the car. The route planner finds charging stops itself.",
-    "Noch nicht verbunden": "Not connected yet", "Das Cockpit muss einmal mit dem Routenplaner verbunden werden.": "The Cockpit has to be connected to the route planner once.",
-    "Mit dem Routenplaner verbinden": "Connect to the route planner", "Wohin?": "Where to?", "Anderer Start": "Different start",
+    "Noch nicht verbunden": "Not connected yet",
+    "Koppel das Cockpit einmal mit deinem Auto (QR-Code in Panoptes am Auto). Ohne Panoptes geht es auch mit dem Routenplaner allein.":
+        "Pair the Cockpit with your car once (QR code in Panoptes in the car). Without Panoptes it also works with the route planner alone.",
+    "Einrichten": "Set up", "Zwischenstopp": "Stopover", "+ Zwischenstopp": "+ Stopover", "Ort oder Adresse": "Place or address", "entfernen": "remove",
+    "Bitte jeden Zwischenstopp aus der Liste wählen oder entfernen.": "Please pick every stopover from the list or remove it.",
+    "Das Auto plant mit seiner Position, seinem Akku und deinen Lade-Vorlieben.": "The car plans with its position, its battery and your charging preferences.",
+    "Das Auto plant gerade nichts. Bitte noch einmal berechnen.": "The car is not planning anything right now. Please calculate again.",
+    "Das Auto hat nach 5 Minuten noch keinen Plan. Bitte noch einmal.": "The car has no plan after 5 minutes. Please try again.",
+    "Im Auto erscheint „Route übernehmen?“ – dort einmal tippen.": "The car shows “Take over route?” – tap it there once.",
+    "Das Auto hat sich noch nicht zurückgemeldet. Bitte am Auto nachsehen.": "The car has not answered yet. Please check in the car.",
+    "Die Route geht ins Auto …": "Sending the route to the car …", "Wohin?": "Where to?", "Anderer Start": "Different start",
     "Route berechnen": "Calculate route", "🚗 Ins Auto": "🚗 To the car", "Karte": "Map", "Etappen": "Stages", "Verkehr": "Traffic", "Hinweise": "Notes",
     "Preis unbekannt": "Price unknown", "Start: Mein Auto": "Start: my car", "Akku": "Battery",
     "Die Position des Autos ist gerade unbekannt. Bitte unten einen Start eingeben.": "The car's position is unknown right now. Please enter a start below.",

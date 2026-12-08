@@ -285,7 +285,7 @@ function kachelUm(k){const t=el('t_'+k),war=t.classList.contains('open');
  if(!war){t.classList.add('open');
   if(k==='camping'&&typeof campingLaden==='function')campingLaden(true);
   if(k==='laden'){wbLaden();lpLaden();}
-  if(k==='route'&&S&&typeof rSocVomAuto==='function')rSocVomAuto(S);}}
+}}
 const WZ={scharf:['scharf','ok'],startet:['startet',''],unterdrueckt:['pausiert (sicherer Ort)',''],aus:['aus','warn'],nicht_gewaehlt:['bitte wählen','warn']};
 function zeichne(s){
  S=s;DATA_TS=(s._poll_ts?s._poll_ts*1000:null);
@@ -356,7 +356,6 @@ function zeichne(s){
  el('k_heat').disabled=!(F.klima||hy);const heizt=hy&&(s.klima_on==='ON'||s.battery_heat==='ON');sicht('k_stop',heizt);sicht('a_stop',heizt);sicht('k_defrost',hy);sicht('k_defrost_h',hy);vorheizZeigen(s);tempZeigen();
  if(s.panoptes_an&&!hy&&HANDY_OK===undefined){HANDY_OK=null;fetch('/panoptes/handy/pruefen',{method:'POST',body:'{}'}).then(r=>r.json()).then(r=>{HANDY_OK=r.vorhanden;handyKnopf();}).catch(()=>{HANDY_OK=undefined;});}
  handyKnopf();
- if(typeof rSocVomAuto==='function')rSocVomAuto(s);
  if(s._msg&&Date.now()>MSGHOLD)el('actmsg').textContent=s._msg;
  el('alle').style.display=s.panoptes_web?'':'none';if(!s.panoptes_web)el('pq').removeAttribute('href');
  if(s.update){el('updbar').style.display='block';el('updver').textContent=s.update.version;el('updwas').textContent=s.update.was_neu||'';el('updlink').href=s.update.url;}
@@ -538,7 +537,7 @@ async function wbTun(art,wert){const m=el('wb_msg');if(!LB)return;
 // Route: Zusammenfassung der im Planer bereitliegenden Route (Detail-Funktionen stammen aus der alten Ansicht)
 async function routeLaden(){if(Date.now()-ROUTE_T<30000)return;ROUTE_T=Date.now();
  try{const d=await (await fetch('/planer/route',{cache:'no-store'})).json();
-  if(!d.an){el('t_route_v').textContent=__T('nicht verbunden');el('t_route_m').textContent=__T('Mit dem Routenplaner verbinden: Einstellungen');return;}
+  if(!d.an){el('t_route_v').textContent=__T('Ziel eingeben');el('t_route_m').textContent='';return;}   // 1.26.1: planen geht auch ueber das Auto
   if(!d.route){el('t_route_v').textContent=__T('Ziel eingeben');el('t_route_m').textContent=__T('Noch keine Route im Auto.');return;}
   const r=d.route,h=r.minuten?Math.floor(r.minuten/60)+' h '+String(r.minuten%60).padStart(2,'0')+' min':'';
   el('t_route_v').textContent=r.titel||__T('Route');

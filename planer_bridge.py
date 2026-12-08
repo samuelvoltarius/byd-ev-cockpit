@@ -57,11 +57,12 @@ def oeffnen_url(token):
 
 
 def _anfrage(pfad, token, daten=None, timeout=12):
+    kopf = {"Content-Type": "application/json", "User-Agent": UA}
+    if token:          # ohne Schluessel (offene Wege wie die Ortssuche, 1.26.1): gar kein Kopf statt eines leeren
+        kopf["X-Geraete-Token" if ist_geraet(token) else "X-Member-Token"] = token[len(GERAET):] if ist_geraet(token) else token
     req = urllib.request.Request(
         BASIS + "api/" + pfad, method="POST" if daten is not None else "GET",
-        data=json.dumps(daten).encode("utf-8") if daten is not None else None,
-        headers={("X-Geraete-Token" if ist_geraet(token) else "X-Member-Token"): (token[len(GERAET):] if ist_geraet(token) else token),
-                 "Content-Type": "application/json", "User-Agent": UA})
+        data=json.dumps(daten).encode("utf-8") if daten is not None else None, headers=kopf)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, json.loads(r.read().decode("utf-8") or "{}")

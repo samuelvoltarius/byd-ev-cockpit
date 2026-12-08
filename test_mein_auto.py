@@ -86,8 +86,11 @@ class Bedienkacheln121(unittest.TestCase):
         ps._STUFE_CACHE.update(t=1e18, url="http://127.0.0.1:9", ok=False)       # kein Netz in den Tests
 
     def test_route_und_camping_sind_uebernommen_nicht_neu(self):
-        for t in ("function rPlanen", "function rZeigen", "async function rAnAuto", "id=rziel", "id=rbtn", "id=rstopps",
-                  "function campingZeichnen", "async function cpPost", "id=cp_status", "id=cp_plan", "function cpPlan"):
+        # 1.26.1 (V-4): Route ist nur noch der Weg zur EINEN Routen-Oberflaeche (/routenplaner), keine zweite Planung hier
+        self.assertIn('id=rplanen href="/routenplaner"', H)
+        for t in ("function rPlanen", "async function rAnAuto", "/route/plan", "/route/an-auto"):
+            self.assertNotIn(t, H)
+        for t in ("function campingZeichnen", "async function cpPost", "id=cp_status", "id=cp_plan", "function cpPlan"):
             self.assertIn(t, H)
         self.assertNotIn("id=rmap", H)                         # keine Karte in der Kachel
 

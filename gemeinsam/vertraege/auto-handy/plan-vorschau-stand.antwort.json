@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "status": "bereit",
+  "zeit": 1796000000000,
+  "plan_id": "p_<32 hex>",
+  "ergebnis": {
+    "ok": true,
+    "vertrag": "plan-ergebnis/1",
+    "plan_id": "p_<32 hex>",
+    "akku": {
+      "soc_start": 80,
+      "soc_ankunft": 23,
+      "reserve": 10
+    },
+    "km": 302.7,
+    "fahrbar": true
+  }
+}

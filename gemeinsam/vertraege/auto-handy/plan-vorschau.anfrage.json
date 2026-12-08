@@ -1,0 +1,14 @@
+{
+  "aktion": "plan_vorschau",
+  "ziel": {
+    "name": "Ziel",
+    "lat": 48.0,
+    "lon": 16.0
+  },
+  "zwischenziele": [
+    {
+      "ort_id": "o_arbeit"
+    }
+  ],
+  "geometrie": "keine"
+}
