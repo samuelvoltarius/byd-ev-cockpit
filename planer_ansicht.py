@@ -175,6 +175,7 @@ SEITE = """<!doctype html><html lang=de><head><meta charset=utf-8>
 <div class=card id=p_eingabe data-collapse=off>
  <label for=p_ziel>Wohin?</label><input id=p_ziel autocomplete=off placeholder="Ort oder Adresse, z. B. Graz">
  <div id=p_vorschlag class=pvor></div>
+ <div id=p_fav class=pfav style="display:none"></div>
  <div id=p_zwliste></div>
  <button type=button class=pplus id=p_zwplus onclick="zwNeu()">+ Zwischenstopp</button>
  <div class=sub id=p_start style="margin-top:12px"></div>
@@ -195,6 +196,8 @@ SEITE = """<!doctype html><html lang=de><head><meta charset=utf-8>
 </div>
 </div>
 <style>
+.pfav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pfav button{min-height:48px;background:rgba(255,255,255,.085);color:var(--txt);border:1px solid var(--line)}
+.pfav button.an{border-color:var(--lime);background:rgba(181,242,61,.16)}
 .pplus{margin-top:10px;background:rgba(255,255,255,.085);color:var(--txt);border:1px solid var(--line);min-height:44px}
 .pzw{margin-top:10px}.pzw .zk{display:flex;gap:8px}.pzw input{flex:1}.pzw .zk button{flex:0 0 auto;min-height:44px}
 .pvor{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pvor button{justify-content:flex-start;text-align:left;min-height:48px;background:rgba(255,255,255,.085);color:var(--txt);border:1px solid var(--line)}
@@ -227,12 +230,17 @@ function zwNeu(){if(el('p_zwliste').children.length>=5)return;const i=ZWN++,d=do
   +'<button type=button title="'+esc(__T('entfernen'))+'">✕</button></div><div id=p_zwv'+i+' class=pvor></div>';
  d.querySelector('.zk button').onclick=()=>{delete ZW[i];d.remove();el('p_zwplus').disabled=false;};
  el('p_zwliste').appendChild(d);suche('p_zw'+i,'p_zwv'+i,o=>ZW[i]=o);el('p_zwplus').disabled=el('p_zwliste').children.length>=5;el('p_zw'+i).focus();}
+async function favoriten(){try{const d=await (await fetch('/rp/favoriten')).json(),f=d.favoriten||[],box=el('p_fav');if(!f.length)return;
+ box.innerHTML='';f.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent='⭐ '+o.name;
+  b.onclick=()=>{ZIEL={ort_id:o.ort_id,name:o.name};el('p_ziel').value=o.name;el('p_vorschlag').innerHTML='';
+   [...box.children].forEach(x=>x.classList.toggle('an',x===b));};box.appendChild(b);});box.style.display='';}catch(e){}}
+el('p_ziel').addEventListener('input',()=>[...el('p_fav').children].forEach(x=>x.classList.remove('an')));
 function zwischen(){return [...el('p_zwliste').children].map(d=>ZW[d.dataset.i]);}
 async function vorgaben(){try{const v=await (await fetch('/rp/vorgaben')).json();
  if(!v.verbunden){el('p_nicht').style.display='';el('p_eingabe').style.display='none';return;}
  WEG=v.weg||'planer';
  if(WEG==='auto'){el('p_andersd').style.display='none';
-  el('p_start').textContent=__T('Start: Mein Auto')+(v.soc!=null?' · '+__T('Akku')+' '+v.soc+' %':'')+' · '+__T('Das Auto plant mit seiner Position, seinem Akku und deinen Lade-Vorlieben.');return;}
+  el('p_start').textContent=__T('Start: Mein Auto')+(v.soc!=null?' · '+__T('Akku')+' '+v.soc+' %':'')+' · '+__T('Das Auto plant mit seiner Position, seinem Akku und deinen Lade-Vorlieben.');favoriten();return;}
  el('p_start').textContent=v.auto?__T('Start: Mein Auto')+(v.soc!=null?' · '+__T('Akku')+' '+v.soc+' %':'')+(v.fahrzeug?' · '+v.fahrzeug:''):__T('Die Position des Autos ist gerade unbekannt. Bitte unten einen Start eingeben.');
  if(!v.auto)el('p_andersd').open=true;}catch(e){}}
 async function planen(){if(PLANT)return;const m=el('p_msg');
@@ -242,19 +250,22 @@ async function planen(){if(PLANT)return;const m=el('p_msg');
  PLANT=true;el('p_los').disabled=true;m.textContent='⏳ '+__T('Ich plane die Route. Das kann bis zu einer Minute dauern.');
  const ab=new AbortController(),tt=setTimeout(()=>ab.abort(),250000);
  try{const r=await (await fetch('/rp/plan',{method:'POST',signal:ab.signal,headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({ziel:[ZIEL.lat,ZIEL.lon],ziel_name:ZIEL.name,start:START&&WEG!=='auto'?[START.lat,START.lon]:null,start_name:START&&WEG!=='auto'?START.name:'',
+   body:JSON.stringify({ziel:ZIEL.ort_id?null:[ZIEL.lat,ZIEL.lon],ziel_ort_id:ZIEL.ort_id||null,ziel_name:ZIEL.name,start:START&&WEG!=='auto'?[START.lat,START.lon]:null,start_name:START&&WEG!=='auto'?START.name:'',
     zwischen:zw.map(o=>({name:o.name,lat:o.lat,lon:o.lon})),via:zw.map(o=>({name:o.name,lat:o.lat,lon:o.lon,aufenthalt_min:0}))})})).json();
   if(!r.ok){m.textContent='⚠️ '+__T(r.error||'Das hat nicht geklappt.');}
-  else if(r.weg==='auto'){const s=await planAbwarten(m);if(s){m.textContent='';PLAN=s.plan;zeige(s.plan,s.reicht);}}
+  else if(r.weg==='auto'&&r.status==='direkt'){await direkt(m);}
+  else if(r.weg==='auto'){const s=await planAbwarten(m);if(s&&s.status==='direkt')await direkt(m);else if(s){m.textContent='';PLAN=s.plan;zeige(s.plan,s.reicht);}}
   else{m.textContent='';PLAN=r.plan;zeige(r.plan,r.reicht);}}
  catch(e){m.textContent='⚠️ '+__T(e.name==='AbortError'?'Der Routenplaner hat zu lange gebraucht. Bitte noch einmal.':'Das Cockpit erreicht sich selbst nicht – bitte neu starten.');}
  clearTimeout(tt);PLANT=false;el('p_los').disabled=false;}
 async function planAbwarten(m){let leer=0;
  for(let i=0;i<100;i++){await warte(3000);let s;try{s=await post('/rp/stand',{was:'plan'});}catch(e){continue;}
   if(!s.ok||s.status==='fehler'){m.textContent='⚠️ '+__T(s.error||'Das hat nicht geklappt.');return null;}
-  if(s.status==='bereit')return s;
+  if(s.status==='bereit'||s.status==='direkt')return s;
   if(s.status==='keiner'&&++leer>=3){m.textContent='⚠️ '+__T('Das Auto plant gerade nichts. Bitte noch einmal berechnen.');return null;}}
  m.textContent='⚠️ '+__T('Das Auto hat nach 5 Minuten noch keinen Plan. Bitte noch einmal.');return null;}
+// Weg A: Vorschau geht (noch) nicht, das Auto plant selbst und fragt am Display - wie die Handy-App
+async function direkt(m){el('p_erg').style.display='none';m.textContent='⏳ '+__T('Eine Vorschau geht gerade nicht. Das Auto plant die Route selbst …');await routeAbwarten(m);}
 async function routeAbwarten(m){
  for(let i=0;i<45;i++){await warte(4000);let s;try{s=await post('/rp/stand',{was:'route'});}catch(e){continue;}
   if(!s.ok){m.textContent='⚠️ '+__T(s.error||'Das hat nicht geklappt.');return;}
@@ -326,7 +337,8 @@ EN = {
     "Das Auto hat nach 5 Minuten noch keinen Plan. Bitte noch einmal.": "The car has no plan after 5 minutes. Please try again.",
     "Im Auto erscheint „Route übernehmen?“ – dort einmal tippen.": "The car shows “Take over route?” – tap it there once.",
     "Das Auto hat sich noch nicht zurückgemeldet. Bitte am Auto nachsehen.": "The car has not answered yet. Please check in the car.",
-    "Die Route geht ins Auto …": "Sending the route to the car …", "Wohin?": "Where to?", "Anderer Start": "Different start",
+    "Die Route geht ins Auto …": "Sending the route to the car …",
+    "Eine Vorschau geht gerade nicht. Das Auto plant die Route selbst …": "A preview is not possible right now. The car plans the route itself …", "Wohin?": "Where to?", "Anderer Start": "Different start",
     "Route berechnen": "Calculate route", "🚗 Ins Auto": "🚗 To the car", "Karte": "Map", "Etappen": "Stages", "Verkehr": "Traffic", "Hinweise": "Notes",
     "Preis unbekannt": "Price unknown", "Start: Mein Auto": "Start: my car", "Akku": "Battery",
     "Die Position des Autos ist gerade unbekannt. Bitte unten einen Start eingeben.": "The car's position is unknown right now. Please enter a start below.",

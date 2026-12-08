@@ -138,30 +138,42 @@ class Frage(unittest.TestCase):
 class Auto(BaseHTTPRequestHandler):
     """Nachgebautes Panoptes: /api/handy/v1/aktion mit den Routen-Aktionen (Antworten wie im Vertrag)."""
     anfragen = []
+    modus = ""          # "" normal, "alt" = kennt plan_vorschau nicht, "planer_alt" = Planer zu alt fuer die Vorschau
 
     def log_message(self, *a):
         pass
 
-    def do_POST(self):
-        b = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
-        Auto.anfragen.append((self.path, self.headers.get("Authorization"), b))
-        a = b.get("aktion")
-        if a == "plan_vorschau":
-            d = {"ok": True, "status": "plant"}
-        elif a == "plan_vorschau_stand":
-            d = beispiel("plan-vorschau-stand.antwort.json")
-        elif a == "route":
-            d = {"ok": True, "status": "plant"} if b.get("plan_id") == PID else {"ok": False, "grund": "plan_unbekannt"}
-        elif a == "route_stand":
-            d = {"ok": True, "status": "bereit", "titel": "Graz", "km": 302.7}
-        else:
-            d = {"ok": False, "grund": "aktion"}
+    def antworte(self, d):
         raw = json.dumps(d).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
         self.wfile.write(raw)
+
+    def do_GET(self):
+        Auto.anfragen.append((self.path, self.headers.get("Authorization"), None))
+        if self.path == "/api/orte":           # Handy-Kopplung: nur Favoriten, ohne Koordinaten (Kern 0.1.38.10)
+            return self.antworte({"liste": [{"id": "o_arbeit", "name": "Arbeit", "eigenschaften": {"favorit": True}},
+                                            {"id": "o_alt", "name": "Alt", "eigenschaften": {"favorit": False}},
+                                            {"id": "../x", "name": "Kaputt"}]})
+        self.antworte({})
+
+    def do_POST(self):
+        b = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        Auto.anfragen.append((self.path, self.headers.get("Authorization"), b))
+        a = b.get("aktion")
+        if a == "plan_vorschau":
+            d = {"ok": False, "grund": "aktion"} if Auto.modus == "alt" else {"ok": True, "status": "plant"}
+        elif a == "plan_vorschau_stand":
+            d = {"ok": True, "status": "fehler", "code": "planer_alt"} if Auto.modus == "planer_alt" else beispiel("plan-vorschau-stand.antwort.json")
+        elif a == "route":
+            d = {"ok": True, "status": "plant"} if b.get("plan_id") == PID or b.get("ziel") else {"ok": False, "grund": "plan_unbekannt"}
+        elif a == "route_stand":
+            d = {"ok": True, "status": "bereit", "titel": "Graz", "km": 302.7}
+        else:
+            d = {"ok": False, "grund": "aktion"}
+        self.antworte(d)
 
 
 class Ablauf(unittest.TestCase):
@@ -182,6 +194,7 @@ class Ablauf(unittest.TestCase):
     def setUp(self):
         self.alt = dict(ev._CFG)
         Auto.anfragen.clear()
+        Auto.modus = ""
         ev._RP2.clear()
 
     def tearDown(self):
@@ -222,6 +235,40 @@ class Ablauf(unittest.TestCase):
         st, d = self.req("POST", "/rp/stand", {"was": "route"})
         self.assertEqual(d, {"ok": True, "status": "bereit", "titel": "Graz", "km": 302.7})
         self.assertEqual([a[2]["aktion"] for a in Auto.anfragen], ["plan_vorschau", "plan_vorschau_stand", "route", "route_stand"])
+
+    def test_favoriten_des_autos_als_ort_id(self):
+        self.koppeln()
+        st, d = self.req("GET", "/rp/favoriten")
+        self.assertEqual(d["favoriten"], [{"ort_id": "o_arbeit", "name": "Arbeit"}])   # nur echte Favoriten, gueltige Kennung
+        self.assertEqual(Auto.anfragen[-1][:2], ("/api/orte", "Bearer handy-jwt"))
+        st, d = self.req("POST", "/rp/plan", {"ziel": None, "ziel_ort_id": "o_arbeit", "ziel_name": "Arbeit"})
+        self.assertEqual(d["status"], "plant")
+        self.assertEqual(Auto.anfragen[-1][2]["ziel"], {"ort_id": "o_arbeit"})          # nur die Kennung, das Auto loest auf
+        st, d = self.req("POST", "/rp/plan", {"ziel_ort_id": "../etc", "ziel_name": "x"})
+        self.assertFalse(d["ok"])
+
+    def test_favoriten_ohne_auto_leer(self):
+        ev._CFG.pop("panoptes_handy_jwt", None)
+        st, d = self.req("GET", "/rp/favoriten")
+        self.assertEqual(d, {"ok": True, "favoriten": []})
+        self.assertEqual(Auto.anfragen, [])
+
+    def test_weg_a_wenn_das_auto_keine_vorschau_kennt(self):
+        self.koppeln()
+        Auto.modus = "alt"
+        st, d = self.req("POST", "/rp/plan", {"ziel": [GRAZ["lat"], GRAZ["lon"]], "ziel_name": "Graz"})
+        self.assertEqual(d, {"ok": True, "weg": "auto", "status": "direkt"})
+        self.assertEqual(Auto.anfragen[-1][2], {"aktion": "route", "ziel": GRAZ})        # wie PanoptesApi.route: ohne Vorschau
+
+    def test_weg_a_wenn_der_planer_zu_alt_ist(self):
+        self.koppeln()
+        Auto.modus = "planer_alt"
+        self.req("POST", "/rp/plan", {"ziel_ort_id": "o_arbeit", "ziel_name": "Arbeit", "zwischen": [{"name": "Leoben", "lat": 47.38, "lon": 15.09}]})
+        st, d = self.req("POST", "/rp/stand", {"was": "plan"})
+        self.assertEqual(d["status"], "direkt")
+        self.assertEqual(Auto.anfragen[-1][2], {"aktion": "route", "ziel": {"ort_id": "o_arbeit"},
+                                                "zwischenziele": [{"name": "Leoben", "lat": 47.38, "lon": 15.09}]})
+        self.assertEqual([a[2]["aktion"] for a in Auto.anfragen], ["plan_vorschau", "plan_vorschau_stand", "route"])
 
     def test_ins_auto_erst_nach_einem_plan(self):
         self.koppeln()

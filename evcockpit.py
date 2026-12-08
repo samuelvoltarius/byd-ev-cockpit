@@ -1284,6 +1284,17 @@ def _route_ueber_auto():
     return bool(_CFG.get("panoptes_handy_jwt") and _panoptes_gekoppelt())
 
 
+def _route_direkt():
+    """Weg A (wie die Handy-App): Auto kennt plan_vorschau nicht oder der Planer ist zu alt -> Ziel direkt ins Auto,
+    das Auto plant selbst und fragt am Display "Route uebernehmen?". Nichts startet von selbst."""
+    import auto_route as ar
+    r = _route_frage(ar.route_ziel_body(_RP2.get("ziel"), _RP2.get("zw")))
+    if not r["ok"]:
+        raise ValueError(ar.satz(r["grund"]))
+    _ROUTE["t"] = 0
+    return {"ok": True, "weg": "auto", "status": "direkt"}
+
+
 def _route_frage(body):
     import auto_route as ar
     _weg_einrichten()
@@ -5818,6 +5829,14 @@ class H(BaseHTTPRequestHandler):
             self._send(_i18n(apps_display.LAUNCHER_SEITE))
         elif p == "/routenplaner":
             self._send(_i18n(planer_ansicht.SEITE))
+        elif p == "/rp/favoriten":
+            # 1.27: Favoriten des Autos (GET /api/orte, ohne Koordinaten) - nur auf dem Weg ueber das Auto
+            fav = None
+            if _route_ueber_auto():
+                import auto_route as ar
+                _weg_einrichten()
+                fav = ar.favoriten(_CFG["panoptes_url"], _CFG["panoptes_handy_jwt"])
+            self._send(json.dumps({"ok": True, "favoriten": fav or []}, ensure_ascii=False), "application/json")
         elif p == "/rp/vorgaben":
             # Was die Planer-Ansicht vorausfuellt: Start = Auto (nie die Ortung des PCs), Ladestand, Fahrzeug. Keine Koordinaten an den Browser.
             import route_planer as rp
@@ -6517,6 +6536,8 @@ class H(BaseHTTPRequestHandler):
                     r = _route_frage({"aktion": "plan_vorschau_stand"})
                     if not r["ok"]:
                         raise ValueError(ar.satz(r["grund"]))
+                    if r["status"] == "fehler" and r.get("grund") == "planer_alt" and _RP2.get("weg") == "auto" and _RP2.get("ziel"):
+                        return self._send(json.dumps(_route_direkt()), "application/json")   # wie die Handy-App: das Auto plant selbst
                     if r["status"] == "fehler":
                         return self._send(json.dumps({"ok": True, "status": "fehler", "error": ar.satz(r.get("grund"))}, ensure_ascii=False), "application/json")
                     if r["status"] == "bereit" and isinstance(r.get("ergebnis"), dict):
@@ -6525,7 +6546,6 @@ class H(BaseHTTPRequestHandler):
                         zn = _RP2.get("zn") if _RP2.get("weg") == "auto" else ""
                         e["start"]["name"] = e["start"].get("name") or "Mein Auto"
                         e["ziel"]["name"] = e["ziel"].get("name") or zn or ""
-                        _RP2.clear()
                         _RP2.update(weg="auto", e=e, zn=zn, t=time.time())
                         return self._send(json.dumps({"ok": True, "status": "bereit", "plan": e, "reicht": planer_ansicht.reicht(e)}, ensure_ascii=False),
                                           "application/json")
@@ -6556,12 +6576,15 @@ class H(BaseHTTPRequestHandler):
                         z = w.get("ziel") if isinstance(w.get("ziel"), list) and len(w.get("ziel")) == 2 else [None, None]
                         zw = [dict(name=v.get("name"), lat=v.get("lat"), lon=v.get("lon")) if isinstance(v, dict) else None
                               for v in (w.get("zwischen") or [])] if isinstance(w.get("zwischen") or [], list) else [None]
-                        body = ar.plan_vorschau_body({"name": w.get("ziel_name"), "lat": z[0], "lon": z[1]}, zw)
+                        ziel = {"ort_id": w["ziel_ort_id"]} if w.get("ziel_ort_id") else {"name": w.get("ziel_name"), "lat": z[0], "lon": z[1]}
+                        body = ar.plan_vorschau_body(ziel, zw)             # Favorit nur als {ort_id}: das Auto loest auf
+                        _RP2.clear()
+                        _RP2.update(weg="auto", zn=str(w.get("ziel_name") or "")[:80], ziel=body["ziel"], zw=body.get("zwischenziele"), t=time.time())
                         r = _route_frage(body)
+                        if not r["ok"] and r["grund"] == "aktion":         # Panoptes ohne plan_vorschau -> Weg A
+                            return self._send(json.dumps(_route_direkt()), "application/json")
                         if not r["ok"] and r["grund"] != "laeuft_schon":
                             raise ValueError(ar.satz(r["grund"]))
-                        _RP2.clear()
-                        _RP2.update(weg="auto", zn=str(w.get("ziel_name") or "")[:80], t=time.time())
                         return self._send(json.dumps({"ok": True, "weg": "auto", "status": "plant"}), "application/json")
                     e = _RP2.get("e") if _RP2.get("weg") == "auto" else None
                     if not e or time.time() - _RP2["t"] > 7200:

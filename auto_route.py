@@ -89,6 +89,40 @@ def plan_vorschau_body(ziel, zwischen=None, geometrie="kurz"):
     return b
 
 
+def route_ziel_body(ziel, zwischen=None):
+    """Weg A (wie PanoptesApi.route in der Handy-App): ohne Vorschau, das Auto plant selbst und fragt am Display
+    "Route uebernehmen?". Rueckfall, wenn das Auto plan_vorschau nicht kennt ("aktion") oder der Planer zu alt ist ("planer_alt")."""
+    b = plan_vorschau_body(ziel, zwischen)
+    b.pop("geometrie", None)
+    b["aktion"] = "route"
+    return b
+
+
+def favoriten(url, jwt, http=None):
+    """Favoriten des Autos (GET /api/orte, Kern 0.1.38.10, Recht "route"): nur Kennung und Name, nie Koordinaten.
+    -> [{ort_id, name}] oder None (aelteres Panoptes, Recht aus, keine Verbindung -> keine Favoriten-Knoepfe)."""
+    if http is None:
+        from panoptes_source import _http as http
+    if not jwt or not url:
+        return None
+    try:
+        d = http(url.rstrip("/") + "/api/orte", None, jwt=jwt)
+    except Exception:
+        return None
+    if not isinstance(d, dict) or d.get("_status") or not isinstance(d.get("liste"), list):
+        return None
+    out = []
+    for o in d["liste"][:50]:
+        if not isinstance(o, dict) or not isinstance(o.get("id"), str) or not _ORT_ID.fullmatch(o["id"]):
+            continue
+        e = o.get("eigenschaften") if isinstance(o.get("eigenschaften"), dict) else {}
+        if e.get("favorit") is False:
+            continue
+        n = re.sub(r"[\x00-\x1f<>]", " ", str(o.get("name") or "")).strip()[:60] or "Favorit"
+        out.append({"ort_id": o["id"], "name": n})
+    return out
+
+
 def route_body(plan_id):
     if not isinstance(plan_id, str) or not _PLAN_ID.fullmatch(plan_id):
         raise ValueError(GRUND_TEXT["plan_abgelaufen"])
