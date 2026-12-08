@@ -1,9 +1,10 @@
 Kopie aus panoptes-gemeinsam (F:\panoptes-gemeinsam), Commit 58ce4470dcc3fdd05181e98c3aaecd0e10fda92b
+farben.json neu kopiert aus Commit f7bd61d (08.12.2026: hell.hauptaktion #3F7A00); die anderen Dateien wie oben.
 Nie hier aendern: erst dort aendern, dann neu kopieren und diese Datei neu schreiben (EINBAU.md, Grundregel).
 sha256  Datei
 aa0cfce9c6430550cb84c4214c8265a62f5ee41c3b17cc126bcd288d0bf3afc8  fahrzeuge.json
 ed56b249a935e789b89f83b73c48d58d020f27e2f09ddd5f2e139e4c48f4b63b  fahrzeuge.schema.json
-c081317a9487cacc674de0fae012ba21c3f0388de5906a5b55e73923a27ac758  farben.json
+497512438852f293db9f79fc0f0fbed371a792433919e354ce66bb9adae281cd  farben.json
 43af880e89283ba275ef0af39a61cf066a37504d26ed8f1783b4f07570993391  glossar.json
 7035eccf0a8859f4131e8b76d616f43cb5a3ec66be97db67d03e88ca6f90e60f  vertraege/auto-handy/aktion-fehler.antwort.json
 850145e2332d0831b457be478773ea5582f53ed4590fbf2d12ba39029a25bcce  vertraege/auto-handy/plan-vorschau-stand.antwort.json

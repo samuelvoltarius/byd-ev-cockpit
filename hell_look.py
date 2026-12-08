@@ -6,21 +6,19 @@ mit eigenem <style>). Statt jede Farbe von Hand doppelt zu pflegen, baut einbaue
 ein zweites Stylesheet, das NUR die Farb-Angaben enthaelt - mit den hellen Farben. Es steht nach allen anderen und gewinnt dadurch bei
 gleicher Spezifitaet. Feste Farben in style="..." (auch aus JavaScript) tauscht ein kleines Skript ueber dieselbe Tabelle.
 
-Schalter: localStorage "evc_thema" = auto (wie das System, prefers-color-scheme) | hell | dunkel. Die Palette selbst ist unten
-fest eingetragen (Stand farben.json 2026-12-08, hell.hauptaktion #3F7A00); test_hell_look prueft sie gegen die Datei, wenn es sie gibt.
+Schalter: localStorage "evc_thema" = auto (wie das System, prefers-color-scheme) | hell | dunkel. Die Palette kommt aus
+gemeinsam/farben.json (Stand 2026-12-08, hell.hauptaktion #3F7A00).
 Kontrast: Text mindestens 4,5:1 (WCAG 2.1), geprueft in test_hell_look und im Browser."""
 import colorsys
 import hashlib
 import json
 import re
 
-# farben.json, themen.dunkel -> themen.hell (Rolle fuer Rolle)
-DUNKEL = {"hintergrund": "#071A2B", "flaeche": "#0A2238", "flaeche_hoch": "#133248", "linie": "#1F4256", "text": "#EAF6F8",
-          "text_leise": "#A9C7CE", "text_gedaempft": "#6E8E97", "hauptaktion": "#B5F23D", "auf_hauptaktion": "#1D2A00",
-          "info": "#5FD6E6", "auf_info": "#002A33", "warnung": "#FFC266", "fehler": "#FF8A6B", "erfolg": "#B5F23D", "akzent_tief": "#0B5C66"}
-HELL = {"hintergrund": "#EEF6F8", "flaeche": "#F6FBFC", "flaeche_hoch": "#E0EDF1", "linie": "#BCD3DA", "text": "#0A2238",
-        "text_leise": "#3A5862", "text_gedaempft": "#5F7C86", "hauptaktion": "#3F7A00", "auf_hauptaktion": "#FFFFFF",
-        "info": "#00758A", "auf_info": "#FFFFFF", "warnung": "#9A5B00", "fehler": "#B3361B", "erfolg": "#3F7A00", "akzent_tief": "#C9F5FB"}
+# farben.json (Kopie in gemeinsam/, Quelle F:/panoptes-gemeinsam), themen.dunkel -> themen.hell (Rolle fuer Rolle)
+import gemeinsame_daten as _gd  # noqa: E402
+
+DUNKEL = {k: v.upper() for k, v in _gd.farben("dunkel").items()}
+HELL = {k: v.upper() for k, v in _gd.farben("hell").items()}
 
 # Feste Zuordnung: Palette und die haeufigen Nachbarn aus den alten Seiten
 FEST = {DUNKEL[k].lower(): HELL[k] for k in DUNKEL}

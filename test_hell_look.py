@@ -16,9 +16,9 @@ FARBEN = r"F:\panoptes-gemeinsam\farben.json"
 
 
 class Palette(unittest.TestCase):
-    @unittest.skipUnless(os.path.isfile(FARBEN), "farben.json nicht auf diesem Rechner")
     def test_gleich_wie_farben_json(self):
-        f = json.load(open(FARBEN, encoding="utf-8"))["themen"]
+        quelle = FARBEN if os.path.isfile(FARBEN) else os.path.join(os.path.dirname(os.path.abspath(__file__)), "gemeinsam", "farben.json")
+        f = json.load(open(quelle, encoding="utf-8"))["themen"]
         self.assertEqual({k: v.upper() for k, v in f["hell"].items()}, {k: v.upper() for k, v in hl.HELL.items()})
         self.assertEqual({k: v.upper() for k, v in f["dunkel"].items()}, {k: v.upper() for k, v in hl.DUNKEL.items()})
 
