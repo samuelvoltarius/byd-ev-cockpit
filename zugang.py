@@ -114,8 +114,14 @@ def host_erlaubt(host, zusatz=()):
         return False
     if n == "localhost" or n.endswith(".localhost") or _ip(n) is not None:
         return True
-    erlaubt = eigene_namen() | {str(z).strip().lower().rstrip(".") for z in (zusatz or ()) if str(z).strip()}
-    return n in erlaubt
+    eigen = eigene_namen()
+    erlaubt = eigen | {str(z).strip().lower().rstrip(".") for z in (zusatz or ()) if str(z).strip()}
+    if n in erlaubt:
+        return True
+    # Tailscale-Name dieses Rechners (rechner.tailXXXX.ts.net): Tailscale loest ihn nur auf 100.x-Adressen auf,
+    # ein fremder Name kann darueber nicht auf 127.0.0.1 umgebogen werden.
+    teile = n.split(".")
+    return len(teile) == 4 and teile[2:] == ["ts", "net"] and teile[0] in eigen
 
 
 def host_lokal(host):

@@ -47,6 +47,15 @@ class TestBausteine(unittest.TestCase):
         for h in ("", "boese.example:8099", "127.0.0.1.nip.io:8099", "localhost.boese.example", "evil"):
             self.assertFalse(zugang.host_erlaubt(h), h)
         self.assertTrue(zugang.host_erlaubt("mein-nas:8099", ["mein-nas"]))
+        alt = zugang.eigene_namen
+        zugang.eigene_namen = lambda: {"mein-pc", "mein-pc.local"}
+        try:
+            self.assertTrue(zugang.host_erlaubt("mein-pc.tail1234.ts.net:8099"))
+            self.assertTrue(zugang.host_erlaubt("mein-pc.local:8099"))
+            for h in ("fremd.tail1234.ts.net", "mein-pc.ts.net", "x.mein-pc.tail1.ts.net", "mein-pc.tail1.ts.net.boese.example"):
+                self.assertFalse(zugang.host_erlaubt(h), h)
+        finally:
+            zugang.eigene_namen = alt
 
     def test_herkunft(self):
         h = {"Host": "127.0.0.1:8099"}

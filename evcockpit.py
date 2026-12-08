@@ -5640,7 +5640,8 @@ class H(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         p = u.path
         if not zugang.host_erlaubt(self.headers.get("Host"), _zusatz_hosts()):
-            return self._abgelehnt(421, "Unbekannter Host")
+            return self._abgelehnt(421, "Unbekannter Host. Das Cockpit antwortet nur unter 127.0.0.1, localhost, "
+                                         "IP-Adressen und dem Namen dieses Rechners. Weitere Namen: EVCOCKPIT_HOSTS=name1,name2")
         if p in zugang.OFFEN or p.startswith(zugang.OFFEN_PRAEFIX):
             return True
         key = _zugang_schluessel()
