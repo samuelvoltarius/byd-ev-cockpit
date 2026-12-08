@@ -445,6 +445,7 @@ def _auth_failure(error):
 from sicherheit import befehl_erlaubt, aus_letzter_abfrage, ERLAUBTE_BEFEHLE, NIE
 from live_saeulen import Live
 import neu_look
+import hell_look
 import anpassen
 import handy_verbinden
 import apps_display
@@ -2073,7 +2074,8 @@ def _i18n(h):
         h = h.replace('</body>', neu_look.EINKLAPPEN_JS + '</body>', 1)       # 1.23.1: Abschnitte eingeklappt, nur einer offen
     elif '</head>' in h:
         h = h.replace('</head>', LOOK_CSS + ('' if 'evc-ohne-sprachfeld' in h else RAHMEN_CSS) + '</head>', 1)
-    return h.replace('</body>', ('' if 'evc-ohne-sprachfeld' in h else RAHMEN_JS) + I18N_BODY + '</body>', 1) if '</body>' in h else h + I18N_BODY
+    h = h.replace('</body>', ('' if 'evc-ohne-sprachfeld' in h else RAHMEN_JS) + I18N_BODY + '</body>', 1) if '</body>' in h else h + I18N_BODY
+    return hell_look.einbauen(h)        # 1.28 (F-7): Hell-Modus fuer jede Seite (Schalter: Automatisch / Hell / Dunkel)
 
 # Gemeinsamer Rahmen fuer alle Unterseiten (Mehr -> Einstellungen, Wallbox & Energie, Ueber, Panoptes-Einstellungen, alte Ansicht):
 # gleicher Kopf mit Logo wie "Mein Auto", Panoptes-Farben, Kachel- und Knopfform. Inhalte und Funktionen bleiben unveraendert.
@@ -2087,14 +2089,15 @@ RAHMEN_CSS = """<style>
 .evc-kopf .sb{color:#A9C7CE;font-size:14px}
 .evc-kopf .gr{flex:1}
 .evc-kopf a.zu{border:1px solid rgba(160,230,240,.14);background:rgba(255,255,255,.075);color:#EAF6F8;border-radius:12px;padding:9px 14px;font:600 13px 'Manrope',system-ui,sans-serif;text-decoration:none}
-.evc-kopf a.zu:hover{border-color:#5FD6E6}
+.evc-kopf a.zu:hover,.evc-kopf button.zu:hover{border-color:#5FD6E6}
+.evc-kopf button.zu{border:1px solid rgba(160,230,240,.14);background:rgba(255,255,255,.075);color:#EAF6F8;border-radius:12px;padding:9px 14px;font:600 13px 'Manrope',system-ui,sans-serif;cursor:pointer;min-height:40px}
 .evc-kopf a.lg{display:flex;align-items:center;gap:14px;text-decoration:none}
 @media(max-width:620px){.evc-kopf{padding:12px 14px 2px}}
 </style>"""
 RAHMEN_JS = r"""<script>(function(){function b(){var t=(document.title||'').replace(/^EV-Cockpit\s*[—-]\s*/,'')||'Cockpit';var d=document.createElement('div');d.className='evc-kopf';
  var T=window.__T||function(x){return x};
- d.innerHTML='<a class=lg href="/"><img src="/static/panoptes-logo.svg" alt="Panoptes" width=42 height=42><span><div class=nm>EV-Cockpit</div><div class=sb></div></span></a><div class=gr></div><a class=zu href="/">'+T('← Mein Auto')+'</a>';
- d.querySelector('.sb').textContent=T(t);document.body.insertBefore(d,document.body.firstChild);}
+ d.innerHTML='<a class=lg href="/"><img src="/static/panoptes-logo.svg" alt="Panoptes" width=42 height=42><span><div class=nm>EV-Cockpit</div><div class=sb></div></span></a><div class=gr></div>'+(window.evcThemaWeiter?'<button type=button class="zu evc-thema-knopf" onclick="return evcThemaWeiter()"><span aria-hidden=true>◐</span> <span class=evc-thema-wert></span></button>':'')+'<a class=zu href="/">'+T('← Mein Auto')+'</a>';
+ d.querySelector('.sb').textContent=T(t);document.body.insertBefore(d,document.body.firstChild);if(window.evcThemaZeigen)evcThemaZeigen();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',b);else b();})();</script>"""
 
 # Look wie die Panoptes-App (Ozean, Aqua, Limette; Sora + Manrope). Schriften im Paket (OFL), kein CDN.

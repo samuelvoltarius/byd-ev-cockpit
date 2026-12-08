@@ -173,7 +173,8 @@ BODY_TEIL1 = r"""<body class=mein-auto>
   <span class=pill id=pw style="display:none"><i class="dot"></i><span id=pwt>–</span></span>
   <a class=pill id=pq href="__PANOPTES_WEB__/" target="_blank" rel="noopener" title="Alle Funktionen in Panoptes: Fahrten, Ladeplan, Aufnahmen, Einstellungen"><i class="dot aq"></i><span id=pqt>–</span></a>
   <button type=button class=btn id=refreshbtn onclick="manualRefresh()" title="Aktualisieren" aria-label="Aktualisieren">↻<span class=bl> Aktualisieren</span></button>
-  @@ANP_KNOPF@@<button type=button class=btn onclick="location.href='/mehr'" aria-label="Mehr"><svg width=18 height=18><use href="#i-more"/></svg><span class=bl> Mehr</span></button>
+  @@ANP_KNOPF@@<button type=button class="btn evc-thema-knopf" onclick="return evcThemaWeiter()" title="Darstellung: Automatisch, Hell oder Dunkel" aria-label="Darstellung"><span aria-hidden=true>◐</span><span class=bl> <span class=evc-thema-wert>Automatisch</span></span></button>
+  <button type=button class=btn onclick="location.href='/mehr'" aria-label="Mehr"><svg width=18 height=18><use href="#i-more"/></svg><span class=bl> Mehr</span></button>
  </header>
 
  <div id=altband class=hinweis role=alert></div>

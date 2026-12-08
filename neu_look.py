@@ -308,6 +308,8 @@ def hub_html(version="", sicht=None):
         if bid == "system":
             k += ('<a href="#" onclick="try{localStorage.setItem(' + "'evc_lang'" + ',window.__LANG__===' + "'en'" + '?' + "'de'" + ':' + "'en'" +
                   ');}catch(e){}location.reload();return false"><svg><use href="#n-globe"/></svg><b>Deutsch / English</b><small>Sprache wechseln</small></a>')
+            k += ('<a href="#" class=evc-thema-knopf onclick="return evcThemaWeiter()"><svg><use href="#n-gear"/></svg><b>Hell / Dunkel</b>'
+                  '<small>Darstellung: <span class=evc-thema-wert>Automatisch</span></small></a>')
         if k:
             teile.append('<div class="card bereichkarte" id="b_%s"><h2 class=bereich><svg><use href="#n-%s"/></svg>%s</h2><div class=hub>%s</div></div>' % (bid, ico, name.replace("&", "&amp;"), k))
     return nl.join(["<!doctype html><html lang=de><head><meta charset=utf-8>",
