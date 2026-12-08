@@ -454,7 +454,7 @@ _LIVE = Live()
 
 _PANOPTES = {"key": None, "obj": None, "aktiv": None, "handy_kaputt": ""}
 _PANOPTES_K = {"key": None, "obj": None}      # 1.23: Cockpit-Kopplung (Art cockpit bzw. alt), getrennt vom Lese-Zugang
-_PAN_TEST = {"url": "", "jwt": "", "verbraucht": False, "kopplung_id": ""}   # JWT aus Test bzw. erlaubter Anfrage
+_PAN_TEST = {"url": "", "jwt": "", "verbraucht": False, "kopplung_id": "", "bruecke": None}   # JWT aus Test bzw. erlaubter Anfrage
 def _kartenquelle():
     """"community" | "osm" | "keine". Nur eine ausdrueckliche Wahl (ab 1.9.2) zaehlt; ohne Wahl werden gar keine
     Kartenkacheln geladen - auch OpenStreetMap sieht IP und Gegend (Regel 2)."""
@@ -696,6 +696,25 @@ def _bruecke_einrichten():
     if code in (403, 404) and not d.get("grund"):
         text = "Dein Panoptes kann das noch nicht (ab Version 0.1.21)."
     return {"ok": False, "grund": g, "text": text or "Das hat nicht geklappt (%s)." % g}
+
+
+def _erstkopplung_bruecke(einmal, code, kandidaten):
+    """1.28 (Rest von U-11): Kopplungslink v2 ohne erreichbare Adresse. Wie die Handy-App mit dem Einmal-Zugang aus dem QR ueber die
+    Bruecke koppeln (bruecke_client.erstkopplung). Gespeichert wird erst mit "Speichern" (/save, ueber _PAN_TEST).
+    Adresse: die erste aus dem Link (spaeter zu Hause vielleicht direkt erreichbar), sonst bruecke_client.NUR_BRUECKE."""
+    import bruecke_client as bc
+    from panoptes_source import geraetename
+    try:
+        r = bc.erstkopplung(einmal, code, geraetename())
+    except bc.BrueckeFehler as e:
+        return {"ok": False, "error": GRUND_ERSTKOPPLUNG.get(e.grund) or bc.GRUND_TEXT.get(e.grund, str(e))[:160]}
+    url = (kandidaten or [bc.NUR_BRUECKE])[0]
+    _PAN_TEST.update(url=url, jwt=r["jwt"], verbraucht=True, kopplung_id=r["kopplung_id"], bruecke=r["felder"])
+    return {"ok": True, "soc": None, "url": url, "bruecke": True}
+
+
+GRUND_ERSTKOPPLUNG = {"netz": "Der Internet-Dienst für unterwegs ist gerade nicht erreichbar. Bitte später noch einmal.",
+                      "auto_offline": "Das Auto ist gerade nicht online. Bitte Panoptes am Auto öffnen und noch einmal versuchen."}
 
 
 def _panoptes_obj():
@@ -3041,7 +3060,7 @@ async function panoptesTest(){const m=document.getElementById('panoptesmsg');
  m.textContent=__T('⏳ Frage das Auto …');
  try{const r=await (await fetch('/panoptes/test',{method:'POST',body:JSON.stringify({
     url:(document.getElementById('panoptesurl').value.trim()?panUrl():''), code:document.getElementById('panoptescode').value.trim()})})).json();
-  m.textContent=r.ok?('✅ '+__T('Verbunden — Akku ')+r.soc+' %'):('⚠️ '+r.error);
+  m.textContent=r.ok?(r.bruecke?('✅ '+__T('Verbunden über das Internet. Bitte jetzt speichern.')):('✅ '+__T('Verbunden — Akku ')+r.soc+' %')):('⚠️ '+r.error);
   if(r.ok&&r.url)document.getElementById('panoptesurl').value=r.url;
   PAN_OK=!!r.ok; n2pruefen();
  }catch(e){m.textContent='⚠️ '+e}}
@@ -6938,7 +6957,7 @@ class H(BaseHTTPRequestHandler):
                 if st == "erlaubt":
                     url = _PAN_ANFRAGE["url"]
                     _PAN_ANFRAGE.update(id="")
-                    _PAN_TEST.update(url=url, jwt=r["jwt"], verbraucht=True, kopplung_id=r.get("kopplungId", ""))
+                    _PAN_TEST.update(url=url, jwt=r["jwt"], verbraucht=True, kopplung_id=r.get("kopplungId", ""), bruecke=None)
                     soc = None
                     try:
                         from panoptes_source import Panoptes
@@ -6994,8 +7013,9 @@ class H(BaseHTTPRequestHandler):
                 from panoptes_source import Panoptes
                 c = json.loads(raw or "{}")
                 url = (c.get("url") or _CFG.get("panoptes_url") or "").strip()
-                code = (c.get("code") or _CFG.get("panoptes_code") or "").strip()
+                code = code_roh = (c.get("code") or _CFG.get("panoptes_code") or "").strip()
                 from panoptes_source import aus_kopplungslink, kopplungslink_v2
+                from panoptes_source import einmal_zugang_aus_link as ps_einmal
                 lk = aus_kopplungslink(code)
                 v2 = None if lk else kopplungslink_v2(code)
                 if lk:
@@ -7005,16 +7025,19 @@ class H(BaseHTTPRequestHandler):
                     code, kandidaten = v2["code"], v2["urls"]
                     if url and _mit_schema(url) not in kandidaten:
                         kandidaten = [_mit_schema(url)] + kandidaten
-                    if not kandidaten:
-                        raise ValueError(PANOPTES_NUR_UNTERWEGS)
-                    url, pt, st = kandidaten[0], None, None
+                    url, pt, st = (kandidaten or [""])[0], None, None
                     for k in kandidaten:
                         url, pt = k, Panoptes(k, code, "")
                         st = pt.lies()
                         if st or pt.code_verbraucht or pt.letzter_fehler in ("kopplung_abgelaufen", "nicht_angemeldet"):
                             break
-                    if not st and not pt.code_verbraucht and pt.letzter_fehler not in ("kopplung_abgelaufen", "nicht_angemeldet"):
-                        raise ValueError(PANOPTES_NUR_UNTERWEGS)
+                    if not st and not (pt and (pt.code_verbraucht or pt.letzter_fehler in ("kopplung_abgelaufen", "nicht_angemeldet"))):
+                        # 1.28 (Rest von U-11): kein direkter Weg - wie die Handy-App erst einmal nur ueber die Bruecke koppeln
+                        einmal = ps_einmal(code_roh)
+                        if not einmal:
+                            raise ValueError(PANOPTES_NUR_UNTERWEGS)
+                        self._send(json.dumps(_erstkopplung_bruecke(einmal, code, kandidaten)), "application/json")
+                        return
                 else:
                     url = _mit_schema(url)
                     if not url.startswith(("http://", "https://")):
@@ -7025,7 +7048,7 @@ class H(BaseHTTPRequestHandler):
                     if pt.letzter_fehler == "kopplung_abgelaufen":
                         raise ValueError("Kopplung abgelaufen — in Panoptes „Gerät koppeln“ wählen und den neuen Code eintragen")
                     raise ValueError("Keine Antwort mit Daten — Auto an? Adresse und Kopplungs-Code (10 min gültig, einmal verwendbar) richtig?")
-                _PAN_TEST.update(url=url, jwt=pt.jwt, verbraucht=pt.code_verbraucht, kopplung_id="")
+                _PAN_TEST.update(url=url, jwt=pt.jwt, verbraucht=pt.code_verbraucht, kopplung_id="", bruecke=None)
                 self._send(json.dumps({"ok": True, "soc": st.get("soc"), "url": url}), "application/json")
             except Exception as e:
                 self._send(json.dumps({"ok": False, "error": str(e)[:160]}), "application/json")
@@ -7094,6 +7117,11 @@ class H(BaseHTTPRequestHandler):
                         c["panoptes_kopplung_id"] = _PAN_TEST["kopplung_id"]   # zum Widerrufen
                     if _PAN_TEST.get("verbraucht"):
                         c["panoptes_code"] = ""                    # einmal verwendbar - nicht aufheben
+                    if _PAN_TEST.get("bruecke"):
+                        # 1.28: ueber die Bruecke gekoppelt (Art handy): derselbe Zugang liest und steuert, dazu der eigene Bruecken-Zugang
+                        c["panoptes_handy_jwt"] = _PAN_TEST["jwt"]
+                        c.update(_PAN_TEST["bruecke"])
+                        _PANOPTES["handy_kaputt"] = ""
                 if c.get("panoptes") and not (c.get("panoptes_url") and (c.get("panoptes_code") or c.get("panoptes_jwt"))):
                     raise ValueError("Für Panoptes bitte zuerst „Mit Panoptes verbinden“ (oder unter „Erweitert“ den Kopplungs-Code)")
                 from planer_bridge import token_aus_link

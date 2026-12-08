@@ -800,6 +800,21 @@ def kopplungslink_v2(text):
     return {"code": code, "urls": urls, "bruecke": bool(b.get("z"))}
 
 
+def einmal_zugang_aus_link(text):
+    """1.28: Einmal-Zugang (b = {p, a, z[, s]}) aus einem Kopplungslink v2 -> bruecke_client.einmal_zugang oder None."""
+    import base64
+    import bruecke_client as bc
+    if not kopplungslink_v2(text):
+        return None
+    t = (text or "").strip()
+    roh = t[t.find("#k=") + 3:].strip()
+    try:
+        j = json.loads(base64.urlsafe_b64decode(roh + "=" * (-len(roh) % 4)).decode("utf-8"))
+    except Exception:
+        return None
+    return bc.einmal_zugang(j.get("b"))
+
+
 def sitzung_erneuern(p):
     """POST /api/sitzung/erneuern -> frischer JWT (30 Tage, gleiche Kopplung). Neuer JWT oder ""."""
     d = p.http(p.url + "/api/sitzung/erneuern", daten={}, jwt=p.jwt)

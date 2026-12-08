@@ -34,7 +34,16 @@ GRUND_TEXT = {
     "handshake": "Die sichere Verbindung zum Auto kam nicht zustande. Bitte noch einmal mit Panoptes verbinden.",
     "zeit": "Das Auto antwortet gerade nicht.",
     "format": "Das Auto hat unerwartet geantwortet. Bitte noch einmal versuchen.",
+    # 1.28 (U-11): erstes Koppeln nur ueber das Internet
+    "qr_alt": "Der QR-Code gilt nicht mehr. Bitte in Panoptes „Gerät koppeln“ wählen und den neuen QR-Code nehmen.",
+    "code": "Der Kopplungs-Code gilt nicht (mehr). Bitte in Panoptes „Gerät koppeln“ wählen und den neuen QR-Code nehmen.",
+    "falscher_schluessel": "Das Auto hat sich mit einem anderen Schlüssel gemeldet als im QR-Code. Bitte den QR-Code direkt am Auto neu scannen.",
+    "bruecke_aus": "Am Auto ist „Handy-App unterwegs nutzen“ aus. Bitte in Panoptes einschalten oder einmal im selben WLAN koppeln.",
+    "zu_alt": "Dein Panoptes kann das erste Koppeln über das Internet noch nicht (ab Version 0.1.24). Bitte einmal im selben WLAN koppeln.",
 }
+
+STANDARD_SERVER = "https://byd.serveone.at/bruecke"
+NUR_BRUECKE = "https://panoptes.bruecke.invalid"     # Adresse fuer ein Auto, das nur ueber die Bruecke erreichbar ist (.invalid loest nie auf)
 
 
 class BrueckeFehler(Exception):
@@ -70,6 +79,22 @@ def neue_schluessel(zufall=None):
     z = zufall or os.urandom
     priv, pub = nr.schluesselpaar(z)
     return {"h_priv": b64u(priv), "h_pub": b64u(pub), "g_handy": b64u(z(32))}
+
+
+def einmal_zugang(b):
+    """Einmal-Zugang aus dem QR v2 (`b` = {p, a, z[, s]}, Panoptes 0.1.24) wie AppLogik.einmalZugang der Handy-App:
+    erlaubt das ERSTE Koppeln nur ueber das Internet. -> {p, a_pub, g_handy, server} oder None (fehlt / kaputt)."""
+    if not isinstance(b, dict):
+        return None
+    p, a, z = (str(b.get(k) or "") for k in ("p", "a", "z"))
+    if not all(B64U.match(x) for x in (p, a, z)):
+        return None
+    server = str(b.get("s") or STANDARD_SERVER).strip().rstrip("/")
+    try:
+        ws_url(server)
+    except BrueckeFehler:
+        return None
+    return {"p": p, "a_pub": a, "g_handy": z, "server": server}
 
 
 class Bruecke:
@@ -230,6 +255,57 @@ class Bruecke:
             return {"s": int(a.get("s") or 0), "h": {str(k).lower(): v for k, v in (a.get("h") or {}).items()}, "b": b}
 
 
+# ------------------------------------------------------------ Erstes Koppeln nur ueber die Bruecke (1.28, Rest von U-11)
+def _json(r):
+    try:
+        d = json.loads(r["b"].decode("utf-8") or "{}")
+    except Exception:
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def erstkopplung(einmal, code, name, ws_klasse=ws_klein.WsKlein, zufall=None, timeout=20.0):
+    """Wie AppLogik.koppelnUeberInternet der Handy-App (Kern 10, ERSTKOPPLUNG): mit dem Einmal-Zugang einen Kanal oeffnen, darin mit dem
+    Code koppeln (Art handy) und gleich den EIGENEN Zugang anmelden - mit DEMSELBEN Handy-Schluessel H wie im Handshake (das Auto prueft
+    das). a_pub der Antwort muss zum QR passen. Danach schliesst der Kanal; ab dann gilt der eigene Zugang.
+    -> {"jwt", "kopplung_id", "felder": {die sechs bruecke_*-Felder}}. BrueckeFehler mit Klartext-Grund."""
+    eigen = neue_schluessel(zufall)                       # H (fuer Handshake UND Anmeldung) und der eigene Zugang G_handy
+    br = Bruecke(dict(einmal, h_priv=eigen["h_priv"], h_pub=eigen["h_pub"]), ws_klasse=ws_klasse, zufall=zufall)
+    kopf = {"Content-Type": "application/json", "Accept": "application/json"}
+    try:
+        try:
+            r = br.anfrage("POST", "/auth/kopplung", kopf,
+                           json.dumps({"code": str(code), "name": str(name or "")[:40], "art": "handy"}).encode("utf-8"), timeout)
+        except BrueckeFehler as e:
+            if e.grund in ("zugang", "geloescht", "entkoppelt", "handshake"):
+                raise BrueckeFehler("qr_alt")             # Einmal-Zugang verbraucht oder abgelaufen
+            raise
+        d = _json(r)
+        jwt = str(d.get("jwt") or "")
+        if r["s"] >= 400 or not d.get("success") or not jwt:
+            raise BrueckeFehler("code", str(r["s"]))
+        kid = str(d.get("kopplungId") or "")
+        r = br.anfrage("POST", "/api/handy/v1/bruecke", dict(kopf, Authorization="Bearer " + jwt),
+                       json.dumps({"h_pub": eigen["h_pub"], "g_handy": eigen["g_handy"]}).encode("utf-8"), timeout)
+        d = _json(r)
+        b = d.get("bruecke") if r["s"] == 200 and d.get("ok") else None
+        if not isinstance(b, dict):
+            g = str(d.get("grund") or "")
+            if r["s"] in (403, 404) and not g:
+                g = "zu_alt"
+            raise BrueckeFehler(g if g in GRUND_TEXT else "format", "" if g in GRUND_TEXT else (g or str(r["s"]))[:30])
+        if str(b.get("a_pub") or "") != einmal["a_pub"]:
+            raise BrueckeFehler("falscher_schluessel")
+        p, server = str(b.get("p") or ""), str(b.get("server") or "").strip().rstrip("/")
+        b64u_ent(p)
+        ws_url(server)
+        return {"jwt": jwt, "kopplung_id": kid,
+                "felder": {"bruecke_p": p, "bruecke_a_pub": einmal["a_pub"], "bruecke_server": server,
+                           "bruecke_h_priv": eigen["h_priv"], "bruecke_h_pub": eigen["h_pub"], "bruecke_g_handy": eigen["g_handy"]}}
+    finally:
+        br.schliessen()
+
+
 # ------------------------------------------------------------ Weg: direkt oder Bruecke
 class Weg:
     """Wahl des Wegs zu EINEM Panoptes (basis = dessen Direkt-Adresse, z. B. http://100.x.x.x:8180). Erst direkt (kurz), dann Bruecke.
@@ -249,6 +325,8 @@ class Weg:
         return url[len(self.basis):] or "/"
 
     def _direkt_moeglich(self):
+        if self.basis == NUR_BRUECKE and self.bruecke is not None:
+            return False                        # 1.28: nur ueber die Bruecke gekoppelt - es gibt keinen direkten Weg
         return self.uhr() >= self.direkt_wieder
 
     def _ueber_bruecke(self, url, daten, jwt, timeout):
