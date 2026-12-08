@@ -20,7 +20,7 @@ import asyncio, json, os, re, threading, time, urllib.error, urllib.parse, urlli
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "1.26.0"
+VERSION = "1.27.0"
 KARTE_STIL = "https://byd.serveone.at/tiles/style/surfmate-dark.json"   # Community-Karte (wie Panoptes/SurfMate)
 PING_URL = "https://byd.serveone.at/ev-cockpit/ping"   # NUR bei ausdruecklicher Einwilligung
 
@@ -1279,7 +1279,7 @@ _RP_BREMSE = planer_ansicht.Bremse()
 
 
 def _route_ueber_auto():
-    """1.26.1 (V-4): Routen gehen ueber das Auto, sobald es gekoppelt ist (Handy-Kopplung, direkt oder ueber die Bruecke).
+    """1.27.0 (V-4): Routen gehen ueber das Auto, sobald es gekoppelt ist (Handy-Kopplung, direkt oder ueber die Bruecke).
     Die eigene Planer-Kopplung des Cockpits ist nur noch der Rueckfall fuer Nutzer ohne gekoppeltes Auto."""
     return bool(_CFG.get("panoptes_handy_jwt") and _panoptes_gekoppelt())
 
@@ -3714,7 +3714,7 @@ function liveSaeulen(m){
 // Routenplaner: eingebettet (gleiche Seite wie byd.serveone.at/ev/ mit Login) + Route/Rueckmeldung aus dem Auto
 let ROUTE_T=0;
 
-// --- Route (1.26.1): EINE Routen-Oberflaeche (/routenplaner, plant ueber das Auto bzw. als Rueckfall ueber den Planer)
+// --- Route (1.27.0): EINE Routen-Oberflaeche (/routenplaner, plant ueber das Auto bzw. als Rueckfall ueber den Planer)
 
 // --- Waechter-Aufnahmen (1.11): nur beim Oeffnen bzw. auf Klick; kein Live, kein Dauerabruf
 const AUFN={seite:1,tage:false};
@@ -6526,7 +6526,7 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:
                 self._send(json.dumps({"ok": False, "error": str(e)[:160]}), "application/json", 400)
         elif u.path == "/rp/stand":
-            # 1.26.1: Stand der Planung bzw. der Route im Auto (plan_vorschau_stand / route_stand; zaehlen beim Auto nicht zum Ratenlimit)
+            # 1.27.0: Stand der Planung bzw. der Route im Auto (plan_vorschau_stand / route_stand; zaehlen beim Auto nicht zum Ratenlimit)
             try:
                 import auto_route as ar
                 if not _route_ueber_auto():
@@ -6569,7 +6569,7 @@ class H(BaseHTTPRequestHandler):
             nutzer_aktion()
             try:
                 if _route_ueber_auto():
-                    # 1.26.1 (V-4): wie die Handy-App - das Auto plant mit seiner Position, seinem Akku und seinen Vorlieben
+                    # 1.27.0 (V-4): wie die Handy-App - das Auto plant mit seiner Position, seinem Akku und seinen Vorlieben
                     import auto_route as ar
                     w = json.loads(raw or "{}")
                     if u.path == "/rp/plan":

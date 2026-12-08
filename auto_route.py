@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""1.26.1 (V-4/F-8 "Das Auto ist die Mitte"): Routen gehen ueber das Auto, genau wie in der Handy-App.
+"""1.27.0 (V-4/F-8 "Das Auto ist die Mitte"): Routen gehen ueber das Auto, genau wie in der Handy-App.
 
 Vertrag (Panoptes 0.1.43.36, HandyApiHandler / HandyPlanVorschau / HandyRoute; Handy-App PanoptesApi.kt), alles ueber
 POST /api/handy/v1/aktion mit der Handy-Kopplung (Recht "route"), direkt oder ueber die Bruecke:

@@ -1,4 +1,4 @@
-"""1.26.1 (V-4/F-8 "Das Auto ist die Mitte"): Routen gehen ueber das Auto wie in der Handy-App.
+"""1.27.0 (V-4/F-8 "Das Auto ist die Mitte"): Routen gehen ueber das Auto wie in der Handy-App.
 
 Geprueft: die Anfragen entsprechen den Vertragsbeispielen (gemeinsam/vertraege/auto-handy), das Cockpit schickt nie eine Position,
 nur die vier Routen-Aktionen gehen ueber diesen Weg, und der ganze Ablauf planen -> Stand -> Ins Auto (plan_id) -> Stand laeuft

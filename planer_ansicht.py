@@ -2,7 +2,7 @@
 """1.24: EINE Planer-Ansicht im Cockpit (PLANER_VERTRAG.md, plan-ergebnis/1): Ziel -> planen -> Etappen/Ladestopps (Ladestand, Kosten,
 Live-Belegung) -> Ankunft inkl. Verkehr -> "Reicht es noch?" -> grosser Knopf "Ins Auto" (an-auto mit plan_id).
 
-1.26.1 (V-4): Ist das Auto gekoppelt, plant das AUTO (plan_vorschau, wie die Handy-App) und "Ins Auto" schickt genau diesen
+1.27.0 (V-4): Ist das Auto gekoppelt, plant das AUTO (plan_vorschau, wie die Handy-App) und "Ins Auto" schickt genau diesen
 Plan (route mit plan_id); die eigene Planer-Kopplung ist dann nicht noetig und nur noch Rueckfall ohne gekoppeltes Auto.
 
 Nachbau statt Einbetten: Der Geraete-Schluessel bleibt im Cockpit-Prozess, der Browser spricht nur mit dem eigenen Python-Teil.

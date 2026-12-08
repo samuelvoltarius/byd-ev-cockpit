@@ -86,7 +86,7 @@ class Bedienkacheln121(unittest.TestCase):
         ps._STUFE_CACHE.update(t=1e18, url="http://127.0.0.1:9", ok=False)       # kein Netz in den Tests
 
     def test_route_und_camping_sind_uebernommen_nicht_neu(self):
-        # 1.26.1 (V-4): Route ist nur noch der Weg zur EINEN Routen-Oberflaeche (/routenplaner), keine zweite Planung hier
+        # 1.27.0 (V-4): Route ist nur noch der Weg zur EINEN Routen-Oberflaeche (/routenplaner), keine zweite Planung hier
         self.assertIn('id=rplanen href="/routenplaner"', H)
         for t in ("function rPlanen", "async function rAnAuto", "/route/plan", "/route/an-auto"):
             self.assertNotIn(t, H)

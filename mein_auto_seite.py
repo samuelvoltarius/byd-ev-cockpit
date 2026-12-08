@@ -537,7 +537,7 @@ async function wbTun(art,wert){const m=el('wb_msg');if(!LB)return;
 // Route: Zusammenfassung der im Planer bereitliegenden Route (Detail-Funktionen stammen aus der alten Ansicht)
 async function routeLaden(){if(Date.now()-ROUTE_T<30000)return;ROUTE_T=Date.now();
  try{const d=await (await fetch('/planer/route',{cache:'no-store'})).json();
-  if(!d.an){el('t_route_v').textContent=__T('Ziel eingeben');el('t_route_m').textContent='';return;}   // 1.26.1: planen geht auch ueber das Auto
+  if(!d.an){el('t_route_v').textContent=__T('Ziel eingeben');el('t_route_m').textContent='';return;}   // 1.27.0: planen geht auch ueber das Auto
   if(!d.route){el('t_route_v').textContent=__T('Ziel eingeben');el('t_route_m').textContent=__T('Noch keine Route im Auto.');return;}
   const r=d.route,h=r.minuten?Math.floor(r.minuten/60)+' h '+String(r.minuten%60).padStart(2,'0')+' min':'';
   el('t_route_v').textContent=r.titel||__T('Route');

@@ -93,7 +93,7 @@ class TestRoute(unittest.TestCase):
             raise socket.timeout("timed out")
         with self.assertRaisesRegex(ValueError, "nicht geantwortet"):
             rp.planen("t", {}, anfrage=zu_langsam)
-        import planer_ansicht                                                # 1.26.1: die EINE Routen-Oberflaeche
+        import planer_ansicht                                                # 1.27.0: die EINE Routen-Oberflaeche
         self.assertIn("setTimeout(()=>ab.abort(),250000)", planer_ansicht.SEITE)   # der Browser wartet nie endlos
         self.assertGreaterEqual(rp.PLAN_TIMEOUT, 90)                         # Proxy nie kuerzer als der Planer braucht
 
