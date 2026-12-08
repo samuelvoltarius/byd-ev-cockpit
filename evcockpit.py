@@ -2286,7 +2286,7 @@ h1{font-weight:300;font-size:29px;margin:0 0 4px}.sub{color:var(--mut);margin-bo
 .dot2{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
 .dot2 i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid var(--line);
  display:flex;align-items:center;justify-content:center;font-size:12px;font-style:normal;color:var(--mut);z-index:2}
-.dot2 b{font-size:10px;color:var(--mut);font-weight:400;text-align:center;letter-spacing:.3px}
+.dot2 b{font-size:12px;color:var(--mut);font-weight:400;text-align:center;letter-spacing:.3px}
 .dot2:not(:last-child):after{content:"";position:absolute;top:13px;left:50%;width:100%;height:1px;background:var(--line);z-index:1}
 .dot2.on i{background:linear-gradient(135deg,#5FD6E6,#43c9db);color:#04101b;border-color:transparent;font-weight:700}
 .dot2.on b{color:var(--txt)}
@@ -3131,7 +3131,7 @@ svg.ring{transform:rotate(-90deg)}
 .ring .pct{font-size:64px;font-weight:300;line-height:1}.ring .pct small{font-size:22px;color:var(--mut)}
 .ring .lbl{color:var(--mut);font-size:12px;letter-spacing:2px;margin-top:4px}
 .range{text-align:center;margin-top:8px}.range b{font-size:28px;font-weight:300}.range b small{font-size:16px;color:var(--mut)}
-.range .lbl{color:var(--mut);font-size:11px;letter-spacing:2px}
+.range .lbl{color:var(--mut);font-size:12px;letter-spacing:2px}
 .car{display:flex;align-items:center;justify-content:center;min-height:250px}
 .lackwahl{display:flex;gap:8px;justify-content:center;margin:8px 0 2px}.lackwahl button{width:22px;height:22px;border-radius:50%;
  border:2px solid rgba(234,246,248,.55);cursor:pointer;padding:0}
@@ -3143,11 +3143,11 @@ svg.ring{transform:rotate(-90deg)}
 .car .hint a:hover,.car .hint button:hover{color:var(--txt);border-color:rgba(160,230,240,.4);background:rgba(255,255,255,.04)}
 .car .wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
 .car .ph{color:var(--mut);font-size:13px;text-align:center;opacity:.6}
-.sect{color:var(--mut);letter-spacing:2px;font-size:11px;font-weight:700;margin:18px 4px 8px}
+.sect{color:var(--mut);letter-spacing:2px;font-size:12px;font-weight:700;margin:18px 4px 8px}
 .grid{display:grid;gap:12px}
 .tile{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);
  border-radius:18px;padding:15px 17px;backdrop-filter:blur(14px)}
-.tile .k{color:var(--mut);font-size:11px;letter-spacing:2px}
+.tile .k{color:var(--mut);font-size:12px;letter-spacing:2px}
 .tile .v{font-size:25px;font-weight:300;margin-top:5px}.tile .v small{font-size:13px;color:var(--mut)}
 .klima{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}
 .pill{flex:1;min-width:110px;border:1px solid var(--line);border-radius:26px;padding:14px;text-align:center;font-weight:600;
@@ -3166,13 +3166,13 @@ svg.ring{transform:rotate(-90deg)}
 .bar i{display:block;width:100%;border-radius:4px 4px 0 0;background:rgba(160,230,240,.35);transition:.2s}
 .bar.now i{background:linear-gradient(180deg,#43c9db,#5FD6E6);box-shadow:0 0 12px rgba(95,214,230,.6)}
 .bar.cheap i{background:linear-gradient(180deg,#B5F23D,#8fcf2a);box-shadow:0 0 12px rgba(91,227,163,.5)}
-.bar b{font-size:9px;color:var(--mut);margin-top:4px;font-weight:400}
+.bar b{font-size:12px;color:var(--mut);margin-top:4px;font-weight:400}
 .bar.now b,.bar.cheap b{color:var(--txt);font-weight:700}
-.bar span.t{position:absolute;top:-13px;font-size:9px;color:var(--mut);white-space:nowrap}
+.bar span.t{position:absolute;top:-13px;font-size:12px;color:var(--mut);white-space:nowrap}
 .chg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;
  border-bottom:1px solid rgba(160,230,240,.10)}
 .chg:last-child{border-bottom:0}
-.chg .nm{font-size:14px}.chg .sub{color:var(--mut);font-size:11.5px;margin-top:2px}
+.chg .nm{font-size:14px}.chg .sub{color:var(--mut);font-size:12px;margin-top:2px}
 .chg .km{color:var(--cyan);font-size:15px;white-space:nowrap;font-weight:300}
 .chg a{color:inherit;text-decoration:none}
 .map{border:1px solid var(--line);border-radius:18px;overflow:hidden;height:340px;position:relative;z-index:0}
@@ -3182,14 +3182,14 @@ svg.ring{transform:rotate(-90deg)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0A2238;color:#EAF6F8}
 .leaflet-popup-content{margin:11px 14px;font-size:13px;line-height:1.5}
 .leaflet-popup-content b{color:#5FD6E6}
-.leaflet-control-attribution{background:rgba(10,17,32,.8)!important;color:#A9C7CE!important;font-size:10px!important}
+.leaflet-control-attribution{background:rgba(10,17,32,.8)!important;color:#A9C7CE!important;font-size:12px!important}
 .leaflet-control-attribution a{color:#A9C7CE!important}
 .leaflet-bar a{background:#0A2238!important;color:#EAF6F8!important;border-color:rgba(160,230,240,.2)!important}
 .mk-car{width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#43c9db,#5FD6E6);
  border:2px solid #EAF6F8;box-shadow:0 0 0 6px rgba(95,214,230,.28),0 0 16px rgba(95,214,230,.7)}
 .mk-chg{width:18px;height:18px;border-radius:50%;background:#8fcf2a;border:2px solid #071a2b;
  box-shadow:0 0 10px rgba(91,227,163,.6);display:flex;align-items:center;justify-content:center;
- font-size:10px;color:#04101b;font-weight:700}
+ font-size:12px;color:#04101b;font-weight:700}
 
 .err{background:rgba(255,90,70,.10);border:1px solid rgba(255,120,90,.4);border-radius:14px;padding:10px 14px;
  font-size:13px;color:#FF8A6B;margin-bottom:12px;display:none}
@@ -3205,7 +3205,7 @@ html{scroll-behavior:smooth}body{background:radial-gradient(900px 500px at 50% -
  font:15px/1.5 Inter,"Segoe UI Variable",Segoe UI,sans-serif;padding:24px}
 button,input{font:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(95,214,230,.45);outline-offset:3px}
 .wrap{max-width:1160px}.top{gap:18px;margin-bottom:14px;padding:4px 2px}.brand{color:var(--txt);letter-spacing:2.5px;font-size:15px}
-.brand b{color:var(--cyan)}.brand-sub{color:var(--mut);font-size:11px;letter-spacing:.04em;margin-top:2px;padding-left:40px}
+.brand b{color:var(--cyan)}.brand-sub{color:var(--mut);font-size:12px;letter-spacing:.04em;margin-top:2px;padding-left:40px}
 .top .brand{display:flex;align-items:center;gap:10px}.brand-logo{width:30px;height:30px;flex:none;display:block}
 .on{gap:9px;flex-wrap:wrap;justify-content:flex-end}.dot{background:var(--ok);box-shadow:0 0 0 5px rgba(34,197,94,.12)}
 .dot.off{background:#64748B}.fresh{font-variant-numeric:tabular-nums}
@@ -3219,7 +3219,7 @@ button,input{font:inherit}button:focus-visible,a:focus-visible,input:focus-visib
 .rvor{position:absolute;left:0;right:0;top:100%;z-index:60;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-top:4px;display:none;overflow:hidden}
 .rvor div{padding:9px 12px;cursor:pointer;font-size:13.5px}.rvor div:hover{background:var(--soft)}
 .rrow3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 12px}.rrow3 label{display:flex;flex-direction:column;gap:5px;color:var(--mut);font-size:12.5px}
-.rin{display:flex;align-items:center;gap:6px;color:var(--txt)}.rmut{color:var(--blue);font-size:11px;white-space:nowrap}
+.rin{display:flex;align-items:center;gap:6px;color:var(--txt)}.rmut{color:var(--blue);font-size:12px;white-space:nowrap}
 .rgo{background:#B5F23D;color:#1D2A00;font-weight:700;border:0;cursor:pointer;padding:11px 18px;border-radius:12px;font:inherit;font-weight:700}
 .rsec{margin-top:12px;background:var(--soft);color:var(--txt);border:1px solid var(--border);cursor:pointer;padding:10px 16px;border-radius:12px;font:inherit;font-weight:600}
 .rhint{color:var(--mut);font-size:12px;line-height:1.45;margin-top:8px}
@@ -3248,7 +3248,7 @@ button,input{font:inherit}button:focus-visible,a:focus-visible,input:focus-visib
 .ring .pct{font-weight:700;letter-spacing:-.05em}.ring .pct small,.range b small{font-weight:500}.range b{font-weight:700}
 .car img,.car svg{filter:drop-shadow(0 22px 34px rgba(11,16,32,.55))}
 .vehicle-caption{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:8px;text-align:center}
-.vehicle-caption strong{font-size:15px;letter-spacing:.01em}.vehicle-caption span{color:var(--mut);font-size:11px}
+.vehicle-caption strong{font-size:15px;letter-spacing:.01em}.vehicle-caption span{color:var(--mut);font-size:12px}
 .overview-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-top:-8px}
 .overview-kpis .tile:first-child{border-color:rgba(95,214,230,.55);box-shadow:inset 0 3px #5FD6E6}
 .overview-kpis .tile:nth-child(2){box-shadow:inset 0 3px #43c9db}.overview-kpis .tile .k:before{margin-right:7px;opacity:.9}
@@ -3256,7 +3256,7 @@ button,input{font:inherit}button:focus-visible,a:focus-visible,input:focus-visib
 .overview-kpis .tile:nth-child(3) .k:before{content:'∿'}.overview-kpis .tile:nth-child(4) .k:before{content:'●'}
 .sect{letter-spacing:1.8px;font-weight:800;margin:26px 4px 9px;scroll-margin-top:84px}
 .tile{background:var(--surface);border-color:var(--border);border-radius:14px;padding:17px 18px;backdrop-filter:none;transition:border-color var(--fast),transform var(--fast)}
-.tile:hover{border-color:#2a5566}.tile .k{font-size:10px;letter-spacing:1.6px;font-weight:800}.tile .v{font-size:26px;font-weight:700;letter-spacing:-.025em}
+.tile:hover{border-color:#2a5566}.tile .k{font-size:12px;letter-spacing:1.6px;font-weight:800}.tile .v{font-size:26px;font-weight:700;letter-spacing:-.025em}
 .tile .v small{font-weight:500}.pill{min-width:120px;border-color:var(--border);border-radius:14px;padding:15px;font-size:14px;font-weight:700;background:var(--surface);
  transition:background var(--fast),border-color var(--fast),color var(--fast),transform var(--fast)}
 .pill:hover{background:var(--soft);border-color:#2a5566;color:var(--txt)}.pill.busy{opacity:.55;pointer-events:none}
@@ -3268,23 +3268,23 @@ button,input{font:inherit}button:focus-visible,a:focus-visible,input:focus-visib
 .spill b{font-size:16px}.spill .m{color:var(--mut);font-size:12px}.spill.ok{border-color:rgba(181,242,61,.35)}.spill.warn{border-color:rgba(255,194,102,.55)}
 .kgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
 .ktile{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;min-width:0}
-.khead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--mut);letter-spacing:1.8px;font-size:11px;font-weight:800;margin:0 2px 10px;scroll-margin-top:20px}
+.khead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--mut);letter-spacing:1.8px;font-size:12px;font-weight:800;margin:0 2px 10px;scroll-margin-top:20px}
 .khead a{letter-spacing:0;font-weight:600;font-size:12.5px;color:var(--blue);text-decoration:none}
 .ktile .hero{grid-template-columns:200px minmax(0,1fr);gap:14px;padding:0;margin:0 0 10px;background:none;border:0}
 .ktile .ring{width:190px;height:190px}.ktile svg.ring{width:190px;height:190px}
 .ktile .overview-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:4px}
 .ktile .tile{padding:12px 14px}.ktile .tile .v{font-size:21px}.ktile .chips{margin-top:10px}
 .ktile .sect{margin:12px 2px 8px}.ktile>div>.tile,.ktile #routetile{background:none;border:0;padding:4px 2px}
-.ksub{color:var(--mut);letter-spacing:1.4px;font-size:10.5px;font-weight:800;text-transform:uppercase;margin:12px 2px 6px}
+.ksub{color:var(--mut);letter-spacing:1.4px;font-size:12px;font-weight:800;text-transform:uppercase;margin:12px 2px 6px}
 .lkz{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:9px 2px;font-size:14px}.lkz:first-child{border-top:0}
 .cpprobe{border:1px solid rgba(255,194,102,.5);background:rgba(255,194,102,.07);border-radius:12px;padding:10px 14px;margin:6px 0 12px;font-size:13.5px}
 .cpstatus{font-size:20px;font-weight:700;margin:8px 0 2px}.cpstatus small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:2px}
 .cpfakten{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
 .cpfakten div{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:rgba(255,255,255,.03)}
-.cpfakten b{display:block;font-size:19px;margin-top:2px}.cpfakten span{font-size:11px;letter-spacing:1px;color:var(--mut);font-weight:700}.cpfakten small{display:block;color:var(--mut);font-size:12px}
+.cpfakten b{display:block;font-size:19px;margin-top:2px}.cpfakten span{font-size:12px;letter-spacing:1px;color:var(--mut);font-weight:700}.cpfakten small{display:block;color:var(--mut);font-size:12px}
 .cpknoepfe{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cpknoepfe button{border:0;border-radius:11px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;background:#B5F23D;color:#1d2a00}
 .cpknoepfe button.zweit{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid var(--line);font-weight:600}.cpknoepfe button:disabled{opacity:.5;cursor:default}
-.label2{font-size:11px;letter-spacing:1.4px;color:var(--mut);font-weight:700;margin:16px 0 6px}
+.label2{font-size:12px;letter-spacing:1.4px;color:var(--mut);font-weight:700;margin:16px 0 6px}
 .cpset{display:grid;gap:9px;max-width:560px}.cpset label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
 .cpset label>span{flex:1 1 200px}.cpset input,.cpset select{background:rgba(255,255,255,.06);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;min-width:0}
 .cpset input[type=number]{width:90px}.cpset small{flex:1 1 100%;color:var(--mut);font-size:12px}
@@ -3322,7 +3322,7 @@ body.datenalt .hero,body.datenalt .kpis,body.datenalt #statuszeile{opacity:.5}
 .nfe .nfmsg{color:var(--mut);font-size:12px}
 .akk #aufndet,.akk #fbdet{padding:0 16px!important}.akk #aufndet>summary span,.akk #fbdet>summary span{color:var(--mut);font-weight:400;font-size:13px}
 .ktile .rrow{margin:0 0 7px}.ktile .rrow label{padding-top:8px}.ktile .rfeld input,.ktile .rrow3 input,.ktile .rrow3 select{padding:8px 11px}.ktile .rrow3{margin:2px 0 8px}
-.ktile .ring .pct{font-size:46px}.ktile .ring .pct small{font-size:16px}.ktile .ring .lbl{font-size:10.5px;text-align:center;line-height:1.35}
+.ktile .ring .pct{font-size:46px}.ktile .ring .pct small{font-size:16px}.ktile .ring .lbl{font-size:12px;text-align:center;line-height:1.35}
 .akk #aufndet,.akk #fbdet{border-radius:16px;padding:0 16px;margin:0}.akk #aufndet>summary,.akk #fbdet>summary{list-style:none;padding:15px 0;display:flex;justify-content:space-between;gap:12px;font-weight:700}
 .akk #aufndet>summary::after,.akk #fbdet>summary::after{content:"▾";color:var(--mut)}.akk #aufndet[open]>summary::after,.akk #fbdet[open]>summary::after{content:"▴"}
 .akk #aufndet[open],.akk #fbdet[open]{padding-bottom:14px}
@@ -3335,7 +3335,7 @@ body.datenalt .hero,body.datenalt .kpis,body.datenalt #statuszeile{opacity:.5}
 @media(max-width:760px){body{padding:14px}.hero{grid-template-columns:1fr;padding:18px}.grid[style]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .overview-kpis{margin-top:0}
  .top{align-items:flex-start}.brand-sub{display:none}}
-@media(max-width:460px){.grid[style]{grid-template-columns:1fr!important}.on #onl{display:none}.fresh{font-size:11px}.hero{padding:14px}.quicknav{top:6px}}
+@media(max-width:460px){.grid[style]{grid-template-columns:1fr!important}.on #onl{display:none}.fresh{font-size:12px}.hero{padding:14px}.quicknav{top:6px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 /* Panoptes-Look aus gemeinsam/farben.json (dunkel), 1.26: ersetzt die fruehere blaue Website-Palette */
 :root{--bg:#071A2B;--surface:#0A2238;--soft:#0f2c40;--border:#1F4256;--line:#1F4256;--txt:#EAF6F8;--mut:#A9C7CE;--blue:#5FD6E6;--cyan:#43c9db;
@@ -3361,7 +3361,7 @@ html{background:#071A2B}body{background:#071A2B!important}
    <button class=iconbtn id=refreshbtn onclick="manualRefresh()" title="Jetzt aktualisieren" aria-label="Jetzt aktualisieren">↻</button>
    <button class=iconbtn id=taktbtn onclick="taktUm(event)" title="Wie oft beim Auto nachfragen?" aria-label="Wie oft beim Auto nachfragen?" style="display:none">⏱</button>
    &nbsp;<span id=glocke class=glocke onclick="glockeUm()" title="Benachrichtigen, wenn das Laden fertig ist">🔕</span>
-   &nbsp;<a class=cfg href="/setup">⚙︎</a></div></div>
+   &nbsp;<a class=cfg href="/setup" aria-label="Einstellungen" title="Einstellungen">⚙︎</a></div></div>
  <div id=taktbox class=taktbox style="display:none" onclick="event.stopPropagation()">
   <b>Wie oft beim Auto nachfragen?</b>
   <label>Geparkt<select id=taktpark onchange="taktSpeichern()"></select></label>
@@ -3401,9 +3401,9 @@ html{background:#071A2B}body{background:#071A2B!important}
   <div class=tile><div class=k>KILOMETERSTAND</div><div class=v><span id=odo>–</span><small> km</small></div></div>
   <div class=tile><div class=k>AUSSEN</div><div class=v><span id=tout>–</span><small> °C</small></div></div>
   <div class=tile><div class=k>VERBRAUCH Ø</div><div class=v><span id=cons>–</span><small> kWh</small></div>
-   <div id=conshint style="font-size:11px;margin-top:4px;line-height:1.35;color:var(--mut);display:none">lernt aus deinen Fahrten</div></div>
+   <div id=conshint style="font-size:12px;margin-top:4px;line-height:1.35;color:var(--mut);display:none">lernt aus deinen Fahrten</div></div>
   <div class=tile id=tyrebox><div class=k>REIFEN</div><div class=v><span id=tyre>–</span><small> bar</small></div>
-   <div id=tyremsg style="font-size:11px;margin-top:4px;line-height:1.35;display:none"></div></div>
+   <div id=tyremsg style="font-size:12px;margin-top:4px;line-height:1.35;display:none"></div></div>
  </div>
  <div class=chips>
   <span class=chip>Türen <span id=s_door class=cm>–</span></span>
@@ -3463,12 +3463,12 @@ html{background:#071A2B}body{background:#071A2B!important}
   <div class=ksub id=charging>Ladevorgang</div>
   <div class=grid style="grid-template-columns:repeat(3,1fr)">
    <div class=tile><div class=k>LEISTUNG</div><div class=v><span id=l_kw>–</span><small> kW</small></div>
-    <div style="color:var(--mut);font-size:11px;margin-top:2px" id=l_art>–</div></div>
+    <div style="color:var(--mut);font-size:12px;margin-top:2px" id=l_art>–</div></div>
    <div class=tile><div class=k>FERTIG IN</div><div class=v style="font-size:22px"><span id=l_rest>–</span></div>
-    <div style="color:var(--mut);font-size:11px;margin-top:2px">laut Auto</div></div>
+    <div style="color:var(--mut);font-size:12px;margin-top:2px">laut Auto</div></div>
    <div class=tile id=l_preisbox style="display:none"><div class=k>STROM GERADE</div>
     <div class=v><span id=l_preis>–</span><small> ct/kWh</small></div>
-    <div style="color:var(--mut);font-size:11px;margin-top:2px">Börse, ohne Netz &amp; Steuern</div></div>
+    <div style="color:var(--mut);font-size:12px;margin-top:2px">Börse, ohne Netz &amp; Steuern</div></div>
   </div>
  </div>
  <div id=pricebox style="display:none">
@@ -3480,7 +3480,7 @@ html{background:#071A2B}body{background:#071A2B!important}
    <div class=tile><div class=k>TEUERSTE</div><div class=v><span id=p_max>–</span><small> ct</small></div></div>
   </div>
   <div class=bars id=bars></div>
-  <div style="color:var(--mut);font-size:11.5px;margin:8px 2px 0;line-height:1.5">
+  <div style="color:var(--mut);font-size:12px;margin:8px 2px 0;line-height:1.5">
    <span>Börsenpreis ohne Netz &amp; Steuern — dein Rechnungspreis nur bei einem Börsentarif.</span>
    <span>Zone:</span> <span id=p_zone>–</span> · <span>Quelle:</span> <span id=p_src>–</span><span id=p_lic></span>
   </div>
@@ -3491,7 +3491,7 @@ html{background:#071A2B}body{background:#071A2B!important}
   <div class=grid style="grid-template-columns:1fr">
    <div class=tile><div class=k>ERZEUGT GERADE</div>
     <div class=v><span id=pvw>–</span><small> W</small></div>
-    <div style="color:var(--mut);font-size:11.5px;margin-top:4px">
+    <div style="color:var(--mut);font-size:12px;margin-top:4px">
      <span>Quelle: dein Home Assistant</span> · <span id=pvsrc>–</span></div>
     <div id=pverr style="display:none;color:#FFC266;font-size:12px;margin-top:6px"></div>
    </div>
@@ -3515,7 +3515,7 @@ html{background:#071A2B}body{background:#071A2B!important}
   <div class="pill" id=p_lock onclick="zusperren()">🔒&nbsp; Zusperren</div>
  </div>
  <div id=seatbox style="display:none;margin-top:10px">
-  <div style="color:var(--mut);font-size:11px;letter-spacing:2px;margin:0 4px 6px">SITZE (FAHRER + BEIFAHRER)</div>
+  <div style="color:var(--mut);font-size:12px;letter-spacing:2px;margin:0 4px 6px">SITZE (FAHRER + BEIFAHRER)</div>
   <div class=klima>
    <div class="pill" onclick="cmd('seat_off')">💺&nbsp; Aus</div>
    <div class="pill" onclick="cmd('seat_lo')">💺&nbsp; Stufe 1</div>
@@ -3530,19 +3530,19 @@ html{background:#071A2B}body{background:#071A2B!important}
   </div>
  </div>
  <div class=msg id=msg></div>
- <div style="color:var(--mut);font-size:11.5px;text-align:center;margin-top:2px">
+ <div style="color:var(--mut);font-size:12px;text-align:center;margin-top:2px">
   Heizen zielt auf 26 °C, Kühlen auf 19 °C. <b>Batterie vorheizen</b> hilft im Winter vor dem Schnellladen — eine warme Batterie lädt deutlich schneller. Das geht auch bei geparktem Auto.
  </div>
   </details>
   <details class=akkd id=d_karte ontoggle="if(this.open)karteAuf()"><summary>🗺️ Karte &amp; Ladesäulen in der Nähe <span id=d_karte_sub></span></summary>
  <div class=map><div id=lmap></div></div>
- <div style="color:var(--mut);font-size:11.5px;margin:8px 2px 0">
+ <div style="color:var(--mut);font-size:12px;margin:8px 2px 0">
   🔵 dein Auto · 🟢 Ladesäulen (anklickbar) — Karte © OpenStreetMap-Mitwirkende
  </div>
  <div id=chgbox style="display:none">
   <div class=sect>LADESÄULEN IN DER NÄHE</div>
   <div class=tile style="padding:6px 4px"><div id=chglist></div></div>
-  <div style="color:var(--mut);font-size:11.5px;margin:8px 2px 0">
+  <div style="color:var(--mut);font-size:12px;margin:8px 2px 0">
    Quelle: <b id=chgsrc>OpenStreetMap</b> · Angaben ohne Gewähr
   </div>
  </div>
@@ -3575,7 +3575,7 @@ html{background:#071A2B}body{background:#071A2B!important}
     <select id=aufntag onchange="aufnLaden(1)"><option value="">Alle Tage</option></select>
     <select id=aufnart onchange="aufnLaden(1)"><option value="">Alle Arten</option><option value=sentry>Wächter</option>
      <option value=proximity>Annäherung</option><option value=normal>Fahrtaufnahme</option><option value=replay>Rückblick</option></select>
-    <button type=button class=rsec style="margin:0" onclick="aufnLaden(1)">↻</button>
+    <button type=button class=rsec style="margin:0" onclick="aufnLaden(1)" aria-label="Neu laden" title="Neu laden">↻</button>
    </div>
    <div id=aufnmsg class=rmsg></div>
    <div id=aufnplayer style="display:none;margin:10px 0">

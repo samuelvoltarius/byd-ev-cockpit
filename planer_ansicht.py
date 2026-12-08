@@ -227,7 +227,7 @@ function suche(feld,box,setzen){el(feld).addEventListener('input',()=>{const q=e
 suche('p_ziel','p_vorschlag',o=>ZIEL=o);suche('p_startein','p_startvor',o=>START=o);
 function zwNeu(){if(el('p_zwliste').children.length>=5)return;const i=ZWN++,d=document.createElement('div');d.className='pzw';d.dataset.i=i;ZW[i]=null;
  d.innerHTML='<label for=p_zw'+i+'>'+esc(__T('Zwischenstopp'))+'</label><div class=zk><input id=p_zw'+i+' autocomplete=off placeholder="'+esc(__T('Ort oder Adresse'))+'">'
-  +'<button type=button title="'+esc(__T('entfernen'))+'">✕</button></div><div id=p_zwv'+i+' class=pvor></div>';
+  +'<button type=button title="'+esc(__T('entfernen'))+'" aria-label="'+esc(__T('entfernen'))+'">✕</button></div><div id=p_zwv'+i+' class=pvor></div>';
  d.querySelector('.zk button').onclick=()=>{delete ZW[i];d.remove();el('p_zwplus').disabled=false;};
  el('p_zwliste').appendChild(d);suche('p_zw'+i,'p_zwv'+i,o=>ZW[i]=o);el('p_zwplus').disabled=el('p_zwliste').children.length>=5;el('p_zw'+i).focus();}
 async function favoriten(){try{const d=await (await fetch('/rp/favoriten')).json(),f=d.favoriten||[],box=el('p_fav');if(!f.length)return;
