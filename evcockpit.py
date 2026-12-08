@@ -446,6 +446,7 @@ from sicherheit import befehl_erlaubt, aus_letzter_abfrage, ERLAUBTE_BEFEHLE, NI
 from live_saeulen import Live
 import neu_look
 import hell_look
+import textschluessel
 import anpassen
 import handy_verbinden
 import apps_display
@@ -1996,6 +1997,8 @@ _I18N.update({    # 1.25.2: Rundgang 08.12. (Zugang, Einrichtung, Startseite)
 })
 for _k in [k for k in _I18N if k.startswith("(oft in bar: 2,5 bar = 250 kPa).")]:    # Reifendruck jetzt in bar
     _I18N[_k.replace("(oft in bar: 2,5 bar = 250 kPa).", "(in bar, z. B. 2,5).", 1)] = _I18N[_k].replace("(often in bar: 2.5 bar = 250 kPa).", "(in bar, e.g. 2.5).", 1)
+for _k, _v in textschluessel.fuer_i18n().items():       # 1.28: Textschluessel tragen ihr Paar auch hier ein (alte Stellen bleiben uebersetzt)
+    _I18N.setdefault(_k, _v)
 I18N_HEAD =("<script>window.__TR__=" + json.dumps(_I18N, ensure_ascii=False, separators=(',',':')).replace("<", "\\u003c") + ";"
     "window.__LANG__=(function(){try{var s=localStorage.getItem('evc_lang');if(s==='de'||s==='en')return s;}catch(e){}"
     "return (navigator.language||'de').toLowerCase().indexOf('de')===0?'de':'en';})();"
@@ -2004,7 +2007,7 @@ I18N_HEAD =("<script>window.__TR__=" + json.dumps(_I18N, ensure_ascii=False, sep
     "return e===undefined?de:s.match(/^\\s*/)[0]+e+s.match(/\\s*$/)[0];};"
     # 1.26 Format wie gemeinsam/glossar.json (de-AT): nie toFixed() fuer Anzeigen
     "window.__Z=function(v,n){n=n||0;return new Intl.NumberFormat(window.__LANG__==='en'?'en-GB':'de-AT',"
-    "{minimumFractionDigits:n,maximumFractionDigits:n}).format(Number(v));};</script>")
+    "{minimumFractionDigits:n,maximumFractionDigits:n}).format(Number(v));};</script>" + textschluessel.js_kopf())
 I18N_BODY = r'''<script>
 (function(){
   var TR=window.__TR__||{}, LANG=window.__LANG__||'de';
@@ -2030,6 +2033,9 @@ I18N_BODY = r'''<script>
   }
   function boot(){
     document.documentElement.lang=LANG;
+    if(window.__KSetzen){__KSetzen(document.body);        // 1.28: Textschluessel zuerst, dann der alte Ersetzen-Weg fuer den Rest
+      new MutationObserver(function(m){m.forEach(function(x){Array.prototype.forEach.call(x.addedNodes,function(nd){__KSetzen(nd);});});})
+        .observe(document.body,{childList:true,subtree:true});}
     swap(document.body);
     if(LANG==='en'){
       var mo=new MutationObserver(function(m){m.forEach(function(x){
@@ -2066,6 +2072,7 @@ ICONS = {"logo-glyph.png": "image/png", "logo-glyph-hell.png": "image/png", "fav
 
 
 def _i18n(h):
+    h = textschluessel.fuellen(h)                  # 1.28: leere data-t-Elemente bekommen ihren (deutschen) Text
     h = h.replace('<head><meta charset=utf-8>', '<head><meta charset=utf-8>' + ICON_KOPF + I18N_HEAD, 1)
     if 'name=evc-neu' in h:
         # 1.21: Unterseite im Panoptes-Look: das alte erste <style> faellt weg, das gemeinsame Stylesheet kommt davor
@@ -2096,7 +2103,7 @@ RAHMEN_CSS = """<style>
 </style>"""
 RAHMEN_JS = r"""<script>(function(){function b(){var t=(document.title||'').replace(/^EV-Cockpit\s*[—-]\s*/,'')||'Cockpit';var d=document.createElement('div');d.className='evc-kopf';
  var T=window.__T||function(x){return x};
- d.innerHTML='<a class=lg href="/"><img src="/static/panoptes-logo.svg" alt="Panoptes" width=42 height=42><span><div class=nm>EV-Cockpit</div><div class=sb></div></span></a><div class=gr></div>'+(window.evcThemaWeiter?'<button type=button class="zu evc-thema-knopf" onclick="return evcThemaWeiter()"><span aria-hidden=true>◐</span> <span class=evc-thema-wert></span></button>':'')+'<a class=zu href="/">'+T('← Mein Auto')+'</a>';
+ d.innerHTML='<a class=lg href="/"><img src="/static/panoptes-logo.svg" alt="Panoptes" width=42 height=42><span><div class=nm>EV-Cockpit</div><div class=sb></div></span></a><div class=gr></div>'+(window.evcThemaWeiter?'<button type=button class="zu evc-thema-knopf" onclick="return evcThemaWeiter()" data-t-title=rahmen.darstellung.titel><span aria-hidden=true>◐</span> <span class=evc-thema-wert></span></button>':'')+'<a class=zu href="/" data-t=rahmen.mein_auto>'+(window.__K?__K('rahmen.mein_auto'):T('← Mein Auto'))+'</a>';
  d.querySelector('.sb').textContent=T(t);document.body.insertBefore(d,document.body.firstChild);if(window.evcThemaZeigen)evcThemaZeigen();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',b);else b();})();</script>"""
 
@@ -2346,28 +2353,28 @@ small{color:var(--mut)}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5px}
 </style></head><body><div class=w>
-<h1 id=wtitle>EV-Cockpit einrichten</h1>
-<div class=sub id=wsub>Dein Auto, dein Rechner, deine Daten.</div>
+<h1 id=wtitle data-t=einrichtung.titel></h1>
+<div class=sub id=wsub data-t=einrichtung.unter></div>
 
 <div class=dots id=dots>
- <div class=dot2 data-d=1><i>1</i><b>Hinweise</b></div>
- <div class=dot2 data-d=2><i>2</i><b>Datenquelle</b></div>
- <div class=dot2 data-d=3><i>3</i><b>Dein Auto</b></div>
- <div class=dot2 data-d=4><i>4</i><b>Aussehen</b></div>
- <div class=dot2 data-d=5><i>5</i><b>Extras</b></div>
+ <div class=dot2 data-d=1><i>1</i><b data-t=einrichtung.schritt.1></b></div>
+ <div class=dot2 data-d=2><i>2</i><b data-t=einrichtung.schritt.2></b></div>
+ <div class=dot2 data-d=3><i>3</i><b data-t=einrichtung.schritt.3></b></div>
+ <div class=dot2 data-d=4><i>4</i><b data-t=einrichtung.schritt.4></b></div>
+ <div class=dot2 data-d=5><i>5</i><b data-t=einrichtung.schritt.5></b></div>
 </div>
 
 <!-- ============ 1: WICHTIG ============ -->
 <div class="pan on" data-p=1>
  <div class=ok>
-  🔒 <b>Deine Daten bleiben auf diesem Rechner.</b> Zugangsdaten und Fahrzeugdaten werden nur lokal
+  🔒 <b data-t=einrichtung.daten_lokal></b> Zugangsdaten und Fahrzeugdaten werden nur lokal
   gespeichert. Dieses Programm sendet <b>nichts</b> an den Entwickler — es spricht nur mit der
   BYD-Cloud selbst. Nachlesbar: die Datei <code>evcockpit.py</code> ist normaler, lesbarer Text.
  </div>
  <div class=warn style="border-color:#3b5268;background:rgba(56,189,248,.06)">
-  <b>Kurz vorab</b><br>
+  <b data-t=einrichtung.kurz_vorab></b><br>
   <span>Das EV-Cockpit ist ein privates Freizeitprojekt, kostenlos und ohne Gewähr. Du nutzt es auf eigenes Risiko, nur privat. Es verwendet dein BYD-Konto, Home Assistant oder deine Wallbox so, wie du es einstellst. Für Fernbefehle (z. B. Klima, Zusperren) und Ladebefehle an die Wallbox bist du selbst verantwortlich. Werte wie Akku, Reichweite und Preise können abweichen. Das EV-Cockpit ist nicht mit BYD verbunden.</span>
-  <details style="margin-top:8px"><summary style="cursor:pointer">Alle Hinweise lesen</summary>
+  <details style="margin-top:8px"><summary style="cursor:pointer" data-t=einrichtung.alle_hinweise></summary>
    <ol style="margin:8px 0 0 18px;padding:0">
     <li><b>Freizeitprojekt.</b> <span>Panoptes, das EV-Cockpit und der Routenplaner sind ein privates Freizeitprojekt von Alfred Aigner. Sie werden kostenlos und ohne Gewähr angeboten.</span></li>
     <li><b>Ohne Gewähr.</b> <span>Es gibt keine Garantie, dass alles fehlerfrei, vollständig oder jederzeit verfügbar ist. Das gilt auch für Ladestände, Reichweiten, Preise, Belegung von Ladesäulen, Routen, Blitzer- und Gefahrenhinweise. Prüfe Wichtiges selbst; im Straßenverkehr gilt immer, was du siehst und was die Schilder sagen.</span></li>
@@ -2381,10 +2388,10 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
  </div>
  <div class=chk>
   <input type=checkbox id=disc onchange="schritt1()">
-  <div><div class=h>Gelesen und einverstanden</div></div>
+  <div><div class=h data-t=einrichtung.einverstanden></div></div>
  </div>
  <div class=msg id=discmsg></div>
- <div class=nav><span></span><button id=n1 disabled onclick="go(2)">Weiter →</button></div>
+ <div class=nav><span></span><button id=n1 disabled onclick="go(2)" data-t=einrichtung.weiter></button></div>
 </div>
 
 <!-- ============ 2: DATENQUELLE ============ -->
@@ -2475,8 +2482,8 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
  <small>Der Knopf führt genau einen Anmeldeversuch aus. Bei falschem Passwort werden weitere Versuche
  automatisch gestoppt, damit BYD das Konto nicht sperrt.</small>
  </details>
- <div class=nav><button class=sec onclick="go(1)">← Zurück</button>
-  <button id=n2 disabled onclick="go(3)">Weiter →</button></div>
+ <div class=nav><button class=sec onclick="go(1)" data-t=einrichtung.zurueck></button>
+  <button id=n2 disabled onclick="go(3)" data-t=einrichtung.weiter></button></div>
 </div>
 
 <!-- ============ 3: DEIN AUTO ============ -->
@@ -2516,7 +2523,7 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
   Reichweiten-Rechnung</b>. Steht in deinen Fahrzeugpapieren oder im Prospekt. Stimmt sie nicht
   genau, ist das halb so wild — die Reichweite wird dann nur etwas ungenauer.</small>
  </div>
- <div class=nav><button class=sec onclick="go(2)">← Zurück</button><button onclick="go(4)">Weiter →</button></div>
+ <div class=nav><button class=sec onclick="go(2)" data-t=einrichtung.zurueck></button><button onclick="go(4)" data-t=einrichtung.weiter></button></div>
 </div>
 
 <!-- ============ 4: AUSSEHEN ============ -->
@@ -2563,7 +2570,7 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
   automatisch öfter.<br>
   <b>Fürs Vorklimatisieren spielt das keine Rolle</b> — das geht jederzeit, auch beim geparkten Auto.</small>
  </div>
- <div class=nav><button class=sec onclick="go(3)">← Zurück</button><button onclick="go(5)">Weiter →</button></div>
+ <div class=nav><button class=sec onclick="go(3)" data-t=einrichtung.zurueck></button><button onclick="go(5)" data-t=einrichtung.weiter></button></div>
 </div>
 
 <!-- ============ 5: EXTRAS ============ -->
@@ -2729,8 +2736,8 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
   </div>
  </div>
 
- <div class=nav><button class=sec onclick="go(4)">← Zurück</button>
-  <button onclick="save()">✅ Fertig — Cockpit starten</button></div>
+ <div class=nav><button class=sec onclick="go(4)" data-t=einrichtung.zurueck></button>
+  <button onclick="save()" data-t=einrichtung.fertig></button></div>
  <div class=msg id=smsg></div>
 
  <div class=card id=logoutbox style="display:none;margin-top:18px">
@@ -2750,11 +2757,8 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
 <script>
 const KWH=__KWHMAP__, VOR=__VOR__;
 let SCHRITT=1;
-const TITEL={1:['Bevor es losgeht','Kurz die Hinweise lesen und bestätigen.'],
- 2:['Deine Datenquelle','Woher kommen die Werte deines Autos?'],
- 3:['Dein Auto','Welches Fahrzeug, und wie groß ist der Akku?'],
- 4:['Dein Cockpit','Ein Foto und wie oft nachgefragt wird.'],
- 5:['Extras','Alles freiwillig — lass ruhig alles aus.']};
+// 1.28: Titel je Schritt ueber Textschluessel (textschluessel.py: einrichtung.titel.N / einrichtung.unter.N)
+const TITEL={};[1,2,3,4,5].forEach(n=>{TITEL[n]=[__K('einrichtung.titel.'+n),__K('einrichtung.unter.'+n)];});
 function panUrl(){const i=document.getElementById('panoptesurl');let v=i.value.trim();
  if(v&&!/^https?:\/\//i.test(v))v='http://'+v;
  if(/^http:\/\/[^\/:]+\/?$/i.test(v))v=v.replace(/\/$/,'')+':8180';
@@ -3060,10 +3064,10 @@ async function planerWarte(){const m=document.getElementById('planermsg'),b=docu
   m.textContent='⚠️ '+(r.error||r.status);
  }catch(e){PLANER_POLL=setTimeout(planerWarte,4000);}}
 async function panoptesTest(){const m=document.getElementById('panoptesmsg');
- m.textContent=__T('⏳ Frage das Auto …');
+ m.textContent=__K('einrichtung.panoptes.frage');
  try{const r=await (await fetch('/panoptes/test',{method:'POST',body:JSON.stringify({
     url:(document.getElementById('panoptesurl').value.trim()?panUrl():''), code:document.getElementById('panoptescode').value.trim()})})).json();
-  m.textContent=r.ok?(r.bruecke?('✅ '+__T('Verbunden über das Internet. Bitte jetzt speichern.')):('✅ '+__T('Verbunden — Akku ')+r.soc+' %')):('⚠️ '+r.error);
+  m.textContent=r.ok?('✅ '+(r.bruecke?__K('einrichtung.panoptes.verbunden_internet'):__K('einrichtung.panoptes.verbunden',{soc:r.soc}))):('⚠️ '+r.error);
   if(r.ok&&r.url)document.getElementById('panoptesurl').value=r.url;
   PAN_OK=!!r.ok; n2pruefen();
  }catch(e){m.textContent='⚠️ '+e}}

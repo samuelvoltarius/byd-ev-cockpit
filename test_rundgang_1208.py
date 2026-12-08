@@ -135,7 +135,7 @@ class TestEinrichtung(unittest.TestCase):
         self.assertIn("id=ack ", byd)
 
     def test_fachoptionen_eingeklappt(self):
-        s5 = QUELLE[QUELLE.index("<div class=pan data-p=5>"):QUELLE.index("<button onclick=\"save()\">")]
+        s5 = QUELLE[QUELLE.index("<div class=pan data-p=5>"):QUELLE.index("<button onclick=\"save()\"")]
         mehr = s5[s5.index("<details id=extramehr"):]
         for feld in ("id=ha ", "id=pv ", "id=sentry "):
             self.assertIn(feld, mehr)

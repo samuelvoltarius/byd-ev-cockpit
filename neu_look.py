@@ -307,15 +307,16 @@ def hub_html(version="", sicht=None):
                     for p, i, t, u, w in ks if sicht is None or w is None or sicht.get(w))
         if bid == "system":
             k += ('<a href="#" onclick="try{localStorage.setItem(' + "'evc_lang'" + ',window.__LANG__===' + "'en'" + '?' + "'de'" + ':' + "'en'" +
-                  ');}catch(e){}location.reload();return false"><svg><use href="#n-globe"/></svg><b>Deutsch / English</b><small>Sprache wechseln</small></a>')
-            k += ('<a href="#" class=evc-thema-knopf onclick="return evcThemaWeiter()"><svg><use href="#n-gear"/></svg><b>Hell / Dunkel</b>'
-                  '<small>Darstellung: <span class=evc-thema-wert>Automatisch</span></small></a>')
+                  ');}catch(e){}location.reload();return false"><svg><use href="#n-globe"/></svg><b data-t=rahmen.sprache></b><small data-t=rahmen.sprache.unter></small></a>')
+            k += ('<a href="#" class=evc-thema-knopf onclick="return evcThemaWeiter()"><svg><use href="#n-gear"/></svg><b data-t=rahmen.thema.kachel></b>'
+                  '<small><span data-t=rahmen.darstellung></span>: <span class=evc-thema-wert></span></small></a>')
         if k:
             teile.append('<div class="card bereichkarte" id="b_%s"><h2 class=bereich><svg><use href="#n-%s"/></svg>%s</h2><div class=hub>%s</div></div>' % (bid, ico, name.replace("&", "&amp;"), k))
-    return nl.join(["<!doctype html><html lang=de><head><meta charset=utf-8>",
+    import textschluessel
+    return textschluessel.fuellen(nl.join(["<!doctype html><html lang=de><head><meta charset=utf-8>",
                     '<meta name=viewport content="width=device-width,initial-scale=1">',
                     "<title>EV-Cockpit — Mehr</title>", "<meta name=evc-neu content=1>", "<style>x</style></head><body><div class=w>",
-                    "<h1>Mehr</h1>%s<div class=sub>EV-Cockpit %s</div></div></body></html>" % ("".join(teile), version)])
+                    "<h1>Mehr</h1>%s<div class=sub>EV-Cockpit %s</div></div></body></html>" % ("".join(teile), version)]))
 
 
 EN = {

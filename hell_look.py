@@ -273,9 +273,10 @@ function anwenden(){var h=hell(),s=document.getElementById('evc-hell');if(s)s.me
   if(m.type==='attributes')el(m.target);else for(var i=0;i<m.addedNodes.length;i++)alle(m.addedNodes[i]);});});
   mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:A});}}
  else{if(mo){mo.disconnect();mo=null;}zurueck();}
- var T=window.__T||function(x){return x},w={auto:T('Automatisch'),hell:T('Hell'),dunkel:T('Dunkel')}[modus()];
+ var K=window.__K||function(k){return {'rahmen.thema.auto':'Automatisch','rahmen.thema.hell':'Hell','rahmen.thema.dunkel':'Dunkel','rahmen.darstellung':'Darstellung'}[k];},
+  w=K('rahmen.thema.'+modus());
  var b=document.querySelectorAll('.evc-thema-knopf');for(var i=0;i<b.length;i++){var t=b[i].querySelector('.evc-thema-wert');if(t)t.textContent=w;
-  b[i].setAttribute('aria-label',T('Darstellung')+': '+w);}}
+  b[i].setAttribute('aria-label',K('rahmen.darstellung')+': '+w);}}
 window.evcThema=function(m){try{localStorage.setItem(K,m);}catch(e){}anwenden();};
 window.evcThemaWeiter=function(){var r={auto:'hell',hell:'dunkel',dunkel:'auto'};window.evcThema(r[modus()]);return false;};
 window.evcThemaModus=modus;window.evcThemaZeigen=anwenden;
@@ -314,5 +315,3 @@ def einbauen(h):
     return h[:letzt + 8] + block + h[letzt + 8:]
 
 
-KNOPF = ('<button type=button class="btn evc-thema-knopf" onclick="return evcThemaWeiter()" title="Darstellung: Automatisch, Hell oder Dunkel">'
-         '<span aria-hidden=true>◐</span><span class=bl> <span class=evc-thema-wert>Automatisch</span></span></button>')

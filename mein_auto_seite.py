@@ -172,9 +172,9 @@ BODY_TEIL1 = r"""<body class=mein-auto>
   <div class=grow></div>
   <span class=pill id=pw style="display:none"><i class="dot"></i><span id=pwt>–</span></span>
   <a class=pill id=pq href="__PANOPTES_WEB__/" target="_blank" rel="noopener" title="Alle Funktionen in Panoptes: Fahrten, Ladeplan, Aufnahmen, Einstellungen"><i class="dot aq"></i><span id=pqt>–</span></a>
-  <button type=button class=btn id=refreshbtn onclick="manualRefresh()" title="Aktualisieren" aria-label="Aktualisieren">↻<span class=bl> Aktualisieren</span></button>
-  @@ANP_KNOPF@@<button type=button class="btn evc-thema-knopf" onclick="return evcThemaWeiter()" title="Darstellung: Automatisch, Hell oder Dunkel" aria-label="Darstellung"><span aria-hidden=true>◐</span><span class=bl> <span class=evc-thema-wert>Automatisch</span></span></button>
-  <button type=button class=btn onclick="location.href='/mehr'" aria-label="Mehr"><svg width=18 height=18><use href="#i-more"/></svg><span class=bl> Mehr</span></button>
+  <button type=button class=btn id=refreshbtn onclick="manualRefresh()" data-t-title=rahmen.aktualisieren data-t-aria-label=rahmen.aktualisieren>↻<span class=bl> <span data-t=rahmen.aktualisieren></span></span></button>
+  @@ANP_KNOPF@@<button type=button class="btn evc-thema-knopf" onclick="return evcThemaWeiter()" data-t-title=rahmen.darstellung.titel data-t-aria-label=rahmen.darstellung><span aria-hidden=true>◐</span><span class=bl> <span class=evc-thema-wert></span></span></button>
+  <button type=button class=btn onclick="location.href='/mehr'" data-t-aria-label=rahmen.mehr><svg width=18 height=18><use href="#i-more"/></svg><span class=bl> <span data-t=rahmen.mehr></span></span></button>
  </header>
 
  <div id=altband class=hinweis role=alert></div>
