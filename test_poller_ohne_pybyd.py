@@ -56,6 +56,9 @@ class TestPollerOhnePybyd(unittest.TestCase):
                 ev._poller()
         self.assertIn("pybyd", ev._STATE["_err"])
         self.assertIn("BYD-Cloud", ev._STATE["_err"])
+        self.assertNotIn("pip install", ev._STATE["_err"])          # F-5: verstaendlich, kein Befehl fuer Laien
+        self.assertIn("Start.bat", ev._STATE["_err"])
+        self.assertIn(ev.PYBYD_FEHLT, ev._I18N)                      # auch auf Englisch
         self.assertEqual(sleeps, [30])
 
     def test_kein_import_am_threadanfang(self):
