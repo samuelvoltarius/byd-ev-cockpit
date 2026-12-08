@@ -154,12 +154,23 @@ def aus_uebersicht(s, gps=None, fahrzeug=None):
     loc = (gps or {}).get("location") or {}
     if (gps or {}).get("hasLocation", True) and _zahl(loc.get("lat")) and _zahl(loc.get("lng")):
         st["latitude"], st["longitude"] = _zahl(loc["lat"]), _zahl(loc["lng"])
-    kwh = _zahl((s.get("battery") or {}).get("usableKwh"))
-    if kwh is not None and 10 <= kwh <= 200:
-        st["usable_kwh"] = kwh                            # vom Auto gemeldet, schlaegt den Listenwert
+    st.update(akku_aus_uebersicht(s))
     odo = ((fahrzeug or {}).get("odometer") or {}).get("totalKm")
     if _zahl(odo):
         st["odometer"] = _zahl(odo)
+    return st
+
+
+def akku_aus_uebersicht(s):
+    """battery {usableKwh, healthPct} -> usable_kwh und (U-14) akku_nenn = Nennkapazitaet des Autos (usableKwh = Nenn x SOH)."""
+    b = (s or {}).get("battery") or {}
+    st = {}
+    kwh = _zahl(b.get("usableKwh"))
+    if kwh is not None and 10 <= kwh <= 200:
+        st["usable_kwh"] = kwh                            # vom Auto gemeldet, schlaegt den Listenwert
+        h = _zahl(b.get("healthPct"))
+        if h is not None and 50 <= h <= 110:
+            st["akku_nenn"] = round(kwh * 100.0 / h, 1)
     return st
 
 
@@ -283,6 +294,7 @@ class Panoptes:
         self.akku_t = 0.0
         self.schloss, self.schloss_t, self.tueren = None, 0.0, None
         self.byd_cloud = {}
+        self.fz_werte = {}            # U-14: Reifen/Klima aus /api/vehicle/state, zwischen den Abfragen gemerkt
         self.code_verbraucht = False
         self.letzter_fehler = ""
 
@@ -381,11 +393,15 @@ class Panoptes:
                         st["odometer"] = _zahl(odo)
                     self.byd_cloud = aus_byd_cloud(fz.get("bydCloud"), self.uhr())    # 0.1.43.25, nur aus dem Speicher
                     self.byd_cloud.update(aus_vorheizen(fz.get("climate")))                # 0.1.43.28: Zustand Vorheizen + Entfrosten
+                    self.fz_werte = aus_fahrzeugzustand(fz)                                # U-14: Reifen, Klima, Temperaturen
                 except NichtAngemeldet:
                     raise
                 except Exception:
                     self.schloss = self.tueren = None
+                    self.fz_werte = {}
             st.update(self.byd_cloud)
+            for k, v in self.fz_werte.items():
+                st.setdefault(k, v)                     # Telemetrie (falls vorhanden) hat Vorrang
             if self.schloss:
                 st["locked"] = self.schloss
             if self.tueren:
@@ -393,9 +409,7 @@ class Panoptes:
             if "usable_kwh" not in st and self.uhr() - self.akku_t >= AKKU_TAKT_S:
                 self.akku_t = self.uhr()
                 try:
-                    kwh = _zahl(((self._get("/api/launcher/v1/summary") or {}).get("battery") or {}).get("usableKwh"))
-                    if kwh is not None and 10 <= kwh <= 200:
-                        st["usable_kwh"] = kwh
+                    st.update(akku_aus_uebersicht(self._get("/api/launcher/v1/summary")))
                 except Exception:
                     pass
             if self.uhr() - self.modell_t >= MODELL_TAKT_S:
@@ -416,6 +430,32 @@ class Panoptes:
             return None
         except Exception:
             return None
+
+
+def aus_fahrzeugzustand(fz):
+    """Rundgang 08.12. U-14: /api/vehicle/state -> Reifen (kPa), Klima an/aus, Innen-/Aussentemperatur.
+    Bisher kamen diese Werte nur aus der MQTT-Telemetrie; ohne MQTT blieben die Kacheln leer, obwohl das Auto sie liefert.
+    Klima-Sollwert bewusst nicht: seine Skala ist in diesem Block nicht eindeutig (Grad oder Stufe)."""
+    st = {}
+    if not isinstance(fz, dict):
+        return st
+    ty = fz.get("tyres")
+    if isinstance(ty, dict) and ty.get("available") is not False:
+        for ecke in ("fl", "fr", "rl", "rr"):
+            r = ty.get(ecke)
+            if isinstance(r, dict) and r.get("available") is not False:
+                v = _zahl(r.get("kPa"))
+                if v is not None and 50 <= v <= 600:
+                    st["tyre_" + ecke] = v
+    kl = fz.get("climate")
+    if isinstance(kl, dict):
+        if isinstance(kl.get("acOn"), bool):
+            st["klima_on"] = "ON" if kl["acOn"] else "OFF"
+        for feld, ziel in (("insideTempC", "temp_in"), ("outsideTempC", "temp_out")):
+            v = _zahl(kl.get(feld))
+            if v is not None and -50 <= v <= 80:
+                st[ziel] = v
+    return st
 
 
 def modell_aus_zustand(z):

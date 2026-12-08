@@ -20,7 +20,7 @@ import asyncio, json, os, re, threading, time, urllib.error, urllib.parse, urlli
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "1.25.1"
+VERSION = "1.25.2"
 KARTE_STIL = "https://byd.serveone.at/tiles/style/surfmate-dark.json"   # Community-Karte (wie Panoptes/SurfMate)
 PING_URL = "https://byd.serveone.at/ev-cockpit/ping"   # NUR bei ausdruecklicher Einwilligung
 
@@ -869,11 +869,11 @@ def _panoptes_runde(cache):
             cache.pop(k, None)
     _STATE["fehlt"] = [k for k in NICHT_VON_PANOPTES if k not in st]
     _schaetz = st.pop("usable_kwh", None)
+    _nenn_auto = st.pop("akku_nenn", None)
     if _schaetz and _CFG.get("battery_quelle") != "manuell":
         # Panoptes rechnet usableKwh = Nennkapazitaet x geschaetzte Akku-Gesundheit (SOH) - KEIN Messwert vom Auto,
-        # kann ueber der Nennkapazitaet liegen. Darum: als Schaetzung kennzeichnen, hoechstens die Nennkapazitaet des Modells.
-        nenn = MODELS.get(_CFG.get("model") or "") if (_CFG.get("model") or "") != "Anderes / unbekannt" else None
-        wert = min(_schaetz, nenn) if nenn else _schaetz
+        # kann ueber der Nennkapazitaet liegen. Darum: als Schaetzung kennzeichnen, hoechstens die Nennkapazitaet.
+        wert, nenn = akku_vom_auto(_schaetz, _nenn_auto, _CFG.get("model"))
         if (abs(float(_CFG.get("battery_kwh") or 0) - wert) >= 0.05 or _CFG.get("battery_quelle") != BATTERIE_SCHAETZUNG
                 or _CFG.get("battery_schaetzung") != _schaetz):
             _CFG.update(battery_kwh=wert, battery_quelle=BATTERIE_SCHAETZUNG, battery_schaetzung=_schaetz,
@@ -900,6 +900,21 @@ _TAKT = {"sichtbar_ts": 0.0, "schnell_bis": 0.0, "tag": "", "heute": 0}
 BATTERIE_SCHAETZUNG = "Panoptes (geschätzt)"
 # Liefert die Panoptes-Telemetrie (Stand 0.1.8) nicht -> leer statt alter Cloud-Werte (ANZEIGE_MATRIX Punkt 5)
 NICHT_VON_PANOPTES = ("plugged", "charge_remaining", "doors_open", "windows_open", "klima_on", "battery_heat")
+
+
+def akku_vom_auto(schaetz, nenn_auto=None, modell=None):
+    """U-14: Akkugroesse bei Quelle Panoptes. Nennkapazitaet meldet das Auto selbst (usableKwh / SOH), sonst die des
+    gewaehlten Modells - aber nur, wenn das Modell zum Auto passen kann. Liegt der Wert des Autos deutlich ueber dem
+    Modell (z. B. 42,1 statt 30,1 kWh: im Assistenten die kleine Variante gewaehlt), gilt das Auto.
+    Rueckgabe (nutzbare kWh, Nennkapazitaet oder None)."""
+    nenn_modell = MODELS.get(modell or "") if (modell or "") != "Anderes / unbekannt" else None
+    if nenn_auto:
+        nenn = nenn_auto
+    elif nenn_modell and schaetz <= nenn_modell * 1.1:
+        nenn = nenn_modell
+    else:
+        nenn = None
+    return (min(schaetz, nenn) if nenn else schaetz), nenn
 
 
 def reichweite_geschaetzt(soc, verbrauch):
@@ -1894,6 +1909,27 @@ _I18N.update({    # 1.25: Panoptes 0.1.43.27 (Woche, Ladegrenze, Fahrzeugbild, V
     "Panoptes heizt über die BYD-Cloud vor (20 Minuten) und entfrostet die Frontscheibe erst danach. Klappt das Vorheizen nicht, wird nichts entfrostet.":
         "Panoptes pre-heats via the BYD cloud (20 minutes) and only then defrosts the windscreen. If pre-heating fails, nothing is defrosted.",
 })
+_I18N.update({    # 1.25.2: Rundgang 08.12. (Zugang, Einrichtung, Startseite)
+    "Kurz die Hinweise lesen und bestätigen.": "Please read and confirm the notes.",
+    "Bitte oben bestätigen, dass du ein zweites BYD-Konto verwendest.": "Please confirm above that you use a second BYD account.",
+    "noch keine Daten vom Auto": "no data from the car yet",
+    "Noch nicht mit dem Auto verbunden.": "Not connected to the car yet.",
+    "Einrichtung fortsetzen": "Continue setup",
+    "Innen": "Inside", "Modell": "Model", "Klima aus": "Climate off", "Klima an": "Climate on",
+    "🔋 Die Akkugröße meldet dein Auto über Panoptes – hier musst du nichts eintragen.":
+        "🔋 Your car reports the battery size via Panoptes – nothing to enter here.",
+    "Selbst eintragen": "Enter it myself",
+    "Reifendruck-Sollwert (bar, optional)": "Tyre pressure target (bar, optional)",
+    "(in bar, z. B. 2,5).": "(in bar, e.g. 2.5).",
+    "Für Fortgeschrittene: Home Assistant, Solarleistung, Wächter per adb": "Advanced: Home Assistant, solar power, guardian via adb",
+    "📱 Auf Tablet/Handy im selben WLAN öffnen: QR-Code scannen oder den Link abtippen.":
+        "📱 Open on a tablet/phone in the same Wi-Fi: scan the QR code or type the link.",
+    "Der Link enthält deinen Zugangsschlüssel – nicht weitergeben.": "The link contains your access key – do not share it.",
+    "Bitte die Adresse des Autos eintragen (z. B. 192.168.1.50 oder 100.x.x.x)":
+        "Please enter the car's address (e.g. 192.168.1.50 or 100.x.x.x)",
+})
+for _k in [k for k in _I18N if k.startswith("(oft in bar: 2,5 bar = 250 kPa).")]:    # Reifendruck jetzt in bar
+    _I18N[_k.replace("(oft in bar: 2,5 bar = 250 kPa).", "(in bar, z. B. 2,5).", 1)] = _I18N[_k].replace("(often in bar: 2.5 bar = 250 kPa).", "(in bar, e.g. 2.5).", 1)
 I18N_HEAD =("<script>window.__TR__=" + json.dumps(_I18N, ensure_ascii=False, separators=(',',':')).replace("<", "\\u003c") + ";"
     "window.__LANG__=(function(){try{var s=localStorage.getItem('evc_lang');if(s==='de'||s==='en')return s;}catch(e){}"
     "return (navigator.language||'de').toLowerCase().indexOf('de')===0?'de':'en';})();"
@@ -2231,7 +2267,8 @@ button.sec{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid va
 small{color:var(--mut)}
 .chk{display:flex;align-items:flex-start;gap:11px;margin-top:12px;padding:13px;border:1px solid var(--line);
  border-radius:12px;background:rgba(255,255,255,.03)}
-.chk input{width:20px;height:20px;margin-top:2px;flex:0 0 auto}
+.chk input{width:20px;height:20px;margin-top:2px;flex:0 0 auto;cursor:pointer}
+.chk{cursor:pointer}.chk:has(input:checked){border-color:rgba(95,214,230,.65);background:rgba(95,214,230,.06)}
 .chk div{font-size:14px}.chk .h{font-weight:600;margin-bottom:2px}
 .chk small{display:block;color:var(--mut);margin-top:3px;line-height:1.45}
 .pan{display:none}.pan.on{display:block;animation:fade .25s ease}
@@ -2242,7 +2279,7 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
 <div class=sub id=wsub>Dein Auto, dein Rechner, deine Daten.</div>
 
 <div class=dots id=dots>
- <div class=dot2 data-d=1><i>1</i><b>Wichtig</b></div>
+ <div class=dot2 data-d=1><i>1</i><b>Hinweise</b></div>
  <div class=dot2 data-d=2><i>2</i><b>Datenquelle</b></div>
  <div class=dot2 data-d=3><i>3</i><b>Dein Auto</b></div>
  <div class=dot2 data-d=4><i>4</i><b>Aussehen</b></div>
@@ -2251,23 +2288,6 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
 
 <!-- ============ 1: WICHTIG ============ -->
 <div class="pan on" data-p=1>
- <div class=ok id=byd2kurz style="display:none">📡 <b>Du nutzt Panoptes – kein BYD-Konto nötig.</b>
-  <a href="#" onclick="document.getElementById('byd2box').style.display='block';this.style.display='none';return false">Mehr dazu</a></div>
- <div class=warn id=byd2box>
-  <b>⚠️ Bitte lies das hier — es ist der wichtigste Punkt</b><br><br>
-  Die BYD-Cloud erlaubt pro Konto nur <b>eine</b> aktive Verbindung. Wenn du hier <b>dasselbe Konto</b>
-  einträgst wie in deiner BYD-App am Handy, <b>stören sich beide gegenseitig</b> — mal spinnt das
-  Cockpit, mal die App (Fehler 6024).<br><br>
-  <b>So machst du es richtig:</b>
-  <ol style="margin:8px 0 0 18px;padding:0">
-   <li>In der BYD-App ein <b>zweites Konto</b> anlegen (andere E-Mail-Adresse)</li>
-   <li>Dieses zweite Konto im Auto als <b>„Zusatznutzer"</b> freigeben</li>
-   <li>Hier gleich das <b>zweite</b> Konto eintragen — nicht dein Haupt-Konto</li>
-  </ol>
-  <br>Dann laufen App und Cockpit friedlich nebeneinander.
-  <br><br>Fragt schon ein anderes Programm mit diesem Konto bei BYD nach (z. B. Home Assistant), braucht das
-  Cockpit ebenfalls ein eigenes Konto. Hast du Panoptes im Auto, kannst du es stattdessen damit koppeln.
- </div>
  <div class=ok>
   🔒 <b>Deine Daten bleiben auf diesem Rechner.</b> Zugangsdaten und Fahrzeugdaten werden nur lokal
   gespeichert. Dieses Programm sendet <b>nichts</b> an den Entwickler — es spricht nur mit der
@@ -2291,11 +2311,6 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
  <div class=chk>
   <input type=checkbox id=disc onchange="schritt1()">
   <div><div class=h>Gelesen und einverstanden</div></div>
- </div>
- <div class=chk id=ackzeile>
-  <input type=checkbox id=ack onchange="schritt1()">
-  <div><div class=h>Verstanden — ich verwende ein zweites BYD-Konto</div>
-   <small>Oder: mir ist bewusst, dass es sonst mit meiner BYD-App kollidieren kann.</small></div>
  </div>
  <div class=msg id=discmsg></div>
  <div class=nav><span></span><button id=n1 disabled onclick="go(2)">Weiter →</button></div>
@@ -2330,7 +2345,7 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
   <input type=checkbox id=panoptes style="display:none">
   <div id=panoptesrow>
    <label>Adresse des Autos (Heimnetz oder Tailscale)</label>
-   <input id=panoptesurl placeholder="http://100.x.x.x:8180">
+   <input id=panoptesurl placeholder="z. B. 192.168.1.50 oder 100.x.x.x" onchange="panUrl()">
    <div style="margin:10px 0"><button type=button onclick="panoptesAnfrage()">🔗 Mit Panoptes verbinden</button></div>
    <div id=panoptesbest style="display:none;border:1px solid #2a4a63;border-radius:14px;padding:12px 14px;margin:8px 0">
     <div class=h>Bestätige in Telegram oder hier:</div>
@@ -2350,6 +2365,26 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
 
  <details id=srcbydwrap open><summary id=srcbydsum style="cursor:pointer;margin:6px 0 10px;font-weight:600">BYD-Konto</summary>
  <div class=card id=srcbyd>
+  <div class=warn id=byd2box style="margin-top:0">
+   <b>⚠️ Bitte lies das hier — es ist der wichtigste Punkt</b><br><br>
+   Die BYD-Cloud erlaubt pro Konto nur <b>eine</b> aktive Verbindung. Wenn du hier <b>dasselbe Konto</b>
+   einträgst wie in deiner BYD-App am Handy, <b>stören sich beide gegenseitig</b> — mal spinnt das
+   Cockpit, mal die App (Fehler 6024).<br><br>
+   <b>So machst du es richtig:</b>
+   <ol style="margin:8px 0 0 18px;padding:0">
+    <li>In der BYD-App ein <b>zweites Konto</b> anlegen (andere E-Mail-Adresse)</li>
+    <li>Dieses zweite Konto im Auto als <b>„Zusatznutzer"</b> freigeben</li>
+    <li>Hier gleich das <b>zweite</b> Konto eintragen — nicht dein Haupt-Konto</li>
+   </ol>
+   <br>Dann laufen App und Cockpit friedlich nebeneinander.
+   <br><br>Fragt schon ein anderes Programm mit diesem Konto bei BYD nach (z. B. Home Assistant), braucht das
+   Cockpit ebenfalls ein eigenes Konto. Hast du Panoptes im Auto, kannst du es stattdessen damit koppeln.
+  </div>
+  <div class=chk id=ackzeile style="margin-bottom:16px">
+  <input type=checkbox id=ack onchange="n2pruefen()">
+  <div><div class=h>Verstanden — ich verwende ein zweites BYD-Konto</div>
+   <small>Oder: mir ist bewusst, dass es sonst mit meiner BYD-App kollidieren kann.</small></div>
+ </div>
   <div class=ok style="margin:0 0 16px"><b>Hier gehört nur das separate Cockpit-Konto hinein.</b><br>
    Dein Hauptkonto bleibt ausschließlich in der BYD-App und wird hier bewusst nicht gespeichert.</div>
   <label>E-Mail des separaten Cockpit-Kontos</label>
@@ -2364,6 +2399,7 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
   </div>
   <div style="margin-top:16px"><button class=sec id=detectbtn onclick="detect()">🔍 Verbindung einmal prüfen</button></div>
   <div class=msg id=dmsg></div>
+  <div class=msg id=ackmsg></div>
  </div>
  <small>Der Knopf führt genau einen Anmeldeversuch aus. Bei falschem Passwort werden weitere Versuche
  automatisch gestoppt, damit BYD das Konto nicht sperrt.</small>
@@ -2377,13 +2413,14 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
  <div class=card>
   <div id=vinwrap><label>Dein Fahrzeug</label>
   <select id=vin><option value="">— erst Fahrzeuge abrufen —</option></select></div>
-  <label>Modell (setzt die Akkugröße)</label>
+  <label>Modell</label>
   <select id=model onchange="setkwh()">__MODELS__</select>
   <div class=row>
-   <div><label id=kwhlbl>Akku nutzbar in kWh — <b>bitte prüfen</b></label><input id=kwh value="43.2" oninput="KWH_HAND=true">
-    <small id=kwhauto style="display:none;margin-top:4px">Mit Panoptes übernimmt das Cockpit die Schätzung von Panoptes (höchstens die Nennkapazität des Modells).</small>
+   <div><div id=kwhfeld><label id=kwhlbl>Akku nutzbar in kWh — <b>bitte prüfen</b></label><input id=kwh value="43.2" oninput="KWH_HAND=true"></div>
+    <small id=kwhauto style="display:none;margin-top:4px">🔋 Die Akkugröße meldet dein Auto über Panoptes – hier musst du nichts eintragen.
+     <a href="#" onclick="KWH_HAND=true;akkuFeld();return false">Selbst eintragen</a></small>
     <small id=kwhhinweis style="display:none;margin-top:4px"></small></div>
-   <div><label>Reifendruck-Sollwert (kPa, optional)</label><input id=tyretarget placeholder="z.B. 250"></div>
+   <div><label>Reifendruck-Sollwert (bar, optional)</label><input id=tyretarget inputmode=decimal placeholder="z.B. 2,5"></div>
   </div>
   <div id=capswrap>
   <div style="margin-top:18px"><button class=sec id=capsbtn onclick="capsLaden()">🔎 Fahrzeugfunktionen laden</button></div>
@@ -2401,7 +2438,7 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
   </div>
 
   <small style="display:block;margin-top:6px">Der <b>Reifendruck-Sollwert</b> steht bei dir im
-  <b>Türrahmen der Fahrertür</b> (oft in bar: 2,5 bar = 250 kPa). Trägst du ihn ein, warnt dich das
+  <b>Türrahmen der Fahrertür</b> (in bar, z. B. 2,5). Trägst du ihn ein, warnt dich das
   Cockpit bei zu wenig Druck. Lässt du das Feld leer, zeigt es den Druck nur an — <b>ich rate den Wert
   bewusst nicht</b>, er hängt an deiner Reifengröße und Beladung.</small>
   <small style="display:block;margin-top:6px">Diese Zahl braucht nur die <b>ehrliche
@@ -2538,6 +2575,7 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
     Heimnetz einschalten, weil das Cockpit Fahrzeugfunktionen steuern kann.</small></div>
   </div>
 
+  <details id=extramehr style="margin:14px 0 6px"><summary style="cursor:pointer;font-weight:600">Für Fortgeschrittene: Home Assistant, Solarleistung, Wächter per adb</summary>
   <div class=chk>
    <input type=checkbox id=ha onchange="document.getElementById('harow').style.display=this.checked?'block':'none';if(this.checked&&!document.getElementById('hahost').value)mqttAuto()">
    <div><div class=h>📡 Fahrzeugdaten an Home Assistant senden (MQTT-Server)</div>
@@ -2602,6 +2640,7 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
    <input id=caradb placeholder="IP:Port">
   </div>
   </details>
+  </details>
 
   <div class=chk>
    <input type=checkbox id=upd>
@@ -2639,12 +2678,15 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
 <script>
 const KWH=__KWHMAP__, VOR=__VOR__;
 let SCHRITT=1;
-if(VOR.pan_gekoppelt){document.getElementById('byd2box').style.display='none';document.getElementById('byd2kurz').style.display='block';document.getElementById('ackzeile').style.display='none';}
-const TITEL={1:['Bevor es losgeht','Ein Punkt ist wirklich wichtig — bitte kurz lesen.'],
+const TITEL={1:['Bevor es losgeht','Kurz die Hinweise lesen und bestätigen.'],
  2:['Deine Datenquelle','Woher kommen die Werte deines Autos?'],
  3:['Dein Auto','Welches Fahrzeug, und wie groß ist der Akku?'],
  4:['Dein Cockpit','Ein Foto und wie oft nachgefragt wird.'],
  5:['Extras','Alles freiwillig — lass ruhig alles aus.']};
+function panUrl(){const i=document.getElementById('panoptesurl');let v=i.value.trim();
+ if(v&&!/^https?:\/\//i.test(v))v='http://'+v;
+ if(/^http:\/\/[^\/:]+\/?$/i.test(v))v=v.replace(/\/$/,'')+':8180';
+ i.value=v;return v;}
 function quelle(){const x=document.querySelector('input[name=quelle]:checked');return x?x.value:'byd';}
 // Quellenwahl: passende Felder zeigen; BYD-Konto ist bei HA/Panoptes nur optional (fuer Fernbefehle)
 function quelleUm(){const q=quelle();
@@ -2657,14 +2699,16 @@ function quelleUm(){const q=quelle();
   if(!document.getElementById('username').value)w.open=false;}
  n2pruefen();}
 let HA_OK=false, PAN_OK=false;
-function n2pruefen(){const q=quelle(), v=!!document.getElementById('vin').value;
- document.getElementById('n2').disabled=!(q==='byd'?v:(q==='ha'?HA_OK:PAN_OK));}
+function n2pruefen(){const q=quelle(), v=!!document.getElementById('vin').value, ack=document.getElementById('ack').checked;
+ document.getElementById('n2').disabled=!(q==='byd'?(v&&ack):(q==='ha'?HA_OK:PAN_OK));
+ const am=document.getElementById('ackmsg');if(am)am.textContent=(q==='byd'&&v&&!ack)?__T('Bitte oben bestätigen, dass du ein zweites BYD-Konto verwendest.'):'';}
 async function verknuepfung(){const m=document.getElementById('lnkmsg');m.textContent='…';
  try{const d=await (await fetch('/verknuepfung',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();
   m.textContent=d.ok?'✓ '+__T('Auf dem Desktop: „EV-Cockpit“'):'⚠️ '+(d.error||'');}catch(e){m.textContent='⚠️ '+e.message;}}
 function go(n){
  if(n===3&&quelle()==='byd'&&!document.getElementById('vin').value){
   document.getElementById('dmsg').textContent='⚠️ Bitte zuerst „Meine Fahrzeuge abrufen" drücken.';return;}
+ if(n===3){akkuFeld();}
  if(n===3){const ohne=!document.getElementById('vin').value;
   document.getElementById('vinwrap').style.display=ohne?'none':'block';
   document.getElementById('capswrap').style.display=document.getElementById('username').value?'block':'none';}
@@ -2675,9 +2719,20 @@ function go(n){
   d.querySelector('i').textContent = k<n ? '✓' : k;});
  document.getElementById('wtitle').textContent=TITEL[n][0];
  document.getElementById('wsub').textContent=TITEL[n][1];
- window.scrollTo({top:0,behavior:'smooth'});
+ // sofort statt weich: eine weiche Bewegung bricht ab, wenn sich die Seitenhoehe beim Schrittwechsel aendert
+ window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
+ const h=document.getElementById('wtitle');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}
 }
 let KWH_HAND=false;
+// U-11: die ganze Auswahlkarte reagiert, nicht nur der kleine Punkt
+document.addEventListener('click',e=>{const c=e.target.closest('.chk');if(!c)return;
+ const x=e.target.closest('input,label,a,button,select,textarea,summary,details,code');if(x&&c.contains(x))return;
+ const i=c.querySelector('input[type=radio],input[type=checkbox]');if(i&&!i.disabled)i.click();});
+// U-14: Mit Panoptes kommt die Akkugroesse vom Auto - nicht noch einmal abfragen
+function akkuFeld(){const pan=quelle()==='panoptes'&&String(VOR.battery_quelle||'')!=='manuell'&&!KWH_HAND;
+ document.getElementById('kwhfeld').style.display=pan?'none':'';
+ document.getElementById('kwhauto').style.display=pan?'block':'none';}
+function barZuKpa(t){const v=parseFloat(String(t||'').replace(',','.'));if(!(v>0))return null;return v<10?Math.round(v*100):Math.round(v);}
 function setkwh(){KWH_HAND=false;document.getElementById('kwh').value=KWH[document.getElementById('model').value]||60;}
 function body(){return {username:username.value.trim(),password:password.value,control_pin:pin.value.trim(),
  country_code:country.value,time_zone:tz.value,language:'de'};}
@@ -2703,12 +2758,12 @@ function vorfuellen(){
     'Panoptes schätzt '+String(VOR.battery_schaetzung).replace('.',',')+' kWh, mehr als die Nennkapazität deines Modells ('+String(VOR.battery_nenn).replace('.',',')+' kWh). Das Cockpit rechnet mit '+String(VOR.battery_nenn).replace('.',',')+' kWh.');}}
  else if(VOR.battery_quelle==='manuell'){
   document.getElementById('kwhlbl').innerHTML=__T('Akku nutzbar in kWh')+' — <b>'+__T('von dir eingetragen')+'</b>';}
- else if(VOR.panoptes){document.getElementById('kwhauto').style.display='block';}
- if(VOR.tyre_target) document.getElementById('tyretarget').value=VOR.tyre_target;
+ if(VOR.tyre_target) document.getElementById('tyretarget').value=String(Math.round(VOR.tyre_target)/100).replace('.',window.__LANG__==='en'?'.':',');
  if(VOR.features){document.getElementById('capsmsg').textContent=
    'ℹ️ Deine Auswahl ist gespeichert. Erneut abfragen, um sie zu ändern.';}
  if(VOR.poll_min) document.getElementById('poll').value=String(VOR.poll_min);
  document.getElementById('lan').checked=!!VOR.lan;
+ if(VOR.ha||VOR.pv||VOR.sentry)document.getElementById('extramehr').open=true;
  document.getElementById('count').checked=!!VOR.count_optin;
  document.getElementById('upd').checked=!!VOR.update_check;
  document.getElementById('price').checked=!!VOR.show_price;
@@ -2892,14 +2947,14 @@ async function haSuchen(){const m=document.getElementById('hasrcmsg'), box=docum
 function haPruefen(){const s=document.querySelector('.hasel[data-f=soc]');HA_OK=!!(s&&s.value);n2pruefen();}
 function haMap(){const z={};document.querySelectorAll('.hasel').forEach(s=>{if(s.value)z[s.dataset.f]=s.value;});return z;}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function schritt1(){const ok=document.getElementById('disc').checked&&(VOR.pan_gekoppelt||document.getElementById('ack').checked);
+function schritt1(){const ok=document.getElementById('disc').checked;
  document.getElementById('n1').disabled=!ok;
  document.getElementById('discmsg').textContent=document.getElementById('disc').checked?'':__T('Bitte bestätige die Hinweise, um fortzufahren.');}
 let PAN_POLL=null, PLANER_POLL=null;
 async function panoptesAnfrage(){const m=document.getElementById('panoptesmsg'),b=document.getElementById('panoptesbest');
  clearTimeout(PAN_POLL); b.style.display='none'; m.textContent=__T('⏳ Frage das Auto …');
  try{const r=await (await fetch('/panoptes/anfrage',{method:'POST',body:JSON.stringify({
-    url:document.getElementById('panoptesurl').value.trim()})})).json();
+    url:panUrl()})})).json();
   if(!r.ok){m.textContent='⚠️ '+r.error;return;}
   m.textContent='⏳ '+__T('Warte auf „Erlauben“ …');
   document.getElementById('panpz').textContent=r.pruefzahl;
@@ -2935,7 +2990,7 @@ async function planerWarte(){const m=document.getElementById('planermsg'),b=docu
 async function panoptesTest(){const m=document.getElementById('panoptesmsg');
  m.textContent=__T('⏳ Frage das Auto …');
  try{const r=await (await fetch('/panoptes/test',{method:'POST',body:JSON.stringify({
-    url:document.getElementById('panoptesurl').value.trim(), code:document.getElementById('panoptescode').value.trim()})})).json();
+    url:(document.getElementById('panoptesurl').value.trim()?panUrl():''), code:document.getElementById('panoptescode').value.trim()})})).json();
   m.textContent=r.ok?('✅ '+__T('Verbunden — Ladestand ')+r.soc+' %'):('⚠️ '+r.error);
   if(r.ok&&r.url)document.getElementById('panoptesurl').value=r.url;
   PAN_OK=!!r.ok; n2pruefen();
@@ -2955,7 +3010,7 @@ async function save(){const m=document.getElementById('smsg');
  const b=body(); b.vin=document.getElementById('vin').value; b.battery_kwh=parseFloat(document.getElementById('kwh').value);
  b.battery_kwh_hand=KWH_HAND;
  b.model=document.getElementById('model').value; b.photo_data=PHOTO;
- b.tyre_target=parseFloat(document.getElementById('tyretarget').value)||null;
+ b.tyre_target=barZuKpa(document.getElementById('tyretarget').value);
  b.features={}; document.querySelectorAll('.capchk').forEach(c=>{
   b.features[c.dataset.k]= c.checked && !c.disabled; });
  b.lan=document.getElementById('lan').checked;
@@ -2976,7 +3031,7 @@ async function save(){const m=document.getElementById('smsg');
  b.modell3d=document.getElementById('modell3d').checked;
  b.bild_3d=document.getElementById('bild3d').checked;
  b.panoptes=document.getElementById('panoptes').checked;
- b.panoptes_url=document.getElementById('panoptesurl').value.trim();
+ b.panoptes_url=(document.getElementById('panoptesurl').value.trim()===(VOR.panoptes_url||''))?(VOR.panoptes_url||''):panUrl();
  b.panoptes_code=document.getElementById('panoptescode').value.trim();
  b.pv=document.getElementById('pv').checked;
  b.pv_url=document.getElementById('pvurl').value.trim();
@@ -4786,6 +4841,20 @@ def _save_felder(c):
         except (ValueError, TypeError):
             raise ValueError("Das Foto ist ungültig oder zu groß") from None
     return c
+
+
+def _mit_schema(url):
+    """U-11: Adresse ohne http:// selbst ergaenzen; ohne Port bei http den Panoptes-Port 8180."""
+    u = str(url or "").strip().rstrip("/")
+    if not u or u.startswith(("http://", "https://")):
+        ziel = u
+    elif "://" in u:
+        return u                                   # anderes Schema: unveraendert, wird danach abgelehnt
+    else:
+        ziel = "http://" + u
+    if ziel.startswith("http://") and "/" not in ziel[7:] and ":" not in ziel[7:] and ziel[7:]:
+        ziel += ":8180"
+    return ziel
 
 
 def _gleiche_adresse(a, b):
@@ -6780,9 +6849,9 @@ class H(BaseHTTPRequestHandler):
             try:
                 import panoptes_source as ps
                 c = json.loads(raw or "{}")
-                url = (c.get("url") or _CFG.get("panoptes_url") or "").strip().rstrip("/")
+                url = _mit_schema((c.get("url") or _CFG.get("panoptes_url") or "").strip().rstrip("/"))
                 if not url.startswith(("http://", "https://")):
-                    raise ValueError("Adresse bitte mit http:// oder https:// angeben (z. B. http://100.x.x.x:8180)")
+                    raise ValueError("Bitte die Adresse des Autos eintragen (z. B. 192.168.1.50 oder 100.x.x.x)")
                 pz, geraet = ps.neue_pruefzahl(), ps.geraetename()
                 try:
                     r = ps.kopplung_anfrage(url, geraet, pz)
@@ -6923,8 +6992,9 @@ class H(BaseHTTPRequestHandler):
                 lk = aus_kopplungslink(code)
                 if lk:
                     url, code = lk
+                url = _mit_schema(url)
                 if not url.startswith(("http://", "https://")):
-                    raise ValueError("Adresse bitte mit http:// oder https:// angeben")
+                    raise ValueError("Bitte die Adresse des Autos eintragen (z. B. 192.168.1.50 oder 100.x.x.x)")
                 pt = Panoptes(url, code, "" if code else _CFG.get("panoptes_jwt", ""))
                 st = pt.lies()
                 if not st:
@@ -6957,6 +7027,8 @@ class H(BaseHTTPRequestHandler):
                 if quelle not in ("byd", "ha", "panoptes"):
                     raise ValueError("Unbekannte Datenquelle")
                 c["datenquelle"] = quelle
+                if c.get("panoptes_url") and c["panoptes_url"] != _CFG.get("panoptes_url"):
+                    c["panoptes_url"] = _mit_schema(c["panoptes_url"])      # gespeicherte Adresse bleibt, wie sie ist
                 if quelle != "byd" and not c.get("vin"):
                     # Ohne BYD-Konto keine VIN: lokale Zufallskennung (nie eine echte VIN)
                     alt = str(_CFG.get("vin") or "")

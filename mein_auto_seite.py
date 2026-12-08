@@ -288,9 +288,9 @@ function kachelUm(k){const t=el('t_'+k),war=t.classList.contains('open');
   if(k==='route'&&S&&typeof rSocVomAuto==='function')rSocVomAuto(S);}}
 const WZ={scharf:['scharf','ok'],startet:['startet',''],unterdrueckt:['pausiert (sicherer Ort)',''],aus:['aus','warn'],nicht_gewaehlt:['bitte wählen','warn']};
 function zeichne(s){
- S=s;DATA_TS=(s._poll_ts?s._poll_ts*1000:Date.now());
+ S=s;DATA_TS=(s._poll_ts?s._poll_ts*1000:null);
  const en=window.__LANG__==='en',mo=modell(s.pan_modell||s.model);
- el('sub').textContent=[mo.nm+(mo.lin?' ('+mo.lin+')':''),__T('Daten von')+' '+new Date(DATA_TS).toLocaleTimeString(en?'en-GB':'de-AT',{hour:'2-digit',minute:'2-digit'}),
+ el('sub').textContent=[mo.nm+(mo.lin?' ('+mo.lin+')':''),DATA_TS?__T('Daten von')+' '+new Date(DATA_TS).toLocaleTimeString(en?'en-GB':'de-AT',{hour:'2-digit',minute:'2-digit'}):__T('noch keine Daten vom Auto'),
   ].filter(Boolean).join(' · ');
  const wz=WZ[s.waechter_zustand],pw=el('pw');
  if(false){pw.style.display='';el('pwt').textContent=__T('Wächter')+' '+(wz?__T(wz[0]):'–');pw.querySelector('.dot').className='dot '+(wz&&wz[1]||'');}else pw.style.display='none';
@@ -306,7 +306,7 @@ function zeichne(s){
  el('band').textContent=(s.real_range_km!=null?__T('Reichweite (geschätzt)'):__T('Reichweite laut Auto'))+(s.real_range_km!=null&&s.range_km!=null?' · '+__T('Auto zeigt')+' '+Math.round(s.range_km)+' km':'');
  const lt=s.locked==='ON'?__T('zugesperrt'):s.locked==='OFF'?__T('offen'):__T('Schloss unbekannt');
  const lad=s.charging==='ON'?__T('lädt'):s.plugged==='ON'?__T('angesteckt'):__T('lädt nicht');
- el('state').textContent=[s.gear==='P'?__T('Geparkt'):'',lt,s.klima_on==='ON'?__T('Klima an'):__T('Klima aus')].filter(Boolean).join(' · ');
+ el('state').textContent=[s.gear==='P'?__T('Geparkt'):'',lt,s.klima_on==='ON'?__T('Klima an'):s.klima_on==='OFF'?__T('Klima aus'):''].filter(Boolean).join(' · ');
  el('sdot').className='dot '+(s.locked==='ON'?'ok':s.locked==='OFF'?'warn':'');
  const ch=[];if(s.gear&&s.gear!=='P')ch.push('Gang '+s.gear);if(s.v12!=null)ch.push('12 V · '+z(s.v12,1)+' V');if(s.odometer!=null)ch.push(Math.round(s.odometer).toLocaleString(en?'en-GB':'de-AT')+' km');
  el('chips').innerHTML=ch.map(c=>'<span class=pill>'+esc(c)+'</span>').join('');
@@ -322,7 +322,7 @@ function zeichne(s){
  // Klima
  el('t_klima_v').textContent=s.klima_on==='ON'?__T('an'):s.klima_on==='OFF'?__T('aus'):__T('unbekannt');
  if(s.klima_soll!=null&&!TEMPUSER)TEMP=s.klima_soll;
- el('t_klima_m').textContent=[s.temp_out!=null?__T('Außen')+' '+z(s.temp_out,0)+' °C':'',klimaMeta(s,!!s.handy_an)].filter(Boolean).join(' · ');
+ el('t_klima_m').textContent=klimaZeile(s,!!s.handy_an);
  // Camping
  const cp=s.camping||{};el('t_camping').style.display=cp.da?'':'none';
  if(cp.da){el('t_camping_v').textContent=cp.aktiv?__T('läuft'):__T('aus');}
@@ -333,7 +333,7 @@ function zeichne(s){
  el('t_tuer_v').textContent=tz;el('t_tuer_v').className='v '+(s.doors_open==='ON'?'warn':'');
  el('t_tuer2').textContent=s.windows_open==='ON'?__T('Fenster offen'):s.windows_open==='OFF'?__T('Fenster zu'):'';
  const ty=['tyre_fl','tyre_fr','tyre_rl','tyre_rr'].map(k=>s[k]).filter(v=>v!=null);
- el('t_reifen_v').innerHTML=ty.length?z(Math.min.apply(null,ty),0)+' <small>kPa</small>':'–';
+ el('t_reifen_v').innerHTML=ty.length?z(Math.min.apply(null,ty)/100,1)+' <small>bar</small>':'–';
  el('t_reifen2').textContent=s.reifen&&s.reifen.stufe?(s.reifen.stufe==='gruen'?__T('in Ordnung'):__T('bitte prüfen')):(ty.length?__T('kleinster Wert aller vier Reifen'):'');
  el('t_waech').style.display=(s.panoptes_an&&(wz||(s.waechter_letzt&&s.waechter_letzt.timestamp)))?'':'none';
  el('t_waech_v').textContent=wz?__T(wz[0]):(s.panoptes_an?'–':__T('nicht verbunden'));el('t_waech_v').className='v '+(wz&&wz[1]||'');
@@ -366,13 +366,22 @@ function zeichne(s){
 }
 function rel(ms){const m=Math.max(0,Math.round((Date.now()-ms)/60000)),en=window.__LANG__==='en';
  if(m<2)return en?'just now':'gerade eben';if(m<120)return en?m+' min ago':'vor '+m+' Min.';if(m<2880)return en?Math.round(m/60)+' h ago':'vor '+Math.round(m/60)+' Std.';return en?Math.round(m/1440)+' d ago':'vor '+Math.round(m/1440)+' Tagen';}
+const SEIT=Date.now();
 function freshness(){
- if(!S)return;const age=(Date.now()-DATA_TS)/1000,a=S.abfrage,takt=a&&a.takt_s?a.takt_s:null;
- const manuell=!!(a&&a.takt_s==null&&S.panoptes_an&&!a.pausiert),alt=!manuell&&age>Math.max(900,2*(takt||0));
- document.body.classList.toggle('datenalt',alt);const b=el('altband');
+ if(!S)return;const b=el('altband');
+ // Rundgang U-11: nach der Einrichtung ohne Verbindung nicht stumm „--%“ zeigen
+ if(!DATA_TS){document.body.classList.remove('datenalt');
+  if(Date.now()-SEIT<15000&&!S._err){b.style.display='none';return;}
+  b.style.display='block';b.innerHTML='⚠️ '+esc(__T('Noch nicht mit dem Auto verbunden.'))+(S._err?' '+esc(S._err):'')
+   +' <a href="/setup" style="color:inherit;text-decoration:underline">'+esc(__T('Einrichtung fortsetzen'))+'</a>';return;}
+ const age=(Date.now()-DATA_TS)/1000,a=S.abfrage,takt=a&&a.takt_s?a.takt_s:null;
+ // U-14: ohne Verbindung (Fehler oder Panoptes antwortet nicht) sind die Werte alt - auch wenn sie erst Minuten alt sind
+ const weg=!!S._err||(S.panoptes_an&&S.panoptes_erreichbar===false);
+ const manuell=!!(a&&a.takt_s==null&&S.panoptes_an&&!a.pausiert),alt=weg||(!manuell&&age>Math.max(900,2*(takt||0)));
+ document.body.classList.toggle('datenalt',alt);
  if(!alt){b.style.display='none';return;}
  const h=age>=7200?Math.round(age/3600)+' h':Math.round(age/60)+' min',uhr=new Date(DATA_TS).toLocaleTimeString(window.__LANG__==='en'?'en-GB':'de-AT',{hour:'2-digit',minute:'2-digit'});
- b.style.display='block';b.textContent='⚠️ '+__T('Die Werte sind veraltet')+' – '+__T('Stand')+' '+uhr+' ('+h+'). '+__T('Das Auto meldet sich gerade nicht oder ist nicht erreichbar.');}
+ b.style.display='block';b.textContent='⚠️ '+__T('Die Werte sind veraltet')+' – '+__T('Stand')+' '+uhr+' ('+h+'). '+(S._err||__T('Das Auto meldet sich gerade nicht oder ist nicht erreichbar.'));}
 setInterval(freshness,5000);
 // Auto-Bild: Modell aus dem Panoptes-Katalog (3D, nur mit Einwilligung), sonst Name; keine frei waehlbare Farbe (Auto ist die Quelle)
 let AUTO3D={ok:null};
@@ -445,7 +454,8 @@ function tempZeigen(){const b=el('sollbar');if(!b)return;
  if(!b.firstChild){for(let v=17;v<=33;v++){const i=document.createElement('i');i.className=v<25?'k':v>25?'w':'m';i.onclick=()=>sollSetzen(v);i.dataset.v=v;b.appendChild(i);}}
  [...b.children].forEach(i=>{const v=+i.dataset.v;i.classList.toggle('an',TEMP<25?(v>=TEMP&&v<=25):TEMP>25?(v>=25&&v<=TEMP):v===25);i.classList.toggle('jetzt',v===TEMP);});
  const hy=!!(S&&S.handy_an);el('sollwort').textContent=sollText(TEMP,hy);
- if(S)el('t_klima_m').textContent=[S.temp_out!=null?__T('Außen')+' '+z(S.temp_out,0)+' °C':'',klimaMeta(S,hy)].filter(Boolean).join(' · ');}
+ if(S)el('t_klima_m').textContent=klimaZeile(S,hy);}
+function klimaZeile(s,hy){return [s.temp_in!=null?__T('Innen')+' '+z(s.temp_in,0)+' °C':'',s.temp_out!=null?__T('Außen')+' '+z(s.temp_out,0)+' °C':'',klimaMeta(s,hy)].filter(Boolean).join(' · ');}
 function klimaMeta(s,hy){return s.klima_soll!=null?__T('Im Auto')+': '+sollText(s.klima_soll,hy):sollText(TEMP,hy);}
 function sollSetzen(v){TEMPUSER=1;TEMP=Math.max(17,Math.min(33,v));tempZeigen();}
 function sollSchritt(d){sollSetzen(TEMP+d);}
