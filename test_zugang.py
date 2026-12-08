@@ -135,6 +135,21 @@ class TestServer(unittest.TestCase):
             self.assertEqual(st, 401, "POST " + p)
             self.assertIn(b"Nicht angemeldet", b)
 
+    def test_abgelehnt_liest_den_body(self):
+        """Abgelehnte POSTs mit grossem Body: die 401/403 kommt an, statt "Verbindung abgebrochen" (RST, weil der
+        Server den Body nicht gelesen hatte). Vor dem Fix bei 300 KB etwa 3 von 100 Anfragen."""
+        groesse = b"{" + b" " * 300000 + b"}"
+        for i in range(40):
+            for kopf, soll in (({}, 401), ({"Origin": "https://boese.example"}, 403)):
+                c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=15)
+                h = {"Host": "127.0.0.1:%d" % self.port, "Content-Type": "application/json"}
+                h.update(kopf)
+                c.request("POST", "/save", body=groesse, headers=h)
+                r = c.getresponse()
+                r.read()
+                c.close()
+                self.assertEqual(r.status, soll)
+
     def test_steuerwege_mit_fremder_herkunft_abgelehnt(self):
         for p in ("/cmd?a=lock", "/wallbox/steuern", "/route/an-auto", "/rp/an-auto", "/energy/steuern", "/save", "/camping/an"):
             for k in ({"Origin": "https://boese.example"}, {"Sec-Fetch-Site": "cross-site"},

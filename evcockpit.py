@@ -5656,7 +5656,25 @@ class H(BaseHTTPRequestHandler):
             return dest in ("document", "iframe")
         return "text/html" in (self.headers.get("Accept") or "")
 
+    def _body_verwerfen(self):
+        """Body einer abgelehnten Anfrage lesen und verwerfen (bis 2 MB wie do_POST). Sonst liegen ungelesene Bytes im
+        Socket, und Windows beendet die Verbindung beim Schliessen mit RST statt FIN - der Client sieht dann statt der
+        401/403/421 "Verbindung abgebrochen" (wackliger Test test_alle_wege_ohne_schluessel_abgelehnt)."""
+        try:
+            rest = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            rest = -1
+        if not 0 <= rest <= 2 * 1024 * 1024:
+            self.close_connection = True
+            return
+        while rest > 0:
+            b = self.rfile.read(min(65536, rest))
+            if not b:
+                break
+            rest -= len(b)
+
     def _abgelehnt(self, code, text):
+        self._body_verwerfen()
         self._send(json.dumps({"ok": False, "error": text, "anmelden": "/zugang"}), "application/json", code)
         return False
 
