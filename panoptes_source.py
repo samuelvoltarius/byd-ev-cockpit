@@ -428,6 +428,9 @@ class Panoptes:
         except KopplungAbgelaufen:
             self.letzter_fehler = "kopplung_abgelaufen"
             return None
+        except NichtAngemeldet:
+            self.letzter_fehler = "nicht_angemeldet"      # Auto hat geantwortet, Code/Zugang passt nicht (U-11: nicht weiter probieren)
+            return None
         except Exception:
             return None
 
@@ -762,9 +765,39 @@ def handy_vorhanden(url, jwt, roh=_roh):
 
 
 def aus_kopplungslink(text):
-    """Link aus Panoptes "Neues Geraet koppeln" (<adresse>/system.html#koppeln=<code>) -> (adresse, code) oder None."""
+    """Link aus Panoptes "Neues Geraet koppeln" (<adresse>/system.html#koppeln=<code>) -> (adresse, code) oder None.
+    Den neuen Link (QR v2, .../p/#k=...) liest kopplungslink_v2."""
     m = re.fullmatch(r"\s*(https?://[^/#?\s]+)(?:/[^#\s]*)?#koppeln=([A-Za-z0-9_-]{4,64})\s*", text or "")
     return (m.group(1), m.group(2)) if m else None
+
+
+def kopplungslink_v2(text):
+    """Kopplungslink v2 wie in der Handy-App (Adresse.kt KopplungsLink.v2): https://.../p/#k=<base64url JSON {v:2, c, u:[...], b:{...}}>.
+    -> {"code": c, "urls": [direkte Adressen, nur http(s)://host[:port]], "bruecke": bool (Einmal-Zugang b.z dabei)} oder None."""
+    import base64
+    t = (text or "").strip()
+    i = t.find("#k=")
+    if i < 0 or len(t) > 4000:
+        return None
+    roh = t[i + 3:].strip()
+    try:
+        j = json.loads(base64.urlsafe_b64decode(roh + "=" * (-len(roh) % 4)).decode("utf-8"))
+    except Exception:
+        return None
+    if not isinstance(j, dict) or j.get("v") != 2:
+        return None
+    code = str(j.get("c") or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{4,64}", code):
+        return None
+    urls = []
+    for u in (j.get("u") if isinstance(j.get("u"), list) else [])[:8]:
+        m = re.fullmatch(r"\s*(https?://[A-Za-z0-9.\-\[\]:]{1,100})/?\s*", str(u))
+        if m and m.group(1) not in urls:
+            urls.append(m.group(1))
+    b = j.get("b") if isinstance(j.get("b"), dict) else {}
+    if not urls and not b:
+        return None
+    return {"code": code, "urls": urls, "bruecke": bool(b.get("z"))}
 
 
 def sitzung_erneuern(p):
