@@ -139,7 +139,7 @@ class TestServer(unittest.TestCase):
 
     def req(self, pfad, b=None):
         r = urllib.request.Request(self.url + pfad, data=json.dumps(b).encode() if b is not None else None,
-                                   method="POST" if b is not None else "GET", headers={"Content-Type": "application/json"})
+                                   method="POST" if b is not None else "GET", headers={"Content-Type": "application/json", "X-EVC-Zugang": ev._zugang_schluessel()})
         with urllib.request.urlopen(r) as a:
             return json.loads(a.read())
 

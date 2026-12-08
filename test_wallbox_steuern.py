@@ -86,7 +86,7 @@ class TestEndpunkte(unittest.TestCase):
         return {"ok": True, "mode": mode, "mode_roh": "smart", "limit_soc": limit_soc or 95}
 
     def post(self, pfad, b):
-        r = urllib.request.Request(self.url + pfad, data=json.dumps(b).encode(), method="POST", headers={"Content-Type": "application/json"})
+        r = urllib.request.Request(self.url + pfad, data=json.dumps(b).encode(), method="POST", headers={"Content-Type": "application/json", "X-EVC-Zugang": ev._zugang_schluessel()})
         try:
             with urllib.request.urlopen(r) as a:
                 return a.status, json.loads(a.read())

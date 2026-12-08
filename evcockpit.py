@@ -204,16 +204,21 @@ def load_cfg():
     return _CFG
 
 
+_SPEICHER_LOCK = threading.RLock()
+
+
 def save_cfg(c):
     import geheim
-    CFG_DIR.mkdir(parents=True, exist_ok=True)
-    tmp = CFG_FILE.with_name(CFG_FILE.name + ".neu")
-    tmp.write_text(json.dumps(geheim.fuer_platte(c, _profil_id()), indent=1, ensure_ascii=False), "utf-8")
-    try:
-        os.chmod(tmp, 0o600)           # nur der eigene Benutzer darf lesen
-    except Exception:
-        pass
-    os.replace(tmp, CFG_FILE)
+    # F-6: mehrere Server-Faeden duerfen nicht gleichzeitig ueber dieselbe .neu-Datei schreiben
+    with _SPEICHER_LOCK:
+        CFG_DIR.mkdir(parents=True, exist_ok=True)
+        tmp = CFG_FILE.with_name("%s.%d.%d.neu" % (CFG_FILE.name, os.getpid(), threading.get_ident()))
+        tmp.write_text(json.dumps(geheim.fuer_platte(c, _profil_id()), indent=1, ensure_ascii=False), "utf-8")
+        try:
+            os.chmod(tmp, 0o600)           # nur der eigene Benutzer darf lesen
+        except Exception:
+            pass
+        os.replace(tmp, CFG_FILE)
 
 
 def load_cache():
@@ -225,8 +230,11 @@ def load_cache():
 
 def save_cache(c):
     try:
-        CFG_DIR.mkdir(parents=True, exist_ok=True)
-        CACHE_FILE.write_text(json.dumps(c, ensure_ascii=False), "utf-8")
+        with _SPEICHER_LOCK:            # F-6: atomar - ein Absturz mitten im Schreiben laesst die alte Datei stehen
+            CFG_DIR.mkdir(parents=True, exist_ok=True)
+            tmp = CACHE_FILE.with_name("%s.%d.%d.neu" % (CACHE_FILE.name, os.getpid(), threading.get_ident()))
+            tmp.write_text(json.dumps(c, ensure_ascii=False), "utf-8")
+            os.replace(tmp, CACHE_FILE)
     except Exception:
         pass
 
@@ -1886,7 +1894,7 @@ _I18N.update({    # 1.25: Panoptes 0.1.43.27 (Woche, Ladegrenze, Fahrzeugbild, V
     "Panoptes heizt über die BYD-Cloud vor (20 Minuten) und entfrostet die Frontscheibe erst danach. Klappt das Vorheizen nicht, wird nichts entfrostet.":
         "Panoptes pre-heats via the BYD cloud (20 minutes) and only then defrosts the windscreen. If pre-heating fails, nothing is defrosted.",
 })
-I18N_HEAD =("<script>window.__TR__=" + json.dumps(_I18N, ensure_ascii=False, separators=(',',':')) + ";"
+I18N_HEAD =("<script>window.__TR__=" + json.dumps(_I18N, ensure_ascii=False, separators=(',',':')).replace("<", "\\u003c") + ";"
     "window.__LANG__=(function(){try{var s=localStorage.getItem('evc_lang');if(s==='de'||s==='en')return s;}catch(e){}"
     "return (navigator.language||'de').toLowerCase().indexOf('de')===0?'de':'en';})();"
     "window.__T=function(de){if(window.__LANG__!=='en'||de==null)return de;"
@@ -3463,7 +3471,8 @@ html{background:#0a0e14}body{background:#0a0e14!important}
   </div>
  </div>
  <div id=lanhint style="display:none;margin:16px 2px 0;color:var(--mut);font-size:13px;text-align:center">
-  📱 Auf Tablet/Handy im selben WLAN erreichbar unter <b id=lanurl style="color:var(--blue)"></b>
+  📱 Auf Tablet/Handy im selben WLAN öffnen: QR-Code scannen oder den Link abtippen.<br>Der Link enthält deinen Zugangsschlüssel – nicht weitergeben.<br>
+  <img id=lanqr alt="QR-Code: Cockpit auf Tablet/Handy öffnen" width=180 height=180 style="background:#fff;margin:8px auto;display:block"><b id=lanurl style="color:var(--blue);word-break:break-all"></b>
  </div>
   </details>
   <details class=akkd id=d_camping style="display:none" ontoggle="if(this.open)campingLaden(true);else campingStopp()"><summary>⛺ Camping <span id=cp_sub>im Auto schlafen · Wärme, Akku, Weckzeit</span></summary>
@@ -4314,7 +4323,8 @@ async function load(){
     (AUTO3D.grund?': '+esc(AUTO3D.grund):'')+' <button type=button onclick="auto3dNochmal()">↻ '+__T('Erneut versuchen')+'</button></div>':'')+
    '<div class=hint><button type=button onclick="chooseCarPhoto()">📷 '+__T('Eigenes Autofoto hinzufügen')+'</button></div></div>';}}
  if(s.lan_url){document.getElementById('lanhint').style.display='block';
-  document.getElementById('lanurl').textContent=s.lan_url;}
+  document.getElementById('lanurl').textContent=s.lan_url;
+  const q=document.getElementById('lanqr'); if(q&&!q.getAttribute('src')) q.src='/zugang/qr';}
  // Lade-Ansicht: nur wenn das Kabel dran ist
  const angesteckt = (s.plugged==='ON' || s.charging==='ON');
  document.getElementById('ladebox').style.display = angesteckt ? 'block' : 'none';
@@ -4525,6 +4535,23 @@ def _ver_tupel(v):
         return (0,)
 
 
+def _update_link(url):
+    """F-4: Update-Link nur auf die eigene Seite (https, byd.serveone.at) - nie javascript: o. ae."""
+    u = str(url or "")
+    try:
+        t = urllib.parse.urlsplit(u)
+    except ValueError:
+        t = None
+    if t and t.scheme == "https" and t.hostname == "byd.serveone.at":
+        return u
+    return "https://byd.serveone.at/ev-cockpit/"
+
+
+def _js(o, **kw):
+    """F-4: JSON sicher in <script> einsetzen ('</script>' und '<!--' koennen den Block nicht beenden)."""
+    return json.dumps(o, **kw).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
 def _update_loop():
     """Fragt EINE statische Datei ab und vergleicht LOKAL. Tut nichts ohne Haekchen.
     Der Server erfaehrt dabei nicht, welche Version hier laeuft."""
@@ -4539,7 +4566,7 @@ def _update_loop():
                 if neu and _ver_tupel(neu) > _ver_tupel(VERSION):
                     _STATE["update"] = {"version": neu,
                                         "was_neu": (d.get("was_neu") or "")[:220],
-                                        "url": d.get("url") or "https://byd.serveone.at/ev-cockpit/"}
+                                        "url": _update_link(d.get("url"))}
                 else:
                     _STATE.pop("update", None)      # schon aktuell -> Hinweis wieder weg
         except Exception:
@@ -4722,6 +4749,56 @@ def _wb_hinweis_pruefen(warte=30):
             _STATE["wallbox_hinweis"] = {"name": g[0]["name"], "anzahl": len(g)}
     except Exception:
         pass
+
+
+# F-3: Diese Felder schickt der Assistent an /save - alles andere (Tokens aus Kopplungen, Freigaben,
+# erlaubte_hosts, interne Merker) laesst sich ueber /save nicht setzen.
+SAVE_FELDER = frozenset((
+    "username", "password", "control_pin", "country_code", "time_zone", "language",
+    "vin", "battery_kwh", "battery_kwh_hand", "model", "photo_data", "tyre_target", "features",
+    "lan", "update_check", "count_optin", "show_price", "poll_min", "show_chargers",
+    "charger_url", "charger_token", "planer", "planer_link", "disclaimer_ok", "planer_fahrzeug",
+    "planer_fahrten", "kartenquelle", "karte", "modell3d", "bild_3d",
+    "panoptes", "panoptes_url", "panoptes_code", "pv", "pv_url", "pv_token", "pv_entity",
+    "ha", "ha_host", "ha_port", "ha_user", "ha_pass", "datenquelle",
+    "ha_src_url", "ha_src_token", "ha_src_map", "sentry", "car_adb",
+))
+
+
+def _save_felder(c):
+    """Nur bekannte Felder aus /save uebernehmen; Foto nur als echtes JPEG wie bei /photo/upload."""
+    if not isinstance(c, dict):
+        raise ValueError("Ungültige Einstellungen")
+    c = {k: v for k, v in c.items() if k in SAVE_FELDER}
+    if c.get("features") is not None and not isinstance(c["features"], dict):
+        c.pop("features")
+    if c.get("ha_src_map") is not None and not isinstance(c["ha_src_map"], dict):
+        c.pop("ha_src_map")
+    pd = c.get("photo_data") or ""
+    if pd:
+        import base64
+        try:
+            if not str(pd).startswith("data:image/jpeg;base64,"):
+                raise ValueError
+            inhalt = base64.b64decode(str(pd).split(",", 1)[1], validate=True)
+            if not 100 <= len(inhalt) <= 1_500_000 or not inhalt.startswith(b"\xff\xd8\xff"):
+                raise ValueError
+        except (ValueError, TypeError):
+            raise ValueError("Das Foto ist ungültig oder zu groß") from None
+    return c
+
+
+def _gleiche_adresse(a, b):
+    a, b = str(a or "").strip().rstrip("/").lower(), str(b or "").strip().rstrip("/").lower()
+    return bool(a) and a == b
+
+
+def _gespeicherter_ha_src_token(url):
+    """F-2: Gespeicherten HA-Token nur an die Adresse schicken, fuer die er eingetragen wurde."""
+    import ha_finden
+    if _CFG.get("ha_src_token") and url and ha_finden.normal(url) == ha_finden.normal(_CFG.get("ha_src_url") or ""):
+        return _CFG["ha_src_token"]
+    return ""
 
 
 def _wb_ha_token(url):
@@ -5422,9 +5499,141 @@ ENERGY_PANEL = r'''<style>
 </script>'''
 
 
+_ZUGANG = {"schluessel": None, "bremse": None}
+
+
+def _zugang_schluessel():
+    """Zugangsschluessel (F-1): einmal angelegt in CFG_DIR/zugang.key, bleibt ueber Neustarts."""
+    import zugang
+    if not _ZUGANG["schluessel"]:
+        _ZUGANG["schluessel"] = zugang.schluessel_laden(CFG_DIR)
+    return _ZUGANG["schluessel"]
+
+
+def _zusatz_hosts():
+    """Weitere Namen, unter denen das Cockpit erreichbar sein darf (z. B. Tailscale-Name, NAS-Name):
+    Umgebung EVCOCKPIT_HOSTS oder Einstellung erlaubte_hosts (nur von Hand in config.json, nicht ueber /save)."""
+    z = [x for x in str(os.environ.get("EVCOCKPIT_HOSTS") or "").split(",") if x.strip()]
+    v = _CFG.get("erlaubte_hosts") or []
+    if isinstance(v, str):
+        v = v.split(",")
+    return z + [str(x) for x in v if str(x).strip()]
+
+
+def _lan_link():
+    import zugang
+    return zugang.link("http://%s:%d" % (lan_ip(), WEBPORT), _zugang_schluessel())
+
+
 class H(BaseHTTPRequestHandler):
+    # F-6: haengende Verbindungen nicht ewig offen halten
+    timeout = 60
+
     def log_message(self, *a):
         pass
+
+    def end_headers(self):
+        # F-4: Schutz-Kopfzeilen fuer jede Antwort; einbetten nur in eigene Seiten
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Content-Security-Policy", "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'")
+        self.send_header("Referrer-Policy", "same-origin")
+        ck = getattr(self, "_set_cookie", None)
+        if ck:
+            self.send_header("Set-Cookie", ck)
+            self._set_cookie = None
+        super().end_headers()
+
+    def _weiter(self, ziel, code=303):
+        self.send_response(code)
+        self.send_header("Location", ziel)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _port(self):
+        srv = getattr(self, "server", None)
+        return srv.server_address[1] if srv is not None else WEBPORT
+
+    def _seitenaufruf(self):
+        dest = (self.headers.get("Sec-Fetch-Dest") or "").lower()
+        if dest:
+            return dest in ("document", "iframe")
+        return "text/html" in (self.headers.get("Accept") or "")
+
+    def _abgelehnt(self, code, text):
+        self._send(json.dumps({"ok": False, "error": text, "anmelden": "/zugang"}), "application/json", code)
+        return False
+
+    def _tor(self, methode):
+        """F-1: Host-Kopf, Herkunft und Zugangsschluessel pruefen. True = Anfrage darf weiter."""
+        import zugang
+        u = urllib.parse.urlparse(self.path)
+        p = u.path
+        if not zugang.host_erlaubt(self.headers.get("Host"), _zusatz_hosts()):
+            return self._abgelehnt(421, "Unbekannter Host")
+        if p in zugang.OFFEN or p.startswith(zugang.OFFEN_PRAEFIX):
+            return True
+        key = _zugang_schluessel()
+        port = self._port()
+        herkunft = zugang.herkunft_ok(self.headers)
+        if methode == "POST":
+            if not herkunft:
+                return self._abgelehnt(403, "Cross-origin request blocked")
+            if p == "/zugang" or zugang.angemeldet(self.headers, key, port):
+                return True                           # /zugang: Anmeldeformular, gebremst in _zugang_post
+            return self._abgelehnt(401, "Nicht angemeldet")
+        if p in zugang.RUECKWEGE:
+            return True
+        q = urllib.parse.parse_qs(u.query)
+        if (q.get(zugang.PARAM) or [""])[0]:
+            if zugang.gleich(q[zugang.PARAM][0], key):
+                self._set_cookie = zugang.set_cookie(key, port)
+                self._weiter(zugang.ohne_param(self.path))
+                return False
+            self._send(zugang.anmelde_seite("Der Schlüssel im Link stimmt nicht."), code=401)
+            return False
+        if p == "/zugang":
+            self._send(zugang.anmelde_seite())
+            return False
+        if zugang.angemeldet(self.headers, key, port):
+            if herkunft:
+                return True
+            if self._seitenaufruf():
+                # Von einer fremden Seite verlinkt: nichts ausfuehren, nur ein Link zum Cockpit
+                self._send('<!doctype html><meta charset=utf-8><body style="font:18px system-ui;padding:30px">'
+                           '<a href="/">Zum EV-Cockpit</a></body>')
+                return False
+            return self._abgelehnt(403, "Cross-origin request blocked")
+        if zugang.selbst_geoeffnet(self.headers, self.client_address[0] if self.client_address else ""):
+            self._set_cookie = zugang.set_cookie(key, port)
+            self._weiter(self.path)
+            return False
+        if self._seitenaufruf():
+            self._send(zugang.anmelde_seite(), code=401)
+            return False
+        return self._abgelehnt(401, "Nicht angemeldet")
+
+    def _zugang_post(self, raw):
+        import zugang
+        if _ZUGANG["bremse"] is None:
+            _ZUGANG["bremse"] = zugang.Bremse()
+        bremse = _ZUGANG["bremse"]
+        ip = self.client_address[0] if self.client_address else ""
+        if bremse.gesperrt(ip):
+            return self._send(zugang.anmelde_seite("Zu viele Versuche – bitte 5 Minuten warten."), code=429)
+        wert = (urllib.parse.parse_qs(raw).get(zugang.PARAM) or [""])[0].strip()
+        if not wert:
+            try:
+                wert = str((json.loads(raw or "{}") or {}).get(zugang.PARAM) or "").strip()
+            except (ValueError, AttributeError):
+                wert = ""
+        key = _zugang_schluessel()
+        if not zugang.gleich(wert, key):
+            bremse.fehler(ip)
+            return self._send(zugang.anmelde_seite("Der Schlüssel stimmt nicht."), code=401)
+        self._set_cookie = zugang.set_cookie(key, self._port())
+        self._weiter("/")
 
     def _send(self, body, ctype="text/html; charset=utf-8", code=200):
         b = body.encode("utf-8") if isinstance(body, str) else body
@@ -5531,11 +5740,13 @@ class H(BaseHTTPRequestHandler):
         vor["has_photo"] = PHOTO_FILE.exists()
         vor["vin_known"] = _CFG.get("vin") or ""
         html = (WIZARD.replace("__COUNTRIES__", opts).replace("__TZ__", tzs)
-                .replace("__MODELS__", mods).replace("__KWHMAP__", json.dumps(MODELS))
-                .replace("__VOR__", json.dumps(vor, ensure_ascii=False)))
+                .replace("__MODELS__", mods).replace("__KWHMAP__", _js(MODELS))
+                .replace("__VOR__", _js(vor, ensure_ascii=False)))
         self._send(_i18n(html))
 
     def do_GET(self):
+        if not self._tor("GET"):
+            return
         p = urllib.parse.urlparse(self.path).path
         if p in THREE_DATEIEN:
             # three.js fuer das 3D-Auto aus dem Paket (MIT-Lizenz, Version 0.160.0, gegen npm geprueft)
@@ -5640,7 +5851,7 @@ class H(BaseHTTPRequestHandler):
             stil = KARTE_STIL if _kartenquelle() == "community" else ""
             einw = {"fragen": _CFG.get("einwilligung_stand") != EINWILLIGUNG_STAND, "kartenquelle": _kartenquelle(),
                     "modell3d": _CFG.get("modell3d") is True}
-            self._send(_i18n(neu_look.sektion_html(COCKPIT, p).replace("__KARTENSTIL__", stil).replace("__EINWILLIGUNG__", json.dumps(einw))
+            self._send(_i18n(neu_look.sektion_html(COCKPIT, p).replace("__KARTENSTIL__", stil).replace("__EINWILLIGUNG__", _js(einw))
                              .replace("<!--ENERGIE-PANEL-->", ENERGY_PANEL)))
         elif p == "/panoptes/einstellungen":
             # Alle Panoptes-Einstellungen, generisch aus dem Schema des Kerns (nur mit Kopplung)
@@ -5905,6 +6116,12 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", "0")
             self.end_headers()
+        elif p == "/zugang/qr":
+            # QR-Code mit dem Heimnetz-Link samt Zugangsschluessel (nur angemeldet, nur im Heimnetz-Modus)
+            if not _CFG.get("lan"):
+                return self._send(b"", "text/plain", 404)
+            import qr_klein
+            self._send(qr_klein.svg(qr_klein.matrix(_lan_link())), "image/svg+xml")
         elif p == "/data":
             if "sichtbar=1" in (urllib.parse.urlparse(self.path).query or ""):
                 _TAKT["sichtbar_ts"] = time.time()
@@ -5945,7 +6162,8 @@ class H(BaseHTTPRequestHandler):
             # Kein eigenes Foto -> welche Silhouette passt zum Modell?
             if not d["photo"]:
                 d["silhouette"] = BODY_TYPE.get(_CFG.get("model") or "", "klein")
-            d["lan_url"] = ("http://%s:%d" % (lan_ip(), WEBPORT)) if _CFG.get("lan") else ""
+            # Heimnetz: Link mit Zugangsschluessel (nur angemeldete Browser sehen ihn), damit Tablet/Handy hineinkommen
+            d["lan_url"] = _lan_link() if _CFG.get("lan") else ""
             d["sentry_on"] = bool(_CFG.get("sentry"))
             d["panoptes_an"] = _panoptes_gekoppelt()
             import panoptes_source as _ps
@@ -5971,8 +6189,8 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
-        if not _same_origin_request(self.headers):
-            return self._send(json.dumps({"error": "Cross-origin request blocked"}), "application/json", 403)
+        if not self._tor("POST"):
+            return
         try:
             ln = int(self.headers.get("Content-Length") or 0)
         except ValueError:
@@ -5980,6 +6198,8 @@ class H(BaseHTTPRequestHandler):
         if ln < 0 or ln > 2 * 1024 * 1024:
             return self._send(json.dumps({"error": "Request body too large"}), "application/json", 413)
         raw = self.rfile.read(ln).decode("utf-8") if ln else "{}"
+        if u.path == "/zugang":
+            return self._zugang_post(raw)
         if u.path in ("/laden/antwort", "/laden/spaeter", "/laden/kein-preis"):
             try:
                 import ladenachfrage as ln
@@ -6524,7 +6744,7 @@ class H(BaseHTTPRequestHandler):
                 import ha_quelle
                 b = json.loads(raw)
                 url = (b.get("url") or "").strip() or _CFG.get("ha_src_url", "")
-                token = (b.get("token") or "").strip() or _CFG.get("ha_src_token", "")
+                token = (b.get("token") or "").strip() or _gespeicherter_ha_src_token(url)
                 if not (url and token):
                     raise ValueError("Bitte Adresse und Zugriffs-Token eintragen")
                 v = ha_quelle.vorschlag(ha_quelle.hole_states(url, token))
@@ -6732,7 +6952,7 @@ class H(BaseHTTPRequestHandler):
                 self._send(json.dumps({"ok": False, "error": str(e)[:160]}), "application/json")
         elif u.path == "/save":
             try:
-                c = json.loads(raw)
+                c = _save_felder(json.loads(raw))
                 quelle = c.get("datenquelle") or "byd"
                 if quelle not in ("byd", "ha", "panoptes"):
                     raise ValueError("Unbekannte Datenquelle")
@@ -6743,8 +6963,8 @@ class H(BaseHTTPRequestHandler):
                     c["vin"] = alt if alt.startswith("lokal-") else "lokal-" + uuid.uuid4().hex[:10]
                 if not c.get("vin"):
                     raise ValueError("VIN fehlt")
-                if not c.get("ha_src_token") and _CFG.get("ha_src_token"):
-                    c["ha_src_token"] = _CFG["ha_src_token"]
+                if not c.get("ha_src_token"):
+                    c["ha_src_token"] = _gespeicherter_ha_src_token(c.get("ha_src_url") or "")
                 if quelle == "ha":
                     if not (c.get("ha_src_url") and c.get("ha_src_token")):
                         raise ValueError("Für Home Assistant bitte Adresse und Zugriffs-Token eintragen")
@@ -6757,14 +6977,11 @@ class H(BaseHTTPRequestHandler):
                     c["password"] = _CFG["password"]
                 if not c.get("control_pin") and _CFG.get("control_pin"):
                     c["control_pin"] = _CFG["control_pin"]
-                if not c.get("ha_pass") and _CFG.get("ha_pass"):
-                    c["ha_pass"] = _CFG["ha_pass"]
-                if not c.get("pv_token") and _CFG.get("pv_token"):
-                    c["pv_token"] = _CFG["pv_token"]
-                if not c.get("charger_token") and _CFG.get("charger_token"):
-                    c["charger_token"] = _CFG["charger_token"]
-                if not c.get("panoptes_code") and _CFG.get("panoptes_code"):
-                    c["panoptes_code"] = _CFG["panoptes_code"]
+                # F-2/F-3: gespeicherte Geheimnisse nur fuer dieselbe Adresse behalten - nie an eine neue schicken
+                for geheim, adresse in (("ha_pass", "ha_host"), ("pv_token", "pv_url"),
+                                        ("charger_token", "charger_url"), ("panoptes_code", "panoptes_url")):
+                    if not c.get(geheim) and _CFG.get(geheim) and _gleiche_adresse(c.get(adresse), _CFG.get(adresse)):
+                        c[geheim] = _CFG[geheim]
                 if c.get("panoptes_url") == _CFG.get("panoptes_url") and _CFG.get("panoptes_jwt") \
                         and c.get("panoptes_code") == _CFG.get("panoptes_code"):
                     c["panoptes_jwt"] = _CFG["panoptes_jwt"]
@@ -6899,18 +7116,39 @@ def main():
     print("=" * 60, flush=True)
     print("  EV-Cockpit laeuft:   " + local, flush=True)
     if BIND == "0.0.0.0":
-        print("  Tablet/Handy im WLAN: http://%s:%d/" % (lan_ip(), WEBPORT), flush=True)
+        # F-1: andere Geraete brauchen den Zugangsschluessel - Link steht nur in diesem Fenster und im Cockpit
+        print("  Tablet/Handy im WLAN: " + _lan_link(), flush=True)
+        print("  (Der Link enthaelt deinen Zugangsschluessel - nicht weitergeben.)", flush=True)
     print("  Alle Daten bleiben auf DIESEM Rechner.", flush=True)
     if not _CFG.get("vin"):
         print("  -> Der Browser oeffnet sich, der Assistent fuehrt dich durch.", flush=True)
     print("  Beenden: dieses Fenster schliessen (oder Strg+C)", flush=True)
     print("=" * 60, flush=True)
     try:
+        server = ThreadingHTTPServer((BIND, WEBPORT), H)
+    except OSError:
+        # F-5: Port belegt - meist laeuft das Cockpit schon. Klarer Satz statt Python-Fehlertext.
+        print("", flush=True)
+        print("  Das EV-Cockpit laeuft schon (oder ein anderes Programm nutzt Port %d)." % WEBPORT, flush=True)
+        print("  Oeffne im Browser: " + local, flush=True)
+        print("  Anderen Port waehlen: Umgebungsvariable EVCOCKPIT_PORT, z. B. 8100.", flush=True)
+        try:
+            import webbrowser
+            webbrowser.open(local)
+        except Exception:
+            pass
+        try:
+            input("  Zum Schliessen Enter druecken ... ")
+        except Exception:
+            pass
+        return
+    try:
         import webbrowser
-        webbrowser.open(local)
+        import zugang
+        webbrowser.open(zugang.link(local, _zugang_schluessel()))   # F-1: Browser bekommt das Zugangs-Cookie
     except Exception:
         pass
-    ThreadingHTTPServer((BIND, WEBPORT), H).serve_forever()
+    server.serve_forever()
 
 
 if __name__ == "__main__":
