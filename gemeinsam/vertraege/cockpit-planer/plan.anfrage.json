@@ -1,0 +1,26 @@
+{
+  "start": [
+    47.0,
+    13.0
+  ],
+  "ziel": [
+    48.0,
+    16.0
+  ],
+  "fahrzeug": "BYD Dolphin Surf Comfort",
+  "soc_start": 80,
+  "soc_ziel_min": 15,
+  "modus": "kompromiss",
+  "auto": "evc-1a2b3c4d",
+  "abfahrt": "2026-12-08T09:00:00+01:00",
+  "via": [
+    {
+      "lat": 47.5,
+      "lon": 14.5,
+      "name": "Zwischenhalt",
+      "aufenthalt_min": 30
+    }
+  ],
+  "ausgabe": "kompakt",
+  "geometrie": "kurz"
+}

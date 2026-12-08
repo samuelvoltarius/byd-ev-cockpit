@@ -215,8 +215,13 @@ def grund(e):
     return "Routenplaner-Fehler (%s)" % type(e).__name__
 
 
-# 1.24 PLANER_VERTRAG.md §5: einheitliche Fehler {"ok":false, "code", "fehler"} -> ein Satz fuer den Menschen
+# 1.24 PLANER_VERTRAG.md §5: einheitliche Fehler {"ok":false, "code", "fehler"} -> ein Satz fuer den Menschen.
+# 1.26: abgeglichen mit dem, was der Planer wirklich sendet (planer@35daccf: werte, fahrzeug_fehlt, nur_mitglieder,
+# plan_abgelaufen, methode). fremdes_auto/zu_oft/planer_fehler sendet er (noch) nicht - bleiben als Rueckfall.
+PLANER_CODES = ("werte", "fahrzeug_fehlt", "nur_mitglieder", "plan_abgelaufen", "methode")
 CODE_TEXT = {"werte": "Die Angaben passen nicht. Bitte Start und Ziel prüfen.",
+             "fahrzeug_fehlt": "Kein Fahrzeugprofil im Planer gewählt – bitte in den Einstellungen das Auto wählen.",
+             "methode": "Das Cockpit hat den Routenplaner falsch angesprochen – bitte das Cockpit aktualisieren.",
              "nur_mitglieder": "Das Cockpit ist nicht mehr mit dem Routenplaner verbunden. Bitte in den Einstellungen neu verbinden.",
              "fremdes_auto": "Dieses Auto gehört nicht zu deinem Planer-Zugang.",
              "plan_abgelaufen": "Der Plan ist abgelaufen. Bitte neu planen.",

@@ -1,0 +1,111 @@
+{
+  "ok": true,
+  "vertrag": "plan-ergebnis/1",
+  "plan_id": "p_<32 hex>",
+  "erstellt": "2026-12-08T09:00:00Z",
+  "gueltig_bis": "2026-12-08T11:00:00Z",
+  "start": {
+    "lat": 47.0,
+    "lon": 13.0,
+    "name": null
+  },
+  "ziel": {
+    "lat": 48.0,
+    "lon": 16.0,
+    "name": "Ziel"
+  },
+  "fahrzeug": {
+    "name": "BYD Dolphin Surf Comfort",
+    "akku_kwh": 43.2
+  },
+  "zeit": {
+    "abfahrt_ca": "2026-12-08T09:05:00Z",
+    "ankunft_ca": "2026-12-08T12:41:00Z",
+    "fahr_min": 161,
+    "lade_min": 25,
+    "aufenthalt_min": 30,
+    "gesamt_min": 216,
+    "verkehr_min": null,
+    "inkl_verkehr": false
+  },
+  "akku": {
+    "soc_start": 80,
+    "soc_ankunft": 18,
+    "reserve": 10
+  },
+  "fahrbar": true,
+  "nicht_fahrbar": null,
+  "km": 302.7,
+  "etappen": [
+    {
+      "nr": 1,
+      "art": "laden",
+      "name": "Ladepark",
+      "lat": 47.5,
+      "lon": 14.5,
+      "km": 160.2,
+      "ankunft_ca": "2026-12-08T10:30:00Z",
+      "abfahrt_ca": "2026-12-08T10:55:00Z",
+      "soc_an": 24,
+      "soc_ab": 70,
+      "lade_min": 25,
+      "kwh": 18.4,
+      "kw": 150,
+      "cpo": "<cpo>",
+      "stecker": "CCS",
+      "kosten": 9.8,
+      "waehrung": "EUR",
+      "bezahlen": {
+        "karte": null,
+        "tarif": null,
+        "eigene_karte": false,
+        "adhoc": true,
+        "preis_stufe": "adhoc",
+        "hinweis": null
+      },
+      "preis_unsicher": false,
+      "live": null,
+      "geoeffnet_bei_ankunft": true,
+      "umweg_km": 0.4,
+      "freiwillig": false
+    }
+  ],
+  "kosten": {
+    "summe": 9.8,
+    "sicher": 9.8,
+    "unsicher": 0,
+    "ohne_preis": 0,
+    "waehrung": "EUR"
+  },
+  "verkehr": null,
+  "sperren": null,
+  "warnungen": [],
+  "hinweise": [],
+  "quellen": [
+    "© OpenStreetMap-Mitwirkende (ODbL)"
+  ],
+  "geometrie_punkte": 412,
+  "abweichung": {
+    "titel": "Start → Ziel",
+    "geometrie": [
+      [
+        47.0,
+        13.0
+      ],
+      [
+        48.0,
+        16.0
+      ]
+    ]
+  },
+  "geometrie": [
+    [
+      47.0,
+      13.0
+    ],
+    [
+      48.0,
+      16.0
+    ]
+  ]
+}

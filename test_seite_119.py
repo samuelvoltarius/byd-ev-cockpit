@@ -13,7 +13,7 @@ class Seite(unittest.TestCase):
         h = ev.HTML if hasattr(ev, "HTML") else ""
         if not h:
             h = next(v for k, v in vars(ev).items() if isinstance(v, str) and "id=statuszeile" in v)
-        for s in ('id=sq_lock', 'id=sq_heat', 'id=kt_wb', 'async function wbZeile', 'byd-design.css v1', '--lime:#22c55e'):
+        for s in ('id=sq_lock', 'id=sq_heat', 'id=kt_wb', 'async function wbZeile', 'gemeinsam/farben.json', '--lime:#B5F23D'):
             self.assertIn(s, h)
         self.assertNotIn("quicknav\"", h.replace("quicknav{", ""))   # Schnellnavigation bleibt weg
 

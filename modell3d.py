@@ -27,6 +27,10 @@ ZUORDNUNG = (
 
 
 def modell_id(modellname):
+    import gemeinsame_daten as gd
+    vid = gd.aus_name(modellname)
+    if vid:
+        return gd.modell_id(vid)
     n = (modellname or "").lower()
     for teil, mid in ZUORDNUNG:
         if teil in n:

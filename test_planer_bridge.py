@@ -141,7 +141,8 @@ class TestBruecke(unittest.TestCase):
 
     def test_soc_traegt_auto_kennung(self):
         self.b.nach_abfrage(self.cfg, {"online": "ON", "soc": 50})
-        self.assertEqual(self.calls[0][2], {"soc": 50.0, "quelle": "ev-cockpit", "auto": "evc-1a2b3c4d"})
+        self.assertEqual(self.calls[0][2], {"soc": 50.0, "quelle": "ev-cockpit", "auto": "evc-1a2b3c4d",
+                                            "fahrzeug": "BYD Dolphin Surf Comfort"})   # 1.26: Vertrag mein-soc
 
     def test_soc_mit_anzeigename(self):
         self.b.nach_abfrage(dict(self.cfg, model="BYD Dolphin Surf (Comfort, 43,2 kWh) mit sehr langem Namen"),

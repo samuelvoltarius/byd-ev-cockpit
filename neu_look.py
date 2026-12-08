@@ -313,7 +313,7 @@ def hub_html(version="", sicht=None):
     return nl.join(["<!doctype html><html lang=de><head><meta charset=utf-8>",
                     '<meta name=viewport content="width=device-width,initial-scale=1">',
                     "<title>EV-Cockpit — Mehr</title>", "<meta name=evc-neu content=1>", "<style>x</style></head><body><div class=w>",
-                    "<h1>Mehr</h1>%s<div class=sub>Panoptes Cockpit %s</div></div></body></html>" % ("".join(teile), version)])
+                    "<h1>Mehr</h1>%s<div class=sub>EV-Cockpit %s</div></div></body></html>" % ("".join(teile), version)])
 
 
 EN = {

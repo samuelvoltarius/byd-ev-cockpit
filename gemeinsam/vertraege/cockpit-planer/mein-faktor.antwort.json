@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "faktor": 1.07,
+  "fahrten": 12,
+  "auto": "evc-1a2b3c4d",
+  "community": false,
+  "modell": "physik-1",
+  "neben": "unveraendert",
+  "korrektur": {
+    "faktor": 1.07,
+    "fahrten": 12,
+    "quelle": "ev-cockpit",
+    "rechenweise": "physik-1"
+  }
+}

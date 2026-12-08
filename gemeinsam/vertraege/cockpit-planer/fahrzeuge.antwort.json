@@ -1,0 +1,19 @@
+{
+  "fahrzeuge": [
+    {
+      "id": 1,
+      "name": "BYD Dolphin Surf Comfort",
+      "akku_kwh": 43.2,
+      "verbrauch_kwh_100km": 15.5,
+      "max_dc_kw": 85.0,
+      "max_ac_kw": 11.0,
+      "eigen": false,
+      "modell_id": "seagull",
+      "quelle": "<Text>",
+      "quellen": {
+        "akku_kwh": "<Text>"
+      }
+    }
+  ],
+  "mitglied": false
+}

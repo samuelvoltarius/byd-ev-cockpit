@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "status": "erlaubt",
+  "schluessel": "<64 hex, genau einmal>",
+  "geraet_id": 8,
+  "name": "EV-Cockpit",
+  "typ": "cockpit",
+  "bereich": [
+    "mein-soc",
+    "mein-faktor",
+    "plan",
+    "an-auto"
+  ],
+  "nur_lesen": []
+}

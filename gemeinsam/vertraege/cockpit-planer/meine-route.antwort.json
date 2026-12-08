@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "plan": {
+    "titel": "Start → Ziel",
+    "km": 302.7,
+    "minuten": 161,
+    "soc_ankunft": 18.0,
+    "stopps": [
+      {
+        "name": "Ladepark",
+        "preis": 9.8
+      }
+    ],
+    "erstellt": "2026-12-08T09:00:00+00:00",
+    "schon_abgeholt": true,
+    "status": {
+      "status": "navigation",
+      "stopp": 1,
+      "am": "2026-12-08T10:00:00+00:00"
+    }
+  }
+}

@@ -215,7 +215,7 @@ function suche(feld,box,setzen){el(feld).addEventListener('input',()=>{const q=e
 suche('p_ziel','p_vorschlag',o=>ZIEL=o);suche('p_startein','p_startvor',o=>START=o);
 async function vorgaben(){try{const v=await (await fetch('/rp/vorgaben')).json();
  if(!v.verbunden){el('p_nicht').style.display='';el('p_eingabe').style.display='none';return;}
- el('p_start').textContent=v.auto?__T('Start: Mein Auto')+(v.soc!=null?' · '+__T('Ladestand')+' '+v.soc+' %':'')+(v.fahrzeug?' · '+v.fahrzeug:''):__T('Die Position des Autos ist gerade unbekannt. Bitte unten einen Start eingeben.');
+ el('p_start').textContent=v.auto?__T('Start: Mein Auto')+(v.soc!=null?' · '+__T('Akku')+' '+v.soc+' %':'')+(v.fahrzeug?' · '+v.fahrzeug:''):__T('Die Position des Autos ist gerade unbekannt. Bitte unten einen Start eingeben.');
  if(!v.auto)el('p_andersd').open=true;}catch(e){}}
 async function planen(){if(PLANT)return;const m=el('p_msg');
  if(!ZIEL){m.textContent='⚠️ '+__T('Bitte ein Ziel aus der Liste antippen.');return;}
@@ -284,7 +284,7 @@ EN = {
     "Noch nicht verbunden": "Not connected yet", "Das Cockpit muss einmal mit dem Routenplaner verbunden werden.": "The Cockpit has to be connected to the route planner once.",
     "Mit dem Routenplaner verbinden": "Connect to the route planner", "Wohin?": "Where to?", "Anderer Start": "Different start",
     "Route berechnen": "Calculate route", "🚗 Ins Auto": "🚗 To the car", "Karte": "Map", "Etappen": "Stages", "Verkehr": "Traffic", "Hinweise": "Notes",
-    "Preis unbekannt": "Price unknown", "Start: Mein Auto": "Start: my car", "Ladestand": "Charge",
+    "Preis unbekannt": "Price unknown", "Start: Mein Auto": "Start: my car", "Akku": "Battery",
     "Die Position des Autos ist gerade unbekannt. Bitte unten einen Start eingeben.": "The car's position is unknown right now. Please enter a start below.",
     "Bitte ein Ziel aus der Liste antippen.": "Please tap a destination in the list.", "Bitte den Start aus der Liste antippen.": "Please tap the start in the list.",
     "Ich plane die Route. Das kann bis zu einer Minute dauern.": "Planning the route. This can take up to a minute.",

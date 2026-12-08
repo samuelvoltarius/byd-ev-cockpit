@@ -105,12 +105,22 @@ def fahrzeuge(token, anfrage=_anfrage):
     if code != 200:
         raise RuntimeError("Planer antwortet %s" % code)
     liste = d if isinstance(d, list) else (d.get("fahrzeuge") or [])
-    return [{"name": f.get("name"), "akku_kwh": f.get("akku_kwh"), "eigen": bool(f.get("eigen"))}
+    return [{"name": f.get("name"), "akku_kwh": f.get("akku_kwh"), "eigen": bool(f.get("eigen")),
+             "modell_id": str(f.get("modell_id") or ""), "varianten_id": str(f.get("varianten_id") or "")}
             for f in liste if f.get("name")]
 
 
-def passendes_profil(profile, modell, akku_kwh):
-    """Profil, das zum Cockpit-Modell passt (Modellname + Akkugroesse), sonst ''."""
+def passendes_profil(profile, modell, akku_kwh, variante=""):
+    """Profil, das zum Cockpit-Modell passt, sonst ''. Zuerst genau: Varianten-Kennung (Planer liefert varianten_id)
+    oder planer_profil aus gemeinsam/fahrzeuge.json; sonst wie bisher Modellname + Akkugroesse."""
+    if variante:
+        for p in profile:
+            if p.get("varianten_id") and p["varianten_id"] == variante:
+                return p["name"]
+        import gemeinsame_daten as gd
+        soll = (gd.variante(variante) or {}).get("planer_profil")
+        if soll and any(p.get("name") == soll for p in profile):
+            return soll
     w = [x for x in re.split(r"[^a-z0-9]+", (modell or "").lower()) if x and x != "byd"]
     best, punkte = "", 0.0
     for p in profile:
@@ -255,6 +265,8 @@ class Bruecke:
             name = str(cfg.get("model") or "").strip()[:30]
             if name:
                 daten["auto_name"] = name          # Anzeigename im Planer ("Meine Autos"), nie VIN
+            if cfg.get("planer_fahrzeug"):
+                daten["fahrzeug"] = str(cfg["planer_fahrzeug"])[:80]   # Vertrag cockpit-planer/mein-soc.anfrage.json
             code, d = self.anfrage("mein-soc", token, daten)
             if code == 200:
                 self.soc_gesendet, self.soc_t = float(soc), jetzt

@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "max": 30,
+  "karten": [
+    {
+      "tarif_id": 4,
+      "msp": "<anbieter>",
+      "tarif": "<tarif>",
+      "seit": "2026-10-21",
+      "ist_adhoc": false
+    }
+  ]
+}

@@ -168,7 +168,7 @@ BODY_TEIL1 = r"""<body class=mein-auto>
  <div id=updbar class=upd>🔔 <b>Version <span id=updver></span> ist da.</b> <span id=updwas></span> <a id=updlink href="#" target="_blank" rel="noopener">Ansehen →</a></div>
  <header class=top>
   <img class=lg src="/static/panoptes-logo.svg" alt="Panoptes" width=42 height=42>
-  <div><h1>Panoptes Cockpit</h1><div class=sub id=sub>–</div></div>
+  <div><h1>EV-Cockpit</h1><div class=sub id=sub>–</div></div>
   <div class=grow></div>
   <span class=pill id=pw style="display:none"><i class="dot"></i><span id=pwt>–</span></span>
   <a class=pill id=pq href="__PANOPTES_WEB__/" target="_blank" rel="noopener" title="Alle Funktionen in Panoptes: Fahrten, Ladeplan, Aufnahmen, Einstellungen"><i class="dot aq"></i><span id=pqt>–</span></a>
@@ -276,7 +276,7 @@ async function unterwegsVerbinden(b){b.disabled=true;const m=el('wegmsg');m.text
  catch(e){m.textContent='⚠️ '+__T('Das Cockpit erreicht sich selbst nicht – bitte neu starten.');}
  b.disabled=false;}
 function sprache(){try{localStorage.setItem('evc_lang',window.__LANG__==='en'?'de':'en');}catch(e){}location.reload();return false;}
-function modell(m){m=m||'';const lin=((m.match(/\(([^)]*)\)/)||[])[1]||'').trim();let nm=m.replace(/\([^)]*\)/,'').split('/')[0].trim();
+function modell(m){if(!(S&&S.pan_modell)&&S&&S.modell_name)return {nm:S.modell_name,lin:S.variante_name||''};m=m||'';const lin=((m.match(/\(([^)]*)\)/)||[])[1]||'').trim();let nm=m.replace(/\([^)]*\)/,'').split('/')[0].trim();
  if(/dolphin surf|seagull/i.test(m))nm='BYD Dolphin Surf';return {nm:nm,lin:lin};}
 // Bedien-Kacheln: eine offen, die anderen zu
 function kachelUm(k){const t=el('t_'+k),war=t.classList.contains('open');
@@ -666,7 +666,7 @@ load();
 </script></body>"""
 
 HEAD = """<!doctype html><html lang=de><head><meta charset=utf-8>
-<meta name=viewport content="width=device-width,initial-scale=1"><title>Panoptes Cockpit</title>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>EV-Cockpit</title>
 <meta name=evc-ohne-sprachfeld content=1>
 <script type=importmap>{"imports":{"three":"/static/three/three.module.min.js"}}</script>
 <style>@@CSS@@</style></head>"""

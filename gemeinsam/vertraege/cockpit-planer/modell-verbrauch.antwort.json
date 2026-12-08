@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "modell_kwh": 11.47,
+  "modell_kwh_100km": 14.34,
+  "modell_kwh_antrieb": 10.6,
+  "modell_kwh_neben": 0.87,
+  "neben_eigen": false,
+  "modell": "physik-1",
+  "akku_kwh": 43.2
+}
