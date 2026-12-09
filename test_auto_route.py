@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import auto_route as ar
 import zugang
+import cockpit_quelle  # noqa: E402  (Quelltext von evcockpit.py samt cockpit_texte/cockpit_seiten)
 
 _D = tempfile.mkdtemp()
 _ALT = os.environ.get("EVCOCKPIT_CFGDIR")
@@ -297,7 +298,7 @@ class Ablauf(unittest.TestCase):
         self.assertEqual((v["verbunden"], v["weg"]), (True, "planer"))
 
     def test_die_alte_zweite_oberflaeche_ist_weg(self):
-        src = open(ev.__file__, encoding="utf-8").read()
+        src = cockpit_quelle.lesen()
         for w in ('"/route/plan"', '"/route/an-auto"', "_RPLAN", "function rPlanen"):
             self.assertNotIn(w, src)
         self.assertIn('href="/routenplaner"', src)

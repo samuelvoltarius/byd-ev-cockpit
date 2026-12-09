@@ -10,6 +10,7 @@ from http.server import ThreadingHTTPServer
 import evcockpit as ev
 import textschluessel as ts
 import zugang
+import cockpit_quelle  # noqa: E402  (Quelltext von evcockpit.py samt cockpit_texte/cockpit_seiten)
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 
@@ -48,7 +49,7 @@ class Geruest(unittest.TestCase):
 
     def test_jeder_benutzte_schluessel_existiert(self):
         benutzt = set()
-        for n in ("evcockpit.py", "mein_auto_seite.py", "neu_look.py", "hell_look.py"):
+        for n in ("evcockpit.py", "cockpit_texte.py", "cockpit_seiten.py", "mein_auto_seite.py", "neu_look.py", "hell_look.py"):
             q = open(os.path.join(HIER, n), encoding="utf-8").read()
             benutzt |= set(re.findall(r"data-t(?:-[a-z-]+)?=([a-z_]+(?:\.[a-z0-9_]+)+)", q))
             benutzt |= set(re.findall(r"__K\('([a-z_]+(?:\.[a-z0-9_]+)+)'", q))
@@ -58,7 +59,7 @@ class Geruest(unittest.TestCase):
 
     def test_rahmen_und_einrichtung_umgestellt(self):
         self.assertIn("__K('rahmen.mein_auto')", ev.RAHMEN_JS)
-        q = open(os.path.join(HIER, "evcockpit.py"), encoding="utf-8").read()
+        q = cockpit_quelle.lesen()
         for k in ("einrichtung.titel", "einrichtung.schritt.1", "einrichtung.weiter", "einrichtung.zurueck", "einrichtung.fertig",
                   "einrichtung.einverstanden", "einrichtung.alle_hinweise"):
             self.assertIn("data-t=" + k, q)

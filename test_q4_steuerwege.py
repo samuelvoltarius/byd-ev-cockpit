@@ -16,6 +16,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 import zugang
+import cockpit_quelle  # noqa: E402  (Quelltext von evcockpit.py samt cockpit_texte/cockpit_seiten)
 
 _D = tempfile.mkdtemp()
 _ALT = os.environ.get("EVCOCKPIT_CFGDIR")
@@ -28,7 +29,7 @@ finally:
     else:
         os.environ["EVCOCKPIT_CFGDIR"] = _ALT
 
-QUELLE = Path(ev.__file__).read_text(encoding="utf-8")
+QUELLE = cockpit_quelle.lesen()
 OFFEN_GET = set(zugang.OFFEN) | set(zugang.RUECKWEGE) | {"/zugang"}
 
 

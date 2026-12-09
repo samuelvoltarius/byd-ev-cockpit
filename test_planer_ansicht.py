@@ -6,6 +6,7 @@ import unittest
 
 import planer_ansicht as pa
 import route_planer as rp
+import cockpit_quelle  # noqa: E402  (Quelltext von evcockpit.py samt cockpit_texte/cockpit_seiten)
 
 BEISPIEL = {
     "ok": True, "vertrag": "plan-ergebnis/1", "plan_id": "p_7f3a01", "erstellt": "2026-11-04T14:05:00Z", "gueltig_bis": "2026-11-04T16:05:00Z",
@@ -127,7 +128,7 @@ class TestPlanerAufrufe(unittest.TestCase):
 
 class TestSeite(unittest.TestCase):
     def test_verdrahtet_und_regeln(self):
-        src = open(os.path.join(os.path.dirname(__file__), "evcockpit.py"), encoding="utf-8").read()
+        src = cockpit_quelle.lesen()
         for x in ('"/routenplaner"', '"/rp/vorgaben"', '("/rp/plan", "/rp/an-auto")', 'body.update(ausgabe="kompakt", geometrie="kurz")', "_RP_BREMSE.los()"):
             self.assertIn(x, src)
         s = pa.SEITE

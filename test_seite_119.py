@@ -6,6 +6,7 @@ import unittest
 _D = tempfile.mkdtemp()
 os.environ["EVCOCKPIT_CFGDIR"] = _D
 import evcockpit as ev  # noqa: E402
+import cockpit_quelle  # noqa: E402  (Quelltext von evcockpit.py samt cockpit_texte/cockpit_seiten)
 
 
 class Seite(unittest.TestCase):
@@ -21,7 +22,7 @@ class Seite(unittest.TestCase):
         h = next(v for k, v in vars(ev).items() if isinstance(v, str) and "id=statuszeile" in v)
         self.assertNotIn("cmd('find')", h)
         self.assertNotIn("p_find", h)
-        self.assertNotIn("_find_car", open(ev.__file__, encoding="utf-8").read())
+        self.assertNotIn("_find_car", cockpit_quelle.lesen())
         import sicherheit
         self.assertIn("find", sicherheit.NIE)
 

@@ -7,6 +7,7 @@ import unittest
 
 import evcockpit as ev
 import gemeinsame_daten as gd
+import cockpit_quelle  # noqa: E402  (Quelltext von evcockpit.py samt cockpit_texte/cockpit_seiten)
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 G = os.path.join(HIER, "gemeinsam")
@@ -63,7 +64,7 @@ class Format(unittest.TestCase):
         self.assertEqual(gd.datum_lang("2026-01-05T12:00:00Z"), "5. Jänner 2026")
 
     def test_kein_tofixed_fuer_anzeigen(self):
-        for name in ("evcockpit.py", "mein_auto_seite.py", "planer_ansicht.py"):
+        for name in ("evcockpit.py", "cockpit_texte.py", "cockpit_seiten.py", "mein_auto_seite.py", "planer_ansicht.py"):
             self.assertNotIn("toFixed(2).replace", open(os.path.join(HIER, name), encoding="utf-8").read(), name)
         self.assertIn("window.__Z=", ev.I18N_HEAD)
         self.assertIn("'de-AT'", ev.I18N_HEAD)
@@ -129,7 +130,7 @@ class Fahrzeuge(unittest.TestCase):
 class Farben(unittest.TestCase):
     def test_hauptseite_im_panoptes_look(self):
         f = gd.farben("dunkel")
-        quelle = open(os.path.join(HIER, "evcockpit.py"), encoding="utf-8").read()
+        quelle = cockpit_quelle.lesen()
         self.assertNotIn("#38bdf8", quelle.lower(), "Website-Blau entfernt")
         for rolle in ("hintergrund", "flaeche", "linie", "text", "text_leise", "hauptaktion", "auf_hauptaktion",
                       "info", "warnung", "fehler"):
@@ -138,13 +139,13 @@ class Farben(unittest.TestCase):
 
 class Glossar(unittest.TestCase):
     def test_produktname(self):
-        for name in ("evcockpit.py", "mein_auto_seite.py", "neu_look.py"):
+        for name in ("evcockpit.py", "cockpit_texte.py", "cockpit_seiten.py", "mein_auto_seite.py", "neu_look.py"):
             self.assertNotIn("Panoptes Cockpit", open(os.path.join(HIER, name), encoding="utf-8").read(), name)
 
     def test_umgestellte_begriffe(self):
         """Begriffe, die 1.26 umgestellt hat, kommen in sichtbaren Texten nicht mehr vor (Kommentare zaehlen nicht)."""
         verboten = ("Ladestand", "verriegelt", "Verriegelt", "Ladestation", "Klimaanlage")
-        for name in ("evcockpit.py", "mein_auto_seite.py", "planer_ansicht.py"):
+        for name in ("evcockpit.py", "cockpit_texte.py", "cockpit_seiten.py", "mein_auto_seite.py", "planer_ansicht.py"):
             for nr, z in enumerate(open(os.path.join(HIER, name), encoding="utf-8"), 1):
                 code = z.split(" # ")[0] if not z.lstrip().startswith(("#", "//", '"""')) else ""
                 code = re.sub(r"//[^'\"]*$", "", code)

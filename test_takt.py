@@ -5,6 +5,7 @@ import time
 import unittest
 
 import panoptes_source as ps
+import cockpit_quelle  # noqa: E402  (Quelltext von evcockpit.py samt cockpit_texte/cockpit_seiten)
 
 _D = tempfile.mkdtemp()
 _ALT = os.environ.get("EVCOCKPIT_CFGDIR")
@@ -74,7 +75,7 @@ class TestAkkuVomAuto(unittest.TestCase):
         self.assertNotIn("usable_kwh", ps.aus_uebersicht({"battery": {"socPct": 71, "usableKwh": 3}}))
 
     def test_quelltext_handeintrag_gewinnt(self):
-        q = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "evcockpit.py"), encoding="utf-8").read()
+        q = cockpit_quelle.lesen()
         self.assertIn('_CFG.get("battery_quelle") != "manuell"', q)
         self.assertIn('c["battery_quelle"] = "manuell"', q)
         self.assertIn("b.battery_kwh_hand=KWH_HAND;", q)
@@ -120,7 +121,7 @@ class TestAkkuGeschaetzt(unittest.TestCase):
         self.assertIn("doors_open", ev._STATE["fehlt"])
 
     def test_speichern_laesst_seite_nicht_leer(self):
-        q = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "evcockpit.py"), encoding="utf-8").read()
+        q = cockpit_quelle.lesen()
         i = q.index("gleiches_auto = c.get(\"vin\") == _CFG.get(\"vin\")")
         teil = q[i:i + 1500]
         self.assertIn("load_cache()", teil)                                 # letzte bekannte Werte statt leer

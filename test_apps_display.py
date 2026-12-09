@@ -11,6 +11,7 @@ import apps_display as ad
 import evcockpit as ev
 import neu_look
 import panoptes_source as ps
+import cockpit_quelle  # noqa: E402  (Quelltext von evcockpit.py samt cockpit_texte/cockpit_seiten)
 
 
 class FakePv:
@@ -339,14 +340,14 @@ class TestLeseZugang(unittest.TestCase):
         self.assertEqual(self.e._panoptes_obj().jwt, "jwt-neu")
 
     def test_handy_verbinden_nutzt_die_cockpit_kopplung(self):
-        src = open(os.path.join(os.path.dirname(__file__), "evcockpit.py"), encoding="utf-8").read()
+        src = cockpit_quelle.lesen()
         a = src.index('if u.path == "/handy/qr/anfrage":')
         b = src.index('if u.path == "/bruecke/einrichten":', a)
         self.assertEqual(src[a:b].count("pv = _panoptes_obj_kopplung()"), 2)
         self.assertNotIn("_panoptes_obj()", src[a:b])
 
     def test_seiten_und_endpunkte_sind_verdrahtet(self):
-        src = open(os.path.join(os.path.dirname(__file__), "evcockpit.py"), encoding="utf-8").read()
+        src = cockpit_quelle.lesen()
         for p in ('"/tacho"', '"/launcher"', '"/tacho/daten"', '"/launcher/daten"', '"/tacho/waehlen"', '"/launcher/speichern"', '"/launcher/oeffnen"'):
             self.assertIn(p, src)
         self.assertEqual(self.e._I18N["Launcher einrichten"], "Set up launcher")
