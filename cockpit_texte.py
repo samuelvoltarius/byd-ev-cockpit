@@ -86,6 +86,35 @@ _I18N.update({    # 1.25.2: Rundgang 08.12. (Zugang, Einrichtung, Startseite)
     "Bitte die Adresse des Autos eintragen (z. B. 192.168.1.50 oder 100.x.x.x)":
         "Please enter the car's address (e.g. 192.168.1.50 or 100.x.x.x)",
 })
+_I18N.update({    # 1.29: Wallbox-Einrichtung vom Auto uebernehmen
+    "Im Auto ist schon eine Wallbox eingerichtet.": "A wallbox is already set up in the car.",
+    "Zum Übernehmen:": "To take it over:",
+    "Im Auto unter Wallbox → Weitergeben erlauben": "In the car under Wallbox → allow sharing",
+    "Erneut prüfen": "Check again",
+    "Im Auto ist eine Wallbox eingerichtet. Ins Cockpit übernehmen?": "A wallbox is set up in the car. Take it over into the Cockpit?",
+    "Schlüssel dabei": "key included",
+    "Ersetzt die Wallbox-Einrichtung im Cockpit. Freigaben zum Steuern werden dabei zurückgesetzt.":
+        "Replaces the wallbox setup in the Cockpit. Control permissions are reset.",
+    "Vom Auto übernehmen": "Take over from the car",
+    "Nicht jetzt": "Not now",
+    "Die bisherige Wallbox-Einrichtung im Cockpit wird ersetzt. Freigaben zum Steuern werden zurückgesetzt. Fortfahren?":
+        "The current wallbox setup in the Cockpit will be replaced. Control permissions are reset. Continue?",
+    "Übernehme …": "Taking over …",
+    "Vom Auto übernommen. Steuern ist noch aus – dafür „Steuern erlauben“ an der Wallbox-Karte.":
+        "Taken over from the car. Control is still off – use “Allow control” on the wallbox card.",
+    "Braucht Panoptes ab 0.1.43.41": "Needs Panoptes 0.1.43.41 or later",
+    "Diese Kopplung darf die Wallbox-Einrichtung nicht lesen. Bitte das Cockpit neu mit dem Auto koppeln.":
+        "This pairing may not read the wallbox setup. Please pair the Cockpit with the car again.",
+    "Panoptes erlaubt das gerade nicht": "Panoptes does not allow this right now",
+    "Das Auto ist gerade nicht erreichbar": "The car is not reachable right now",
+    "Unerwartete Antwort vom Auto": "Unexpected answer from the car",
+    "Im Auto läuft die Wallbox über die Tuya-Cloud. Das Cockpit spricht Tuya nur im Heimnetz an.":
+        "In the car the wallbox runs via the Tuya cloud. The Cockpit only talks to Tuya in the home network.",
+    "Diese Einrichtung (z. B. evcc) übernimmt das Cockpit nicht als Wallbox-Quelle.":
+        "The Cockpit does not take over this setup (e.g. evcc) as a wallbox source.",
+    "Bitte das Ersetzen bestätigen": "Please confirm the replacement",
+    "Nicht mit dem Auto gekoppelt": "Not paired with the car",
+})
 for _k in [k for k in _I18N if k.startswith("(oft in bar: 2,5 bar = 250 kPa).")]:    # Reifendruck jetzt in bar
     _I18N[_k.replace("(oft in bar: 2,5 bar = 250 kPa).", "(in bar, z. B. 2,5).", 1)] = _I18N[_k].replace("(often in bar: 2.5 bar = 250 kPa).", "(in bar, e.g. 2.5).", 1)
 for _k, _v in textschluessel.fuer_i18n().items():       # 1.28: Textschluessel tragen ihr Paar auch hier ein (alte Stellen bleiben uebersetzt)

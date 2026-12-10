@@ -506,11 +506,21 @@ CODE = re.compile(r"[a-z][a-z0-9_]{0,47}\Z")
 ROLLEN = ("schalter", "strom", "status", "leistung")
 
 
-def tabelle_laden(pfad=TABELLE):
-    try:
-        return json.loads(Path(pfad).read_text("utf-8"))
-    except Exception:
-        return {"modelle": []}
+CACHE = None   # 1.29: Modellliste vom Auto (GET /api/wallbox/modelle), wenn sie von der mitgelieferten abweicht
+
+
+def tabelle_laden(pfad=None):
+    """Ohne pfad: zuerst die Liste vom Auto (CACHE), sonst die mitgelieferte static/-Liste als Rueckfall."""
+    for p in ([pfad] if pfad else [CACHE, TABELLE]):
+        if not p:
+            continue
+        try:
+            t = json.loads(Path(p).read_text("utf-8"))
+        except Exception:
+            continue
+        if isinstance(t, dict) and isinstance(t.get("modelle"), list):
+            return t
+    return {"modelle": []}
 
 
 def pruefe_tuya_zuordnung(z):

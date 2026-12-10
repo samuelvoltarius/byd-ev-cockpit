@@ -2390,6 +2390,72 @@ def _wb_einstellungen_lesen():
             "modelle": [{"id": m.get("id"), "name": m.get("name")} for m in wq.tabelle_laden().get("modelle") or []]}
 
 
+# 1.29: Wallbox-Einrichtung vom Auto uebernehmen (Panoptes ab 0.1.43.41, wallbox_vom_auto.py). Nie still, Schluessel nie im
+# Browser oder Log. Nur ueber die Cockpit-Kopplung (Art cockpit) - die Handy-Kopplung darf die Einrichtung nicht lesen.
+_WB_VOM_AUTO = {"d": None, "bis": 0.0}          # Angebot OHNE Schluessel, 10 min im Speicher
+
+
+def _wb_modelle_cache():
+    return CFG_DIR / "wallbox-tuya-modelle.json"
+
+
+def _wb_vom_auto_angebot(pv, frisch=False):
+    import wallbox_vom_auto as wva
+    if pv is None:
+        return {"ok": True, "gekoppelt": False}
+    if not frisch and _WB_VOM_AUTO["d"] is not None and time.time() < _WB_VOM_AUTO["bis"]:
+        return _WB_VOM_AUTO["d"]
+    try:
+        r = wva.angebot(wva.einrichtung(pv), _wb_cfg(), _wb_tuya_keys(), _wb_fingerabdruck, _CFG.get("wallbox_vom_auto_weg") or "")
+    except wva.Abholfehler as e:
+        r = {"ok": False, "gekoppelt": True, "grund": e.code}
+    r["uebernommen"] = (_CFG.get("wallbox_vom_auto") or {}).get("zeit")
+    _WB_VOM_AUTO.update(d=r, bis=time.time() + 600)
+    return r
+
+
+def _wb_vom_auto_post(pv, b):
+    """-> (HTTP-Status, Antwort). aktion "uebernehmen" (ueberschreiben=True fuer eine andere vorhandene Einrichtung) | "spaeter"."""
+    import wallbox_quellen as wq
+    import wallbox_vom_auto as wva
+    if pv is None:
+        return 400, {"ok": False, "grund": "nicht_gekoppelt"}
+    aktion = str(b.get("aktion") or "")
+    if aktion not in ("uebernehmen", "spaeter"):
+        return 400, {"ok": False, "grund": "einstellung_ungueltig"}
+    _WB_VOM_AUTO.update(d=None, bis=0.0)
+    try:
+        d = wva.einrichtung(pv)                                   # frisch: nie ein zwischengespeicherter Schluessel
+    except wva.Abholfehler as e:
+        return 200, {"ok": False, "grund": e.code}
+    a = wva.angebot(d, _wb_cfg(), _wb_tuya_keys(), _wb_fingerabdruck, _CFG.get("wallbox_vom_auto_weg") or "")
+    if not a.get("moeglich"):
+        return 200, dict(a, ok=False)
+    if aktion == "spaeter":
+        _CFG["wallbox_vom_auto_weg"] = a["kennung"]
+        save_cfg(_CFG)
+        return 200, {"ok": True}
+    if a.get("ueberschreibt") and b.get("ueberschreiben") is not True:
+        return 409, {"ok": False, "grund": "ueberschreiben_bestaetigen", "alt_quelle": a.get("alt_quelle")}
+    if a["quelle"] == "tuya":
+        wq.CACHE = _wb_modelle_cache()
+        wva.modelle_abgleichen(pv, cache=wq.CACHE)               # eine Liste: die im Auto; Fehler hier sind nicht fatal
+    k = wva.koerper(d)
+    del d
+    try:
+        _wb_einstellungen_speichern(k)                            # dieselbe Pruefung wie beim Eintippen; Geheimnis -> geheim.py
+    except wq.WallboxFehler as e:
+        return 200, {"ok": False, "grund": e.code}
+    finally:
+        k = None
+    _CFG["wallbox_vom_auto"] = {"zeit": int(time.time()), "quelle": a["quelle"]}
+    _CFG.pop("wallbox_vom_auto_weg", None)
+    _CFG["wallbox_hinweis_weg"] = True
+    save_cfg(_CFG)
+    _STATE.pop("wallbox_hinweis", None)
+    return 200, {"ok": True, "quelle": a["quelle"]}
+
+
 def _ha_power_entities(url, token):
     """Fuer den Auswahl-Dialog: alle Sensoren, die nach Leistung aussehen.
     Filter wie HA selbst: device_class=power ODER Einheit W/kW."""
@@ -3126,6 +3192,13 @@ class H(BaseHTTPRequestHandler):
                 self._send(json.dumps({"ok": False, "error": "Suche fehlgeschlagen (%s)" % type(e).__name__}), "application/json")
         elif p == "/wallbox/einstellungen":
             self._send(json.dumps(_wb_einstellungen_lesen()), "application/json")
+        elif p == "/wallbox/vom-auto":
+            # 1.29: Einrichtung aus dem Auto anbieten (nur Anzeige, nie der Schluessel)
+            try:
+                frisch = "neu=1" in (urllib.parse.urlparse(self.path).query or "")
+                self._send(json.dumps(_wb_vom_auto_angebot(_panoptes_obj_kopplung(), frisch)), "application/json")
+            except Exception as e:
+                self._send(json.dumps({"ok": False, "gekoppelt": True, "grund": "nicht_erreichbar"}), "application/json")
         elif p == "/panoptes/update":
             try:
                 self._send(json.dumps(_update_status()), "application/json")
@@ -3401,6 +3474,14 @@ class H(BaseHTTPRequestHandler):
             r["tuya_in_ha"] = ha.get("tuya_in_ha")
             r["ha_wallboxen"] = len(ha.get("geraete") or [])
             return self._send(json.dumps(dict(r, ok=True)), "application/json")
+        if u.path == "/wallbox/vom-auto":
+            # 1.29: nur auf Klick; eine andere vorhandene Einrichtung nur nach zweiter Bestaetigung (409). Nichts davon ins Log.
+            try:
+                b = json.loads(raw or "{}")
+                st, r = _wb_vom_auto_post(_panoptes_obj_kopplung(), b if isinstance(b, dict) else {})
+            except Exception as e:
+                st, r = 200, {"ok": False, "grund": "nicht_erreichbar"}
+            return self._send(json.dumps(r), "application/json", st)
         if u.path == "/wallbox/hinweis-weg":
             _CFG["wallbox_hinweis_weg"] = True
             save_cfg(_CFG)
@@ -4322,6 +4403,9 @@ def main():
     threading.Thread(target=_poller, daemon=True).start()
     threading.Thread(target=ping_optin, daemon=True).start()   # tut nichts ohne Einwilligung
     threading.Thread(target=_price_loop, daemon=True).start()  # tut nichts ohne Haekchen
+    import wallbox_quellen as _wq
+    if _wb_modelle_cache().exists():
+        _wq.CACHE = _wb_modelle_cache()                     # 1.29: Modellliste vom Auto, sonst die mitgelieferte
     threading.Thread(target=_wb_hinweis_pruefen, daemon=True).start()   # einmal: Wallbox in HA zu sehen? nur lesend
     threading.Thread(target=_sentry_loop, daemon=True).start() # tut nichts ohne Haekchen
     threading.Thread(target=_charger_loop, daemon=True).start()# tut nichts ohne Haekchen
