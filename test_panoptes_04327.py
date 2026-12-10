@@ -302,7 +302,7 @@ class BildVor3D(unittest.TestCase):
     def test_einstellung_standard_aus(self):
         self.assertIn("id=bild3d", ev.WIZARD)
         self.assertIn("b.bild_3d=document.getElementById('bild3d').checked", ev.WIZARD)
-        self.assertEqual(ev.VERSION, "1.28.0")                 # Pin: bei jedem Release mitziehen
+        self.assertEqual(ev.VERSION, "1.29.0")                 # Pin: bei jedem Release mitziehen
 
     def test_data_liest_einwilligung_nicht_als_vorzug(self):
         gesichert = dict(ev._CFG)
