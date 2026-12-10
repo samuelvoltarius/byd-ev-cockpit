@@ -87,8 +87,6 @@ _I18N.update({    # 1.25.2: Rundgang 08.12. (Zugang, Einrichtung, Startseite)
         "Please enter the car's address (e.g. 192.168.1.50 or 100.x.x.x)",
 })
 _I18N.update({    # 1.29: Wallbox-Einrichtung vom Auto uebernehmen
-    "Im Auto ist schon eine Wallbox eingerichtet.": "A wallbox is already set up in the car.",
-    "Zum Übernehmen:": "To take it over:",
     "Im Auto unter Wallbox → Weitergeben erlauben": "In the car under Wallbox → allow sharing",
     "Erneut prüfen": "Check again",
     "Im Auto ist eine Wallbox eingerichtet. Ins Cockpit übernehmen?": "A wallbox is set up in the car. Take it over into the Cockpit?",
@@ -114,6 +112,9 @@ _I18N.update({    # 1.29: Wallbox-Einrichtung vom Auto uebernehmen
         "The Cockpit does not take over this setup (e.g. evcc) as a wallbox source.",
     "Bitte das Ersetzen bestätigen": "Please confirm the replacement",
     "Nicht mit dem Auto gekoppelt": "Not paired with the car",
+    "Der Schlüssel der Wallbox fehlt noch. Zum Weitergeben:": "The wallbox key is still missing. To share it:",
+    "Die Wallbox-Übernahme braucht die Cockpit-Kopplung. Dieses Cockpit ist nur über die Handy-Kopplung mit dem Auto verbunden.":
+        "Taking over the wallbox needs the Cockpit pairing. This Cockpit is only connected to the car via the phone pairing.",
 })
 for _k in [k for k in _I18N if k.startswith("(oft in bar: 2,5 bar = 250 kPa).")]:    # Reifendruck jetzt in bar
     _I18N[_k.replace("(oft in bar: 2,5 bar = 250 kPa).", "(in bar, z. B. 2,5).", 1)] = _I18N[_k].replace("(often in bar: 2.5 bar = 250 kPa).", "(in bar, e.g. 2.5).", 1)

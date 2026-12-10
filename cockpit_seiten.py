@@ -2730,24 +2730,27 @@ ENERGY_PANEL = r'''<style>
   zugriff:'Panoptes erlaubt das gerade nicht',nicht_erreichbar:'Das Auto ist gerade nicht erreichbar',vertrag:'Unerwartete Antwort vom Auto',
   tuya_cloud:'Im Auto läuft die Wallbox über die Tuya-Cloud. Das Cockpit spricht Tuya nur im Heimnetz an.',
   quelle_nicht_uebernehmbar:'Diese Einrichtung (z. B. evcc) übernimmt das Cockpit nicht als Wallbox-Quelle.',
-  ueberschreiben_bestaetigen:'Bitte das Ersetzen bestätigen',nicht_gekoppelt:'Nicht mit dem Auto gekoppelt'};
+  ueberschreiben_bestaetigen:'Bitte das Ersetzen bestätigen',nicht_gekoppelt:'Nicht mit dem Auto gekoppelt',
+  keine_cockpit_kopplung:'Die Wallbox-Übernahme braucht die Cockpit-Kopplung. Dieses Cockpit ist nur über die Handy-Kopplung mit dem Auto verbunden.'};
  const vaFe=c=>__T(VA_FEHLER[c]||FEHLER[c]||c||'Fehler');
  const VA_ERSETZEN='Die bisherige Wallbox-Einrichtung im Cockpit wird ersetzt. Freigaben zum Steuern werden zurückgesetzt. Fortfahren?';
  async function vomAuto(neu){const z=el('wb-vomauto');let d;
   try{d=await (await fetch('/wallbox/vom-auto'+(neu?'?neu=1':''),{cache:'no-store'})).json();}catch(e){z.style.display='none';return;}
-  if(!d||!d.gekoppelt||d.grund==='im_auto_nicht_eingerichtet'||d.grund==='zu_alt'||(d.moeglich&&(d.gleich||d.spaeter))){z.style.display='none';return;}
+  if(!d||!d.gekoppelt||d.grund==='im_auto_nicht_eingerichtet'||d.grund==='zu_alt'||(d.moeglich&&(d.spaeter||(d.gleich&&!d.hinweis)))){z.style.display='none';return;}
   z.style.display='';
-  if(d.grund==='nicht_freigegeben'){
-   z.innerHTML='<div>🚗 '+esc(__T('Im Auto ist schon eine Wallbox eingerichtet.'))+' '+esc(__T('Zum Übernehmen:'))+' <b>'+esc(__T(d.hinweis||'Im Auto unter Wallbox → Weitergeben erlauben'))+'</b></div>'+
-    '<button type="button" class="wb-zweit" id="wb-va-neu">'+esc(__T('Erneut prüfen'))+'</button>';
-   el('wb-va-neu').addEventListener('click',()=>vomAuto(true));return;}
+  if(d.grund==='keine_cockpit_kopplung'){z.innerHTML='<div>ℹ️ '+esc(vaFe(d.grund))+'</div>';return;}
   if(!d.moeglich){z.innerHTML='<div>⚠️ '+esc(vaFe(d.grund))+'</div>';return;}
+  // Panoptes gibt den Tuya-Schluessel (noch) nicht weiter: Hinweis - die Box selbst ist schon uebernommen bzw. uebernehmbar
+  const hw=d.hinweis?'<div>🔑 '+esc(__T('Der Schlüssel der Wallbox fehlt noch. Zum Weitergeben:'))+' <b>'+esc(__T(d.hinweis||'Im Auto unter Wallbox → Weitergeben erlauben'))+'</b></div>'+
+   '<button type="button" class="wb-zweit" id="wb-va-neu">'+esc(__T('Erneut prüfen'))+'</button>':'';
+  if(d.gleich){z.innerHTML=hw;el('wb-va-neu').addEventListener('click',()=>vomAuto(true));return;}
   const was=d.quelle==='tuya'?(d.geraete||[]).map(g=>'<b>'+esc(g.titel||'Wallbox')+'</b> · Tuya · '+esc(g.ip)+(g.modell?' · '+esc(g.modell):'')+(g.schluessel?' · 🔑 '+esc(__T('Schlüssel dabei')):'')).join('<br>')
    :'<b>Home Assistant</b> · '+esc(d.ha.url)+((d.ha.ladepunkte||[]).length?' · '+esc(d.ha.ladepunkte.join(', ')):'');
   z.innerHTML='<div>🚗 '+esc(__T('Im Auto ist eine Wallbox eingerichtet. Ins Cockpit übernehmen?'))+'</div><div class="wb-hinweis">'+was+'</div>'+
    (d.ueberschreibt?'<div>⚠️ '+esc(__T('Ersetzt die Wallbox-Einrichtung im Cockpit. Freigaben zum Steuern werden dabei zurückgesetzt.'))+'</div>':'')+
    '<div><button type="button" id="wb-va-ok">'+esc(__T('Vom Auto übernehmen'))+'</button> <button type="button" class="wb-zweit" id="wb-va-nein">'+esc(__T('Nicht jetzt'))+'</button></div>'+
-   '<div id="wb-va-msg" class="wb-hinweis"></div>';
+   hw+'<div id="wb-va-msg" class="wb-hinweis"></div>';
+  if(hw)el('wb-va-neu').addEventListener('click',()=>vomAuto(true));
   el('wb-va-ok').addEventListener('click',()=>vaUebernehmen(d));
   el('wb-va-nein').addEventListener('click',async()=>{try{await fetch('/wallbox/vom-auto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({aktion:'spaeter'})});}catch(e){}z.style.display='none';});}
  async function vaUebernehmen(d){const m=el('wb-va-msg'),o=x=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)});

@@ -3,8 +3,12 @@
 Die Wallbox wird einmal im Auto eingerichtet. Das Cockpit liest ueber seine Kopplung (Art cockpit):
   GET /api/wallbox/einrichtung -> {ok, vertrag, quelle, eingerichtet, schluesselGeteilt, evcc?, ha?, tuya?, modelle}
   GET /api/wallbox/modelle     -> {ok, tuya, tuyaSha256, modbus, modbusSha256}
-Den Schalter "teilen" (POST /api/wallbox/teilen) stellt nur der Besitzer im Auto um; ab Werk ist er aus. Nur wenn er an
-ist (schluesselGeteilt), bietet das Cockpit die Uebernahme an - sonst nur den Hinweis HINWEIS_FREIGABE.
+Den Schalter "teilen" (POST /api/wallbox/teilen) stellt nur der Besitzer im Auto um; ab Werk ist er aus. Das Cockpit
+verlangt keine eigene Freigabe, es richtet sich nach der Antwort (Panoptes 0.1.43.41, WallboxEinrichtung.ausfuhr):
+- Jede gelieferte Einrichtung (Tuya oder HA) darf angeboten werden. HA kommt auch bei Schalter aus vollstaendig
+  (url + ladepunkte, es gibt dort kein Geheimnis).
+- "Nicht freigegeben" meldet Panoptes nur indirekt: schluesselGeteilt=false und ein Geraet mit localKeyGesetzt=true,
+  aber ohne localKey. Dann zeigt das Cockpit den Hinweis HINWEIS_FREIGABE (die Uebernahme ohne Schluessel bleibt moeglich).
 
 Regeln:
 - Nie still: uebernommen wird nur auf Klick, eine vorhandene andere Einrichtung nur nach zweiter Bestaetigung.
@@ -127,10 +131,8 @@ def angebot(d, alt_cfg, alt_keys, fingerabdruck, weg=""):
     if q not in QUELLEN:
         out["grund"] = "quelle_nicht_uebernehmbar"          # evcc/direkt/kette: fuehrt das Cockpit nicht als Wallbox-Quelle
         return out
-    if not freigegeben:
-        out["grund"], out["hinweis"] = "nicht_freigegeben", HINWEIS_FREIGABE
-        return out
     k = koerper(d)
+    zurueck = []                                            # Schluessel im Auto gesetzt, aber nicht weitergegeben
     if q == "tuya":
         t = d.get("tuya") if isinstance(d.get("tuya"), dict) else {}
         if (t.get("zugang") or "lan") != "lan":
@@ -139,6 +141,11 @@ def angebot(d, alt_cfg, alt_keys, fingerabdruck, weg=""):
         if not k["tuya"]["geraete"]:
             out["grund"] = "im_auto_nicht_eingerichtet"
             return out
+        roh = [g for g in (t.get("geraete") or [])[:4] if isinstance(g, dict)]
+        zurueck = [_text(g.get("schluessel"), 32) for g in roh
+                   if g.get("localKeyGesetzt") is True and not (isinstance(g.get("localKey"), str) and g.get("localKey"))]
+        if freigegeben:
+            zurueck = []
         out["geraete"] = [{"titel": g["titel"], "geraeteId": g["geraeteId"], "ip": g["ip"], "version": g["version"],
                            "modell": g["modell"], "schluessel": "localKey" in g} for g in k["tuya"]["geraete"]]
     else:
@@ -150,6 +157,9 @@ def angebot(d, alt_cfg, alt_keys, fingerabdruck, weg=""):
     gleich = bool(fp_alt) and fp_neu == fp_alt
     if gleich and q == "tuya":                              # gleiche Box, aber hier fehlt noch ein Schluessel, das Auto hat ihn
         gleich = all(alt_keys.get(g["schluessel"]) or "localKey" not in g for g in k["tuya"]["geraete"])
+    fehlt = [s for s in zurueck if not alt_keys.get(s)] if gleich else zurueck
+    if fehlt:
+        out["hinweis"] = HINWEIS_FREIGABE                   # Panoptes gibt den Schluessel (noch) nicht weiter
     out.update(moeglich=True, gleich=gleich, ueberschreibt=bool((alt_cfg or {}).get("quelle")) and fp_neu != fp_alt,
                spaeter=bool(weg) and weg == fp_neu, kennung=fp_neu)
     return out

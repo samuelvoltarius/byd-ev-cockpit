@@ -71,12 +71,24 @@ class Modul(unittest.TestCase):
     def fp(self, k):
         return ev._wb_fingerabdruck(k)
 
-    def test_ohne_freigabe_nur_der_hinweis(self):
+    def test_tuya_ohne_freigabe_angebot_mit_hinweis(self):
+        # Panoptes bei Schalter aus: Geraet vollstaendig, localKeyGesetzt=true, aber kein localKey, schluesselGeteilt=false
         a = wva.angebot(tuya_antwort(geteilt=False), {"quelle": None}, {}, self.fp)
-        self.assertFalse(a["moeglich"])
-        self.assertEqual(a["grund"], "nicht_freigegeben")
+        self.assertTrue(a["moeglich"])
+        self.assertIsNone(a["grund"])
         self.assertEqual(a["hinweis"], "Im Auto unter Wallbox → Weitergeben erlauben")
-        self.assertNotIn("geraete", a)
+        self.assertFalse(a["geraete"][0]["schluessel"])
+
+    def test_tuya_ohne_schluessel_im_auto_kein_hinweis(self):
+        d = tuya_antwort(geteilt=False)
+        d["tuya"]["geraete"][0]["localKeyGesetzt"] = False                       # im Auto gar kein Schluessel: nichts zurueckgehalten
+        self.assertIsNone(wva.angebot(d, {"quelle": None}, {}, self.fp)["hinweis"])
+
+    def test_ha_ohne_freigabe_wird_angeboten(self):
+        # Panoptes bei Quelle HA und Schalter aus: 200, ha.url + ha.ladepunkte vollstaendig, schluesselGeteilt=false
+        a = wva.angebot(ha_antwort(geteilt=False), {"quelle": None}, {}, self.fp)
+        self.assertEqual((a["moeglich"], a["grund"], a["hinweis"], a["freigegeben"]), (True, None, None, False))
+        self.assertEqual(a["ha"], {"url": "http://192.168.1.10:8123", "ladepunkte": ["Wallbox"]})
 
     def test_angebot_traegt_nie_den_schluessel(self):
         a = wva.angebot(tuya_antwort(), {"quelle": None}, {}, self.fp)
@@ -174,12 +186,43 @@ class Uebernahme(unittest.TestCase):
         self.assertNotIn(SCHLUESSEL, json.dumps(ev._wb_einstellungen_lesen()))
         self.assertTrue(ev._wb_vom_auto_angebot(pv, True)["gleich"])           # danach nicht noch einmal anbieten
 
-    def test_ohne_freigabe_aendert_nichts(self):
-        st, r = self.uebernehmen(FalschesPanoptes(tuya_antwort(geteilt=False)))
-        self.assertFalse(r["ok"])
-        self.assertEqual(r["grund"], "nicht_freigegeben")
-        self.assertEqual(r["hinweis"], "Im Auto unter Wallbox → Weitergeben erlauben")
-        self.assertEqual((ev._CFG, self.gespeichert), ({}, []))
+    def test_tuya_ohne_freigabe_ohne_schluessel_uebernommen_hinweis_bleibt(self):
+        pv = FalschesPanoptes(tuya_antwort(geteilt=False))
+        self.assertEqual(ev._CFG, {})                                           # nur Anzeigen aendert nichts
+        st, r = self.uebernehmen(pv)
+        self.assertTrue(r["ok"])
+        self.assertEqual(ev._CFG["wallbox"]["tuya"]["geraete"][0]["geraeteId"], "bf9988776655443322")
+        self.assertEqual(ev._CFG["wallbox_tuya_keys"], "")                      # kein Schluessel vom Auto
+        a = ev._wb_vom_auto_angebot(pv, True)
+        self.assertTrue(a["gleich"])
+        self.assertEqual(a["hinweis"], "Im Auto unter Wallbox → Weitergeben erlauben")   # Hinweis bleibt, bis der Schluessel da ist
+        pv.antworten[wva.PFAD_EINRICHTUNG] = tuya_antwort()                     # Besitzer erlaubt das Weitergeben
+        a = ev._wb_vom_auto_angebot(pv, True)
+        self.assertEqual((a["gleich"], a["hinweis"]), (False, None))
+        self.uebernehmen(pv)
+        self.assertEqual(json.loads(ev._CFG["wallbox_tuya_keys"]), {"garage": SCHLUESSEL})
+
+    def test_ha_ohne_freigabe_uebernommen(self):
+        st, r = self.uebernehmen(FalschesPanoptes(ha_antwort(geteilt=False)))
+        self.assertEqual((st, r["ok"], r["quelle"]), (200, True, "ha"))
+        self.assertEqual(ev._CFG["wallbox"]["ha"]["url"], "http://192.168.1.10:8123")
+        self.assertEqual(ev._CFG["wallbox_ha_token"], "")
+
+    def test_nur_handy_kopplung_kurzer_hinweis(self):
+        pv = FalschesPanoptes(tuya_antwort())
+        ev._CFG.update(panoptes=True, panoptes_url="http://192.168.1.5:8180", panoptes_jwt="j.w.t", panoptes_handy_jwt="j.w.t")
+        a = ev._wb_vom_auto_angebot(pv, True)
+        self.assertEqual((a["gekoppelt"], a["moeglich"], a["grund"]), (True, False, "keine_cockpit_kopplung"))
+        self.assertEqual(pv.abrufe, [])                                         # gar nicht erst beim Auto gefragt
+        self.assertEqual(ev._wb_vom_auto_post(pv, {"aktion": "uebernehmen"})[1]["grund"], "keine_cockpit_kopplung")
+        self.assertNotIn("wallbox", ev._CFG)
+        ev._CFG["panoptes_jwt"] = "c.o.ckpit"                                    # eigene Cockpit-Kopplung dazu: wieder normal
+        self.assertTrue(ev._wb_vom_auto_angebot(pv, True)["moeglich"])
+
+    def test_panoptes_403_falsche_art_gleicher_hinweis(self):
+        pv = FalschesPanoptes({"ok": False, "grund": "nur_cockpit_oder_ha", "_status": 403})
+        self.assertEqual(ev._wb_vom_auto_angebot(pv, True)["grund"], "keine_cockpit_kopplung")
+        self.assertEqual(ev._wb_vom_auto_post(pv, {"aktion": "uebernehmen"})[1]["grund"], "keine_cockpit_kopplung")
 
     def test_nie_still_ueberschreiben(self):
         ev._CFG.update(wallbox={"quelle": "tuya", "tuya": {"geraete": [{"schluessel": "wallbox", "titel": "Alt", "geraeteId": "aaaaaa111111",
@@ -302,6 +345,7 @@ class Seite(unittest.TestCase):
         self.assertIn("'Im Auto unter Wallbox → Weitergeben erlauben'", s)
         self.assertIn("aktion:'uebernehmen'", s)
         self.assertIn("confirm(__T(VA_ERSETZEN))", s)
+        self.assertIn("keine_cockpit_kopplung:'Die Wallbox-Übernahme braucht die Cockpit-Kopplung.", s)
         self.assertNotIn("localKey", s[s.index("async function vomAuto"):s.index("laden();vomAuto(false)")])
         self.assertEqual(ev._I18N["Im Auto unter Wallbox → Weitergeben erlauben"], "In the car under Wallbox → allow sharing")
 

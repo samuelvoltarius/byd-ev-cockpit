@@ -2399,8 +2399,20 @@ def _wb_modelle_cache():
     return CFG_DIR / "wallbox-tuya-modelle.json"
 
 
+def _wb_nur_handy():
+    """Nur die Handy-Kopplung (Art handy, z. B. erstes Koppeln ueber die Bruecke): Panoptes gibt die Wallbox-Einrichtung
+    nur an die Cockpit-Kopplung (Art cockpit) heraus."""
+    h = _CFG.get("panoptes_handy_jwt")
+    return bool(_CFG.get("panoptes") and h) and (_CFG.get("panoptes_jwt") == h or not (_CFG.get("panoptes_jwt") or _CFG.get("panoptes_code")))
+
+
+_WB_NUR_HANDY = {"ok": True, "gekoppelt": True, "moeglich": False, "grund": "keine_cockpit_kopplung"}
+
+
 def _wb_vom_auto_angebot(pv, frisch=False):
     import wallbox_vom_auto as wva
+    if _wb_nur_handy():
+        return dict(_WB_NUR_HANDY)
     if pv is None:
         return {"ok": True, "gekoppelt": False}
     if not frisch and _WB_VOM_AUTO["d"] is not None and time.time() < _WB_VOM_AUTO["bis"]:
@@ -2408,7 +2420,7 @@ def _wb_vom_auto_angebot(pv, frisch=False):
     try:
         r = wva.angebot(wva.einrichtung(pv), _wb_cfg(), _wb_tuya_keys(), _wb_fingerabdruck, _CFG.get("wallbox_vom_auto_weg") or "")
     except wva.Abholfehler as e:
-        r = {"ok": False, "gekoppelt": True, "grund": e.code}
+        r = dict(_WB_NUR_HANDY) if e.code == "nur_cockpit" else {"ok": False, "gekoppelt": True, "grund": e.code}
     r["uebernommen"] = (_CFG.get("wallbox_vom_auto") or {}).get("zeit")
     _WB_VOM_AUTO.update(d=r, bis=time.time() + 600)
     return r
@@ -2418,6 +2430,8 @@ def _wb_vom_auto_post(pv, b):
     """-> (HTTP-Status, Antwort). aktion "uebernehmen" (ueberschreiben=True fuer eine andere vorhandene Einrichtung) | "spaeter"."""
     import wallbox_quellen as wq
     import wallbox_vom_auto as wva
+    if _wb_nur_handy():
+        return 200, dict(_WB_NUR_HANDY, ok=False)
     if pv is None:
         return 400, {"ok": False, "grund": "nicht_gekoppelt"}
     aktion = str(b.get("aktion") or "")
@@ -2427,7 +2441,7 @@ def _wb_vom_auto_post(pv, b):
     try:
         d = wva.einrichtung(pv)                                   # frisch: nie ein zwischengespeicherter Schluessel
     except wva.Abholfehler as e:
-        return 200, {"ok": False, "grund": e.code}
+        return 200, (dict(_WB_NUR_HANDY, ok=False) if e.code == "nur_cockpit" else {"ok": False, "grund": e.code})
     a = wva.angebot(d, _wb_cfg(), _wb_tuya_keys(), _wb_fingerabdruck, _CFG.get("wallbox_vom_auto_weg") or "")
     if not a.get("moeglich"):
         return 200, dict(a, ok=False)
