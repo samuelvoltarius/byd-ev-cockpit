@@ -4,8 +4,9 @@ keine Kartenkacheln geladen werden (auch nicht von OpenStreetMap) und dass ein W
 import os
 import re
 import unittest
+import cockpit_quelle  # noqa: E402  (Quelltext von evcockpit.py samt cockpit_texte/cockpit_seiten)
 
-QUELLE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "evcockpit.py"), encoding="utf-8").read()
+QUELLE = cockpit_quelle.lesen()
 
 # Haekchen, hinter denen Daten das Geraet verlassen
 EINWILLIGUNGEN = ("count", "upd", "price", "chargers", "planer", "planerfahrten", "modell3d", "lan")

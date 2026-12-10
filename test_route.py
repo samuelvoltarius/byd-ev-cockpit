@@ -3,6 +3,7 @@ import os
 import unittest
 
 import route_planer as rp
+import cockpit_quelle  # noqa: E402  (Quelltext von evcockpit.py samt cockpit_texte/cockpit_seiten)
 
 PLAN = {"route": {"km": 199.4, "minuten": 128, "geometrie": [[48.2, 16.36], [47.6, 15.8], [47.07, 15.43]]},
         "fahrzeug": {"name": "BYD Dolphin Surf"}, "soc_start": 71, "soc_ankunft": 22.4, "modus": "kompromiss",
@@ -73,7 +74,7 @@ class TestRoute(unittest.TestCase):
         q = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "route_planer.py"), encoding="utf-8").read()
         self.assertNotIn("?start", q)
         self.assertNotIn("?ziel", q)
-        e = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "evcockpit.py"), encoding="utf-8").read()
+        e = cockpit_quelle.lesen()
         self.assertIn("Start und Ziel gehen nur beim Klick auf „Route berechnen“", e)
         self.assertIn("Am Fahrzeug wird nichts ausgelöst", e)
 
@@ -104,7 +105,7 @@ class TestRoute(unittest.TestCase):
         self.assertIn("startet gerade neu", rp.grund(RuntimeError("Planer antwortet 503")))
         self.assertIn("Fehler 500", rp.grund(RuntimeError("Planer antwortet 500")))
         self.assertIn("Internet", rp.grund(urllib.error.URLError(ConnectionRefusedError())))
-        e = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "evcockpit.py"), encoding="utf-8").read()
+        e = cockpit_quelle.lesen()
         self.assertNotIn('fehler="Planer nicht erreichbar', e)              # Fehler werden nicht mehr zwischengespeichert
 
     def test_vertrag_10_ladenetze_und_oeffnung(self):

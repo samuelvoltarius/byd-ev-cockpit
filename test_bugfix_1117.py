@@ -2,6 +2,7 @@
 import os
 import tempfile
 import unittest
+import cockpit_quelle  # noqa: E402  (Quelltext von evcockpit.py samt cockpit_texte/cockpit_seiten)
 
 _alt = os.environ.get("EVCOCKPIT_CFGDIR")
 os.environ["EVCOCKPIT_CFGDIR"] = tempfile.mkdtemp()
@@ -10,7 +11,7 @@ try:
 finally:
     os.environ.pop("EVCOCKPIT_CFGDIR", None) if _alt is None else os.environ.__setitem__("EVCOCKPIT_CFGDIR", _alt)
 
-QUELLE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "evcockpit.py"), encoding="utf-8").read()
+QUELLE = cockpit_quelle.lesen()
 
 
 class TestReichweite(unittest.TestCase):

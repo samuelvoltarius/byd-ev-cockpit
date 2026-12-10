@@ -10,6 +10,7 @@ import evcockpit as ev  # noqa: E402
 import mein_auto_seite  # noqa: E402
 import neu_look  # noqa: E402
 import anpassen  # noqa: E402
+import cockpit_quelle  # noqa: E402  (Quelltext von evcockpit.py samt cockpit_texte/cockpit_seiten)
 
 H = mein_auto_seite.seite("https://x/stil.json", "http://100.1.2.3:8180", ev.COCKPIT)
 
@@ -278,7 +279,7 @@ class WaechterFenster1203(unittest.TestCase):
         self.assertNotIn("waechter.html", h)                  # kein Sprung in die Panoptes-Weboberflaeche
 
     def test_ladeplan_zu_alt_nur_bei_404(self):
-        src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "evcockpit.py"), encoding="utf-8").read()
+        src = cockpit_quelle.lesen()
         self.assertIn('"zu_alt" if e.code == 404 else "zugriff" if e.code in (401, 403)', src)
 
     def test_dropdowns_lesbar(self):
@@ -326,7 +327,7 @@ class Unterseiten121(unittest.TestCase):
                     self.assertNotIn("#%s{display:none!important}" % i, h, (pfad, i))
 
     def test_klassisch_wird_nicht_mehr_im_alten_design_ausgeliefert(self):
-        src = open(os.path.join(os.path.dirname(__file__), "evcockpit.py"), encoding="utf-8").read()
+        src = cockpit_quelle.lesen()
         self.assertIn('p in ("/mehr", "/klassisch")', src)
         self.assertNotIn('elif p != "/klassisch"', src)
 

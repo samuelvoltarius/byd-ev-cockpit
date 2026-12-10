@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 import panoptes_source as ps
+import cockpit_quelle  # noqa: E402  (Quelltext von evcockpit.py samt cockpit_texte/cockpit_seiten)
 
 _D = tempfile.mkdtemp()
 _ALT = os.environ.get("EVCOCKPIT_CFGDIR")
@@ -20,7 +21,7 @@ finally:
     else:
         os.environ["EVCOCKPIT_CFGDIR"] = _ALT
 
-QUELLE = Path(ev.__file__).read_text(encoding="utf-8")
+QUELLE = cockpit_quelle.lesen()
 SEITE = Path(ev.__file__).with_name("mein_auto_seite.py").read_text(encoding="utf-8")
 
 # Auszug aus assets/demo/vehicle_state.json und launcher_summary.json (Kern 0.1.43.36)
