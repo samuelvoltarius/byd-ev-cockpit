@@ -1,6 +1,7 @@
 """Network guards shared by the optional local-device adapters.
 
-Only literal RFC 1918 IPv4 addresses are accepted. Redirects are deliberately
+Accepted are private IPv4 addresses only: RFC 1918 and 100.64.0.0/10 (the user's own VPN).
+A host name is resolved once and accepted only if every address is private. Redirects are deliberately
 disabled so an approved LAN host cannot bounce a request to localhost, a cloud
 service, or a link-local metadata endpoint.
 """
@@ -73,7 +74,7 @@ def private_ziel(host: str, label: str = "device", aufloesen=socket.getaddrinfo)
 
 
 def private_ipv4(value: str, label: str = "device") -> str:
-    """Return a canonical literal RFC 1918 address or raise ``ValueError``."""
+    """Return a canonical private address (RFC 1918 or 100.64.0.0/10) or raise ``ValueError``."""
     try:
         ip = ipaddress.ip_address(value.strip())
     except (AttributeError, ValueError) as exc:
@@ -109,7 +110,7 @@ _LAN_OPENER = urllib.request.build_opener(_NoRedirect())
 
 
 def open_lan_url(url: str, timeout: float, method: str = "GET", headers=None, data=None):
-    """Open an RFC 1918 HTTP URL without following redirects (GET, or POST for evcc control)."""
+    """Open a private-LAN HTTP URL without following redirects (GET, or POST for evcc control)."""
     if method not in ("GET", "POST"):
         raise ValueError("Only GET and POST are allowed for LAN requests")
     parsed = urlsplit(url)

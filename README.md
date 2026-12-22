@@ -109,8 +109,8 @@ they need a documented local interface or a local bridge such as Home Assistant/
 A proprietary cloud-only product cannot safely be claimed as universally supported.
 
 Enter the private IPv4 address and port (normally 7070) of the evcc server in the
-cockpit. For safety, only RFC 1918 addresses (`10/8`, `172.16/12`, `192.168/16`) are
-accepted and HTTP redirects are not followed.
+cockpit. For safety, only private addresses (`10/8`, `172.16/12`, `192.168/16`, and `100.64/10` for
+your own VPN) are accepted, or a name that resolves only to such addresses, and HTTP redirects are not followed.
 
 Vehicle profiles are stored in `~/.evcockpit/vehicles.json`. The local
 `POST /vehicles/profiles` API accepts `{"profiles": [...]}`; credentials are discarded

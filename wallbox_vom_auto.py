@@ -15,22 +15,32 @@ Regeln:
 - Der Tuya-localKey kommt nur im Server an, nie im Browser, nie im Log. Gespeichert wird er wie jedes Wallbox-Geheimnis
   (wallbox_tuya_keys, geheim.py: DPAPI / Schluesselbund).
 - Freigaben zum Steuern kommen nie mit (das Auto gibt sie nicht heraus); sie bleiben eine eigene Bestaetigung im Cockpit.
+- Gleiche Regeln wie die Home-Assistant-Integration (REGELN unten): Adresse nur Heimnetz (RFC 1918) oder 100.64.0.0/10 (eigenes
+  VPN), nie IPv6, Loopback oder oeffentlich; ein Name nur, wenn er allein auf solche Adressen aufloest (network_safety.private_ziel
+  prueft beim Speichern und bei jeder Anfrage). Tuya-Protokoll 3.3, 3.4, 3.5; fehlt die Angabe, gilt 3.3. Geraete-ID 6 bis 64
+  Buchstaben und Ziffern. Zugang nur "lan". Was davon abweicht, wird gar nicht erst angeboten.
+  Bewusst anders als HA: Ist die Weitergabe im Auto aus, bietet das Cockpit die Uebernahme trotzdem an und bittet um den Schluessel.
 - HA-Token und evcc-Schluessel gibt das Auto nie heraus; bei HA bleibt das Token Sache des Cockpits.
 Nur Standardbibliothek.
 """
 import hashlib
+import ipaddress
 import json
 import os
+import re
 import urllib.error
 from pathlib import Path
 
+import tuya_lan
 import wallbox_quellen as wq
+from network_safety import private_ipv4
 
 VERTRAG = "wallbox-einrichtung/1"
 PFAD_EINRICHTUNG = "/api/wallbox/einrichtung"
 PFAD_MODELLE = "/api/wallbox/modelle"
 HINWEIS_FREIGABE = "Im Auto unter Wallbox → Weitergeben erlauben"
 QUELLEN = ("tuya", "ha")                       # was das Cockpit selbst als Wallbox-Quelle kennt
+GERAETE_ID = re.compile(r"[A-Za-z0-9]{6,64}")
 MAX_TABELLE = 512 * 1024
 MAX_MODELLE = 200
 
@@ -82,7 +92,7 @@ def koerper(d):
             if not isinstance(g, dict):
                 continue
             o = {"schluessel": _text(g.get("schluessel"), 32), "titel": _text(g.get("titel"), 40),
-                 "geraeteId": _text(g.get("geraeteId"), 40), "ip": _text(g.get("ip"), 64),
+                 "geraeteId": _text(g.get("geraeteId"), 65), "ip": _text(g.get("ip"), 64),
                  "version": _text(g.get("version"), 8) or "3.3", "modell": g.get("modell") or None,
                  "zuordnung": g.get("zuordnung") if isinstance(g.get("zuordnung"), dict) else None}
             k = g.get("localKey")
@@ -94,6 +104,23 @@ def koerper(d):
         h = d.get("ha") if isinstance(d.get("ha"), dict) else {}
         lp = [z for z in (h.get("ladepunkte") or []) if isinstance(z, dict)][:4]
         return {"quelle": "ha", "ha": {"url": _text(h.get("url"), 200), "ladepunkte": lp}}
+    return None
+
+
+def geraet_grund(g):
+    """Warum das Cockpit dieses Tuya-Geraet nicht uebernehmen kann, sonst None. Namen loest erst das Speichern auf."""
+    if g["version"] not in tuya_lan.VERSIONEN:
+        return "tuya_protokoll"
+    if not GERAETE_ID.fullmatch(g["geraeteId"]):
+        return "einstellung_ungueltig"
+    try:
+        ipaddress.ip_address(g["ip"])
+    except ValueError:
+        return None if g["ip"] else "adresse_gesperrt"
+    try:
+        private_ipv4(g["ip"])
+    except ValueError:
+        return "adresse_gesperrt"
     return None
 
 
@@ -140,6 +167,10 @@ def angebot(d, alt_cfg, alt_keys, fingerabdruck, weg=""):
             return out
         if not k["tuya"]["geraete"]:
             out["grund"] = "im_auto_nicht_eingerichtet"
+            return out
+        grund = next((x for x in map(geraet_grund, k["tuya"]["geraete"]) if x), None)
+        if grund:
+            out["grund"] = grund
             return out
         roh = [g for g in (t.get("geraete") or [])[:4] if isinstance(g, dict)]
         zurueck = [_text(g.get("schluessel"), 32) for g in roh

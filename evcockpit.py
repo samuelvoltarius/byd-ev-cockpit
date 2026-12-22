@@ -2438,7 +2438,7 @@ def _wb_einstellungen_speichern(b):
             gid = str(g.get("geraeteId") or "").strip()
             ip = str(g.get("ip") or "").strip()
             v = str(g.get("version") or "3.3")
-            if not wq.SCHLUESSEL.match(s) or not re.fullmatch(r"[A-Za-z0-9]{6,40}", gid) or v not in tuya_lan.VERSIONEN:
+            if not wq.SCHLUESSEL.match(s) or not re.fullmatch(r"[A-Za-z0-9]{6,64}", gid) or v not in tuya_lan.VERSIONEN:
                 raise wq.WallboxFehler("einstellung_ungueltig")
             try:
                 private_ziel(ip, "Tuya")

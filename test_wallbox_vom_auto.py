@@ -112,6 +112,34 @@ class Modul(unittest.TestCase):
         d = {"ok": True, "vertrag": "wallbox-einrichtung/1", "quelle": None, "eingerichtet": False, "schluesselGeteilt": True}
         self.assertEqual(wva.angebot(d, {}, {}, self.fp)["grund"], "im_auto_nicht_eingerichtet")
 
+    def test_regeln_wie_in_home_assistant(self):
+        """Gleiche Pruefwerte wie in der HA-Integration: Adresse, Protokoll, Geraete-ID."""
+        def grund(**feld):
+            d = tuya_antwort()
+            d["tuya"]["geraete"][0].update(feld)
+            return wva.angebot(d, {}, {}, self.fp)["grund"]
+        for ip in ("10.0.0.1", "172.31.255.254", "192.168.0.1", "100.64.0.1", "100.127.255.254", "wallbox-beispiel.local"):
+            self.assertIsNone(grund(ip=ip), ip)
+        for ip in ("", None, "127.0.0.1", "0.0.0.0", "169.254.1.1", "172.32.0.1", "100.63.255.255", "100.128.0.1", "192.0.2.1", "fd00::1"):
+            self.assertEqual(grund(ip=ip), "adresse_gesperrt", ip)
+        for v in ("3.3", "3.4", "3.5", "", None):
+            self.assertIsNone(grund(version=v), v)
+        for v in ("3.1", "3.2", "3.6"):
+            self.assertEqual(grund(version=v), "tuya_protokoll", v)
+        for gid in ("aaaaaa", "z" * 64):
+            self.assertIsNone(grund(geraeteId=gid), gid)
+        for gid in ("aaaaa", "a" * 65, "mit-strich", ""):
+            self.assertEqual(grund(geraeteId=gid), "einstellung_ungueltig", gid)
+
+    def test_name_nur_mit_privater_adresse(self):
+        from network_safety import private_ziel
+        def dns(*ips):
+            return lambda *a: [(0, 0, 0, "", (ip, 0)) for ip in ips]
+        self.assertEqual(private_ziel("wallbox", aufloesen=dns("192.168.0.7")), ("http", "192.168.0.7"))
+        for ips in (("127.0.0.1",), ("203.0.113.7",), ("192.168.0.7", "203.0.113.7")):
+            with self.assertRaises(ValueError):
+                private_ziel("wallbox", aufloesen=dns(*ips))
+
     def test_fehler_der_kopplung(self):
         f = urllib.error.HTTPError("http://auto", 404, "nicht da", {}, io.BytesIO(b""))
         for antwort, code in ((f, "zu_alt"), ({"ok": False, "grund": "nur_cockpit_oder_ha", "_status": 403}, "nur_cockpit"),

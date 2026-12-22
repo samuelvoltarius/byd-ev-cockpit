@@ -2733,6 +2733,7 @@ ENERGY_PANEL = r'''<style>
  const VA_FEHLER={zu_alt:'Braucht Panoptes ab 0.1.43.41',nur_cockpit:'Diese Kopplung darf die Wallbox-Einrichtung nicht lesen. Bitte das Cockpit neu mit dem Auto koppeln.',
   zugriff:'Panoptes erlaubt das gerade nicht',nicht_erreichbar:'Das Auto ist gerade nicht erreichbar',vertrag:'Unerwartete Antwort vom Auto',
   tuya_cloud:'Im Auto läuft die Wallbox über die Tuya-Cloud. Das Cockpit spricht Tuya nur im Heimnetz an.',
+  tuya_protokoll:'Die Wallbox im Auto nutzt ein Tuya-Protokoll, das das Cockpit nicht kann (nur 3.3, 3.4 und 3.5).',
   quelle_nicht_uebernehmbar:'Diese Einrichtung (z. B. evcc) übernimmt das Cockpit nicht als Wallbox-Quelle.',
   ueberschreiben_bestaetigen:'Bitte das Ersetzen bestätigen',nicht_gekoppelt:'Nicht mit dem Auto gekoppelt',
   keine_cockpit_kopplung:'Die Wallbox-Übernahme braucht die Cockpit-Kopplung. Dieses Cockpit ist nur über die Handy-Kopplung mit dem Auto verbunden.'};

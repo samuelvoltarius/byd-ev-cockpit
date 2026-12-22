@@ -111,8 +111,8 @@ lokale Bridge wie Home Assistant/MQTT. Eine reine proprietäre Hersteller-Cloud 
 sicher und wahrheitsgemäß als „universell unterstützt“ bezeichnet werden.
 
 Im Cockpit die private IPv4-Adresse des evcc-Servers und dessen Port (normalerweise 7070)
-eintragen. Aus Sicherheitsgründen werden nur RFC-1918-Adressen (`10/8`, `172.16/12`,
-`192.168/16`) akzeptiert und HTTP-Weiterleitungen nicht verfolgt.
+eintragen. Aus Sicherheitsgründen werden nur private Adressen (`10/8`, `172.16/12`,
+`192.168/16` und `100.64/10` für das eigene VPN) akzeptiert oder ein Name, der nur auf solche Adressen zeigt, und HTTP-Weiterleitungen nicht verfolgt.
 
 Fahrzeugprofile werden unter `~/.evcockpit/vehicles.json` gespeichert. Die lokale API
 `POST /vehicles/profiles` erwartet `{"profiles": [...]}`; Zugangsdaten werden aus den

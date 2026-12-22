@@ -133,6 +133,8 @@ _I18N.update({    # 1.30
     "Hier gibt es nichts zu entfernen.": "There is nothing to remove here.",
     "🌡️ Klima an": "🌡️ Climate on", "12-V-Batterie schwach": "12 V battery low",
     "Im Winter vor dem Schnellladen: ein warmer Akku lädt schneller.": "In winter before fast charging: a warm battery charges faster.",
+    "Die Wallbox im Auto nutzt ein Tuya-Protokoll, das das Cockpit nicht kann (nur 3.3, 3.4 und 3.5).":
+        "The wallbox in the car uses a Tuya protocol the Cockpit does not support (only 3.3, 3.4 and 3.5).",
     "Lösche …": "Deleting …", "Weiter": "Continue",
     "Das kann nur dort entfernt werden:": "This can only be removed there:",
     "Die Kopplung im Auto: bitte in Panoptes unter „Gekoppelte Geräte“ entfernen.":
