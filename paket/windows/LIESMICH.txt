@@ -1,0 +1,92 @@
+EV-COCKPIT – dein BYD auf deinem eigenen Rechner (Windows)
+==========================================================
+
+SO STARTEST DU
+--------------
+1. Den ganzen Ordner entpacken (nicht aus der ZIP-Datei heraus starten).
+2. Doppelklick auf  Start.bat
+3. Der Browser geht von selbst auf. Passiert nichts? Dann tippe: http://127.0.0.1:8099
+4. Der Assistent führt dich durch die Einrichtung.
+5. Zum Beenden: das schwarze Fenster einfach schließen.
+
+Du musst nichts installieren. Python ist in diesem Ordner schon dabei.
+
+
+"DER COMPUTER WURDE DURCH WINDOWS GESCHÜTZT" – WAS NUN?
+-------------------------------------------------------
+Beim ersten Start kann ein blaues Fenster kommen. Windows kennt dieses kleine
+Programm nicht, weil es nicht kostenpflichtig signiert ist.
+
+   -> auf "Weitere Informationen" klicken
+   -> dann auf "Trotzdem ausführen"
+
+Du musst uns nicht blind vertrauen: Die .py-Dateien in diesem Ordner sind
+lesbarer Text. Der Quelltext liegt auch offen auf GitHub:
+https://github.com/samuelvoltarius/byd-ev-cockpit
+
+
+WOHER KOMMEN DIE WERTE?
+-----------------------
+Das wählst du im Assistenten:
+   - Panoptes im Auto (empfohlen, wenn du es hast)
+   - dein Home Assistant
+   - die BYD-Cloud (dafür brauchst du ein BYD-Konto)
+
+
+BYD-CLOUD: BITTE EINEN ZWEITEN BYD-ACCOUNT ANLEGEN
+--------------------------------------------------
+Die BYD-Cloud erlaubt pro Account nur EINE aktive Sitzung. Nimmst du hier
+denselben Account wie in deiner BYD-App am Handy, stören sich beide gegenseitig
+(Fehlermeldung 6024).
+
+So geht es richtig:
+   1. In der BYD-App einen zweiten Account anlegen (andere E-Mail-Adresse)
+   2. Diesen zweiten Account im Auto als "Zusatznutzer" freigeben
+   3. Im Assistenten den ZWEITEN Account eintragen
+
+
+DEINE DATEN
+-----------
+Einstellungen und Fahrzeugdaten liegen auf DEINEM Rechner, im Ordner .evcockpit
+in deinem Benutzerordner. Passwörter und Schlüssel kommen, wo es geht, in den
+Schlüsselbund deines Betriebssystems.
+
+Das Cockpit spricht mit der Quelle, die du wählst (Panoptes, Home Assistant oder
+BYD-Cloud). Hast du Panoptes auch für unterwegs gekoppelt, läuft diese Verbindung
+verschlüsselt über unseren Server; mitlesen kann er nicht.
+
+Alles andere ist ab Werk AUS und hat im Assistenten ein eigenes Häkchen: anonyme
+Nutzungszählung, Update-Prüfung, Karte, 3D-Modell, Ladesäulen in der Nähe,
+Strompreis, Routenplaner und "Echten Verbrauch lernen". Was dabei gesendet wird,
+steht jeweils daneben.
+
+Mit "Abmelden & Daten löschen" in den Einstellungen löschst du deine Daten von
+diesem Rechner. Was nicht gelöscht werden konnte, sagt dir das Cockpit.
+
+
+AUF TABLET ODER HANDY
+---------------------
+Das Cockpit ist normalerweise NUR auf diesem Rechner erreichbar. Willst du es
+auch am Tablet, setz im Assistenten den Haken "Auch auf Tablet/Handy im Heimnetz
+öffnen". Andere Geräte brauchen dann einmal den QR-Code aus den Einstellungen.
+
+
+HAFTUNG (bitte lesen)
+---------------------
+Kein offizielles Produkt der BYD Auto Co. Ltd., keine Verbindung zu BYD.
+Kostenlos und ohne jede Gewähr. Nutzung auf eigene Gefahr – das Programm kann
+die Klima deines Autos steuern und das Auto zusperren. Der Zugriff auf die
+BYD-Cloud über eine fremde Anwendung kann BYDs Nutzungsbedingungen widersprechen;
+im ungünstigsten Fall kann BYD einen Account einschränken. Das entscheidest du
+selbst.
+
+Volles Impressum, Haftung und Datenschutz: im Programm unter
+"Impressum · Haftungsausschluss · Datenschutz".
+
+
+HILFE
+-----
+Green Chili Productions by Alfred Aigner – office@photo-aigner.at
+https://byd.serveone.at/ev-cockpit/
+
+Gebaut für die BYD-Community. Viel Freude damit.

@@ -4573,7 +4573,7 @@ def main():
         # F-1: andere Geraete brauchen den Zugangsschluessel - Link steht nur in diesem Fenster und im Cockpit
         print("  Tablet/Handy im WLAN: " + _lan_link(), flush=True)
         print("  (Der Link enthaelt deinen Zugangsschluessel - nicht weitergeben.)", flush=True)
-    print("  Alle Daten bleiben auf DIESEM Rechner.", flush=True)
+    print("  Deine Daten liegen auf DIESEM Rechner. Weiter gibt das Cockpit nur, was du angehakt hast.", flush=True)
     if not _CFG.get("vin"):
         print("  -> Der Browser oeffnet sich, der Assistent fuehrt dich durch.", flush=True)
     print("  Beenden: dieses Fenster schliessen (oder Strg+C)", flush=True)

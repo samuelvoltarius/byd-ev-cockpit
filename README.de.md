@@ -60,6 +60,8 @@ cd byd-ev-cockpit
 die BYD-Bibliothek hinein — dein System bleibt unangetastet. Fehlt auf Debian/Ubuntu/
 Raspberry Pi das venv-Paket, sagt dir das Skript den passenden `apt`-Befehl.
 
+Die Pakete unter Releases baut `paket/bauen.py`; welche Python- und Bibliotheksversionen drin sind, steht in `paket/laufzeit.txt`.
+
 Danach im Browser: <http://127.0.0.1:8099>
 
 ---

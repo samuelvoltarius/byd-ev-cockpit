@@ -60,6 +60,8 @@ On first run `start.sh` creates its own environment in the folder (`.venv/`) and
 the BYD library into it — your system stays untouched. If the venv package is missing on
 Debian/Ubuntu/Raspberry Pi, the script tells you the exact `apt` command.
 
+The release packages are built with `paket/bauen.py`; the bundled Python and library versions are listed in `paket/laufzeit.txt`.
+
 Then open <http://127.0.0.1:8099> in your browser.
 
 ---

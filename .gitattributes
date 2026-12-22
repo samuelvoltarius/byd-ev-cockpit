@@ -3,3 +3,4 @@ static/** -text
 pruefdaten/** -text
 *.sh text eol=lf
 gemeinsam/** -text
+*.bat text eol=crlf

@@ -1,0 +1,29 @@
+# Laufzeit im Windows-Paket (Ordner python/). Genau diese Versionen gehen an alle aus; bauen.py prüft sie.
+# Eine Änderung hier ist eine bewusste Entscheidung: neu zusammenstellen, testen, dann Versionen und Prüfsumme eintragen.
+#
+# So wurde sie zusammengestellt (Windows, 64 Bit):
+#   1. python-3.12.8-embed-amd64.zip von https://www.python.org/downloads/release/python-3128/ nach python/ entpacken
+#   2. python312._pth: Zeilen "python312.zip", ".", "..", "import site"
+#   3. pip install --no-deps --only-binary=:all: --platform win_amd64 --python-version 3.12 --target python/Lib/site-packages <Pakete unten>
+#   4. "python paket/bauen.py --pruefsumme python" ausgeben lassen und unten eintragen
+python==3.12.8
+aiohappyeyeballs==2.7.1
+aiohttp==3.14.1
+aiosignal==1.4.0
+annotated-types==0.7.0
+attrs==26.1.0
+cffi==2.1.0
+cryptography==49.0.0
+frozenlist==1.8.0
+idna==3.18
+multidict==6.7.1
+paho-mqtt==2.1.0
+propcache==0.5.2
+pybyd==0.0.72
+pycparser==3.0
+pydantic==2.13.4
+pydantic-core==2.46.4
+typing-extensions==4.16.0
+typing-inspection==0.4.2
+yarl==1.24.2
+sha256=7b225e03aac6c39636eebdf234aa47bde7b9919b8a52596ab8fb186f1cb08d0c
