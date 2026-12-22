@@ -4,6 +4,7 @@ Aus evcockpit.py herausgeloest (Q-5, Panoptes 0.1.43.41) - Inhalt byte-gleich ve
 Reine Text-Konstanten; Platzhalter wie __LANG__ ersetzt weiterhin evcockpit.py (_i18n, Klasse H).
 evcockpit.py importiert alle Namen von hier (ev.COCKPIT, ev.WIZARD ... bleiben gueltig).
 """
+from abfrage_js import ABFRAGE_JS
 
 
 # ---------------------------------------------------------------- Impressum / Haftung
@@ -619,8 +620,8 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
 
  <div class=card id=logoutbox style="display:none;margin-top:18px">
   <div style="color:var(--mut);font-size:12px;letter-spacing:1px;margin-bottom:8px">ABMELDEN</div>
-  <small>Löscht deine BYD-Zugangsdaten, die gespeicherten Fahrzeugdaten und dein Foto
-  <b>von diesem Rechner</b>. Dein BYD-Konto selbst bleibt unangetastet.</small>
+  <small>Löscht alle Zugangsdaten, Kopplungen, Fahrzeugdaten und Bilder, die das Cockpit <b>auf diesem Rechner</b> gespeichert hat.
+  Dein BYD-Konto selbst bleibt unangetastet.</small>
   <div style="margin-top:12px"><button class=sec style="border-color:rgba(255,120,90,.5);color:#FF8A6B"
    onclick="logout()">🚪 Abmelden & Daten löschen</button></div>
   <div class=msg id=lmsg></div>
@@ -771,11 +772,18 @@ function vorfuellen(){
  document.getElementById('smsg').textContent='ℹ️ Deine Einstellungen sind vorausgefüllt. Ändere, was du willst, und speichere.';
 }
 async function logout(){
- if(!confirm('Wirklich abmelden? Zugangsdaten, Fahrzeugdaten und Foto werden von diesem Rechner gelöscht.')) return;
- const m=document.getElementById('lmsg'); m.textContent='⏳ Lösche …';
+ if(!confirm(__T('Wirklich abmelden? Zugangsdaten, Kopplungen, Fahrzeugdaten und Bilder werden von diesem Rechner gelöscht.'))) return;
+ const m=document.getElementById('lmsg'); m.textContent='⏳ '+__T('Lösche …');
  try{const r=await (await fetch('/logout',{method:'POST'})).json();
-  m.textContent=r.ok?'✅ Abgemeldet. Alles gelöscht.':'⚠️ '+r.error;
-  if(r.ok) setTimeout(()=>location.reload(),1400);
+  if(r.error){m.textContent='⚠️ '+r.error;return;}
+  // Browser-Reste dieses Cockpits (Sprache und Darstellung bleiben)
+  try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('evc_')===0&&k!=='evc_lang'&&k!=='evc_thema')localStorage.removeItem(k);});}catch(e){}
+  const zeile=t=>{const d=document.createElement('div');d.textContent=t;m.appendChild(d);};
+  m.textContent='';zeile(r.ok?'✅ '+__T('Abgemeldet. Die Daten auf diesem Rechner sind gelöscht.'):'⚠️ '+__T('Abgemeldet, aber nicht alles ließ sich löschen:'));
+  (r.fehler||[]).forEach(x=>zeile('• '+x));
+  if((r.bleibt||[]).length){zeile(__T('Das kann nur dort entfernt werden:'));r.bleibt.forEach(x=>zeile('• '+__T(x)));}
+  if(r.ok&&!(r.bleibt||[]).length){setTimeout(()=>location.reload(),1400);return;}
+  const b=document.createElement('button');b.className='sec';b.style.marginTop='10px';b.textContent=__T('Weiter');b.onclick=()=>location.reload();m.appendChild(b);
  }catch(e){m.textContent='⚠️ '+e}}
 let CAPS = null;
 async function capsLaden(){
@@ -2048,7 +2056,8 @@ function zeichneKarte(s){
 
 // --- Benachrichtigungen: entstehen im Browser, verlassen den Rechner NICHT ---
 let LETZTER = {};                       // vorheriger Zustand, um Wechsel zu erkennen
-let LOAD_BUSY=false, POLL_TIMER=null, LAST_STATE=null, LAST_OK=0, LAST_LATENCY=0, DATA_TS=0;
+// @@ABFRAGE_JS@@
+let LAST_STATE=null, LAST_OK=0, LAST_LATENCY=0, DATA_TS=0;
 const TAKT_WAHL=[1,2,5,10,15,30,0];
 function taktText(m){return m?(window.__LANG__==='en'?'every '+m+' min':'alle '+m+' min'):__T('nur manuell');}
 function taktFuellen(a){
@@ -2062,7 +2071,7 @@ async function taktSpeichern(){
  try{const r=await fetch('/abfrage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(
   {geparkt:parseInt(document.getElementById('taktpark').value,10),fahrt:parseInt(document.getElementById('taktfahrt').value,10)})});
   const d=await r.json();if(d.abfrage)taktFuellen(d.abfrage);}catch(e){}
- schedulePoll();}
+ ABF.plane();}
 function altBand(age,uhr){const b=document.getElementById('altband');if(!b)return;
  // Veraltet = aelter als 15 min UND aelter als das Doppelte des eingestellten Takts (bei „nur manuell“ ist Alter normal: nur „Stand“ im Kopf)
  const a=LAST_STATE&&LAST_STATE.abfrage,takt=a&&a.takt_s?a.takt_s:null,manuell=!!(a&&a.takt_s==null&&LAST_STATE.panoptes_an&&!a.pausiert);
@@ -2082,11 +2091,6 @@ function freshness(){
  const a=LAST_STATE&&LAST_STATE.panoptes_an&&LAST_STATE.abfrage;
  e.textContent=alt+(a&&a.takt_s==null&&!a.pausiert?' · '+__T('nur manuell'):'')+' · '+LAST_LATENCY+' ms'+
   (window.__QUELLE__?' · '+window.__QUELLE__:'');
-}
-function schedulePoll(){
- clearTimeout(POLL_TIMER);
- if(document.hidden)return;          // Tab verborgen: nichts abrufen -> der Server pausiert die Abfragen beim Auto
- POLL_TIMER=setTimeout(load,5000);   // nur der lokale Zwischenspeicher; wie oft das Auto gefragt wird, steht unter ⏱
 }
 function melden(titel, text){
  try{ if(window.Notification && Notification.permission==='granted'){
@@ -2127,14 +2131,14 @@ function meldeWenn(s){
    melden('🔓 Auto ist aufgesperrt', 'Es war eben noch zugesperrt.');
  }
 }
-async function load(){
- if(LOAD_BUSY)return;LOAD_BUSY=true;
- const refresh=document.getElementById('refreshbtn');if(refresh){refresh.disabled=true;refresh.textContent='…';}
- const started=performance.now();
- try{
- const response=await fetch('/data?sichtbar='+(document.hidden?0:1),{cache:'no-store'});
- if(!response.ok)throw Error('HTTP '+response.status);
- const s=await response.json();LAST_STATE=s;window.__QUELLE__=s.quelle||'';LAST_OK=Date.now();DATA_TS=s.daten_alter_s!=null?Date.now()-s.daten_alter_s*1000:0;LAST_LATENCY=Math.round(performance.now()-started);
+const ABF=evcAbfrage({abstand:()=>5000,      // nur der lokale Zwischenspeicher; wie oft das Auto gefragt wird, steht unter ⏱
+ start(){const b=document.getElementById('refreshbtn');if(b){b.disabled=true;b.textContent='…';}},
+ ende(){const b=document.getElementById('refreshbtn');if(b){b.disabled=false;b.textContent='↻';}},
+ fehler(ex){const e=document.getElementById('err');e.style.display='block';e.textContent='⚠️ '+__T('Aktualisierung fehlgeschlagen')+': '+ex.message;},
+ daten:zeigeDaten});
+function load(){return ABF.hole();}
+function zeigeDaten(s,latenz){
+ LAST_STATE=s;window.__QUELLE__=s.quelle||'';LAST_OK=Date.now();DATA_TS=s.daten_alter_s!=null?Date.now()-s.daten_alter_s*1000:0;LAST_LATENCY=latenz;
  document.getElementById('taktbtn').style.display=s.panoptes_an?'':'none';if(s.panoptes_an&&s.abfrage)taktFuellen(s.abfrage);freshness();
  document.getElementById('dot').className='dot'+(s.online==='ON'?'':' off');
  document.getElementById('onl').textContent=s.online==='ON'?'ONLINE':'SCHLÄFT';
@@ -2308,18 +2312,13 @@ async function load(){
  }
  zeichneKarte(s);
  meldeWenn(s);
-}catch(ex){
- const e=document.getElementById('err');e.style.display='block';e.textContent='⚠️ Aktualisierung fehlgeschlagen: '+ex.message;
-}finally{
- LOAD_BUSY=false;if(refresh){refresh.disabled=false;refresh.textContent='↻';}schedulePoll();
-}}
+}
 function preisSchalter(s){const e=document.getElementById('preisschalter');e.style.display='';
  e.innerHTML=s.show_price?('<a href="#" onclick="return preisUm(false)">'+__T('Börsenpreis ausblenden')+'</a>'+((s.price_bars&&s.price_bars.length)?'':' <span class=rmut>· '+__T('wird geladen …')+'</span>'))
   :'<a href="#" onclick="return preisUm(true)">💶 '+__T('Ich habe einen dynamischen Stromtarif – Börsenpreis anzeigen')+'</a>';}
 async function preisUm(an){try{await fetch('/preis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({an:an})});}catch(e){}
  load();if(an)setTimeout(load,4000);return false;}
-function manualRefresh(){clearTimeout(POLL_TIMER);
- fetch('/jetzt',{method:'POST'}).catch(function(){}).then(function(){setTimeout(load,1500);});}
+function manualRefresh(){ABF.jetzt();}
 let HANDY_OK;
 function handyKnopf(){const b=document.getElementById('sq_setup');if(!b)return;
  const alt=HANDY_OK===false;b.disabled=alt;b.style.opacity=alt?'.5':'';
@@ -2362,9 +2361,8 @@ async function wbZeile(){
   k.style.display='';
  }catch(e){k.style.display='none';}}
 setInterval(wbZeile,20000);setTimeout(wbZeile,1500);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){clearTimeout(POLL_TIMER);load();}else clearTimeout(POLL_TIMER);});
 setInterval(freshness,5000);glockeMalen();load();
-</script></body></html>"""
+</script></body></html>""".replace("// @@ABFRAGE_JS@@\n", ABFRAGE_JS)
 
 
 ENERGY_PANEL = r'''<style>

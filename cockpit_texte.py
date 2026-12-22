@@ -116,6 +116,26 @@ _I18N.update({    # 1.29: Wallbox-Einrichtung vom Auto uebernehmen
     "Die Wallbox-Übernahme braucht die Cockpit-Kopplung. Dieses Cockpit ist nur über die Handy-Kopplung mit dem Auto verbunden.":
         "Taking over the wallbox needs the Cockpit pairing. This Cockpit is only connected to the car via the phone pairing.",
 })
+_I18N.update({    # 1.30
+    "Aktualisierung fehlgeschlagen": "Update failed",
+    "Löscht alle Zugangsdaten, Kopplungen, Fahrzeugdaten und Bilder, die das Cockpit": "Deletes all credentials, pairings, vehicle data and images the Cockpit has stored",
+    "auf diesem Rechner": "on this computer", "gespeichert hat. Dein BYD-Konto selbst bleibt unangetastet.": ". Your BYD account itself stays untouched.",
+    "Wirklich abmelden? Zugangsdaten, Kopplungen, Fahrzeugdaten und Bilder werden von diesem Rechner gelöscht.":
+        "Really sign out? Credentials, pairings, vehicle data and images are deleted from this computer.",
+    "Abgemeldet. Die Daten auf diesem Rechner sind gelöscht.": "Signed out. The data on this computer has been deleted.",
+    "Abgemeldet, aber nicht alles ließ sich löschen:": "Signed out, but not everything could be deleted:",
+    "Lösche …": "Deleting …", "Weiter": "Continue",
+    "Das kann nur dort entfernt werden:": "This can only be removed there:",
+    "Die Kopplung im Auto: bitte in Panoptes unter „Gekoppelte Geräte“ entfernen.":
+        "The pairing in the car: please remove it in Panoptes under “Paired devices”.",
+    "Die Verbindung im Routenplaner: bitte dort entfernen.": "The connection in the route planner: please remove it there.",
+    "Die Anmeldung und bereits übergebene Werte in Home Assistant: bitte dort entfernen.":
+        "The sign-in and values already passed on to Home Assistant: please remove them there.",
+    "Die anonyme Zähl-ID beim Zähldienst (keine Verbindung). Sie enthält keine persönlichen Daten.":
+        "The anonymous counting ID at the counting service (no connection). It contains no personal data.",
+    "Gesendet, aber ohne Antwort. Vielleicht ist es angekommen – bitte am Auto prüfen, bevor du es noch einmal versuchst.":
+        "Sent, but no answer. It may have arrived – please check in the car before you try again.",
+})
 for _k in [k for k in _I18N if k.startswith("(oft in bar: 2,5 bar = 250 kPa).")]:    # Reifendruck jetzt in bar
     _I18N[_k.replace("(oft in bar: 2,5 bar = 250 kPa).", "(in bar, z. B. 2,5).", 1)] = _I18N[_k].replace("(often in bar: 2.5 bar = 250 kPa).", "(in bar, e.g. 2.5).", 1)
 for _k, _v in textschluessel.fuer_i18n().items():       # 1.28: Textschluessel tragen ihr Paar auch hier ein (alte Stellen bleiben uebersetzt)

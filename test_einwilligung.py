@@ -44,7 +44,8 @@ class TestEinwilligung(unittest.TestCase):
     def test_ping_nur_mit_haekchen_und_widerruf_loescht(self):
         q = QUELLE.replace("\r\n", "\n")
         self.assertRegex(q, r'def ping_optin\(\):[\s\S]{0,1500}if not _CFG\.get\("count_optin"\):\s+return')
-        self.assertIn('{"id": _CFG["_ping_loeschen"], "loeschen": True}', q)
+        self.assertIn('{"id": kennung, "loeschen": True}', q)
+        self.assertIn('if _ping_id_loeschen(_CFG["_ping_loeschen"]):', q)
         self.assertIn('c["_ping_loeschen"] = _CFG["install_id"]', q)
         self.assertRegex(q, r'if _CFG\.get\("update_check"\):\s+req = urllib\.request\.Request\(VERSION_URL')
 

@@ -219,6 +219,49 @@ class MitEchtemServer(unittest.TestCase):
         br.ws.s.close()                                   # Verbindung stirbt (Mobilfunk)
         self.assertEqual(br.anfrage("GET", "/b")["s"], 200)
 
+    def test_befehl_ohne_antwort_geht_nie_ein_zweites_mal(self):
+        """Der Befehl kam im Auto an, die Antwort nicht: GET darf neu fragen, POST/PUT nie."""
+        def ab(r):
+            if r["m"] == "GET":
+                return 200, {}, "{}"
+            br.ws.s.close()                               # Verbindung stirbt, waehrend das Auto arbeitet
+            return 200, {}, "{}"
+        a = self.auto(routen=ab)
+        br = bc.Bruecke(self.cfg)
+        self.addCleanup(br.schliessen)
+        br.anfrage("GET", "/a")                            # Sitzung steht schon -> frueher wurde hier wiederholt
+        for m in ("POST", "PUT"):
+            with self.assertRaises(bc.BrueckeFehler) as e:
+                br.anfrage(m, "/api/handy/v1/aktion", {}, b"{}", timeout=2.0)
+            self.assertTrue(e.exception.gesendet)
+            time.sleep(0.3)
+            self.assertEqual([r["m"] for r in a.gesehen].count(m), 1)
+            br.anfrage("GET", "/a")
+
+    def test_befehl_auf_toter_sitzung_wird_neu_gesendet(self):
+        """Schon das Senden scheitert: nichts kam an, also einmal neu - und genau einmal im Auto."""
+        a = self.auto()
+        br = bc.Bruecke(self.cfg)
+        self.addCleanup(br.schliessen)
+        br.anfrage("GET", "/a")
+        br.ws.s.close()
+        self.assertEqual(br.anfrage("POST", "/b", {}, b"{}")["s"], 200)
+        self.assertEqual([r["p"] for r in a.gesehen], ["/a", "/b"])
+
+    def test_befehl_nimmt_nach_ruhe_eine_frische_sitzung(self):
+        self.auto()
+        t = {"t": 1000.0}
+        br = bc.Bruecke(self.cfg, uhr=lambda: t["t"])
+        self.addCleanup(br.schliessen)
+        br.anfrage("GET", "/a")
+        alt = br.ws
+        t["t"] += 30
+        br.anfrage("GET", "/a")
+        self.assertIs(br.ws, alt)
+        t["t"] += 30
+        br.anfrage("POST", "/b", {}, b"{}")
+        self.assertIsNot(br.ws, alt)
+
     def test_weg_direkt_zuerst_dann_bruecke(self):
         self.auto()
         br = bc.Bruecke(self.cfg)
@@ -282,6 +325,64 @@ class OhneNetz(unittest.TestCase):
         with self.assertRaises(ps.NichtAngemeldet):
             w.http("http://h:1/x", jwt="alt")
         self.assertEqual(w.letzter_fehler, "jwt")
+
+    def _weg(self, direkt, offen=True):
+        """Weg mit gezaehlten Aufrufen: direkt(url) wirft oder antwortet, die Bruecke antwortet immer."""
+        rufe = []
+
+        class B:
+            def anfrage(self, m, p, *a, **k):
+                rufe.append(("bruecke", m))
+                return {"s": 200, "h": {}, "b": b"{}"}
+
+        def d_http(url, daten=None, jwt="", timeout=15, methode=None):
+            rufe.append(("direkt", timeout))
+            return direkt()
+
+        def d_roh(url, daten=None, timeout=15, jwt=""):
+            rufe.append(("direkt", timeout))
+            return 200, direkt()
+        return bc.Weg("http://h:1", B(), d_http, d_roh, erreichbar=lambda *a: offen), rufe
+
+    def test_schreiben_wechselt_nach_dem_senden_nie_den_weg(self):
+        """Frueher ging ein POST nach 2,5 s ohne Antwort noch einmal ueber die Bruecke: doppelter Befehl."""
+        for fehler in (TimeoutError("timed out"), ConnectionResetError("weg")):
+            def direkt():
+                raise fehler
+            w, rufe = self._weg(direkt)
+            with self.assertRaises(OSError):
+                w.http("http://h:1/api/handy/v1/aktion", {"aktion": "klima_an"}, timeout=15)
+            self.assertEqual(rufe, [("direkt", 15)])            # volle Frist, kein zweiter Weg
+            w, rufe = self._weg(direkt)
+            with self.assertRaises(OSError):
+                w.roh("http://h:1/x", {"a": 1}, timeout=9)
+            self.assertEqual(rufe, [("direkt", 9)])
+            w, rufe = self._weg(direkt)
+            w.http("http://h:1/x")                              # Lesen darf weiter wechseln
+            self.assertEqual(rufe, [("direkt", 2.5), ("bruecke", "GET")])
+
+    def test_schreiben_wechselt_wenn_nichts_hinausging(self):
+        def direkt():
+            raise urllib.error.URLError("abgelehnt")
+        w, rufe = self._weg(direkt)
+        w.http("http://h:1/x", {"a": 1})
+        self.assertEqual(rufe, [("direkt", 15.0), ("bruecke", "POST")])
+        w, rufe = self._weg(direkt, offen=False)                # nicht erreichbar: gar nicht erst direkt versuchen
+        w.http("http://h:1/x", {"a": 1})
+        self.assertEqual(rufe, [("bruecke", "POST")])
+
+    def test_put_bleibt_ueber_die_bruecke_put(self):
+        w, rufe = self._weg(lambda: {}, offen=False)
+        w.http("http://h:1/api/einstellungen", {"a": 1}, methode="PUT")
+        self.assertEqual(rufe, [("bruecke", "PUT")])
+
+    def test_erreichbar_klopft_nur_an(self):
+        import socket
+        s = socket.create_server(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+        self.assertTrue(bc.erreichbar("http://127.0.0.1:%d" % port, 1))
+        s.close()
+        self.assertFalse(bc.erreichbar("http://127.0.0.1:%d" % port, 0.5))
 
     def test_weg_ohne_bruecke_reicht_fehler_durch(self):
         def d_http(*a, **k):

@@ -2,12 +2,10 @@
 # -*- coding: utf-8 -*-
 """EV-Cockpit (Community) — eigenstaendiges, LOKALES Cockpit fuer BYD-Fahrzeuge.
 
-Kein Home Assistant. Kein MQTT. Kein Docker. Kein fremder Server.
-Ein Programm: Setup-Assistent im Browser -> fragt die BYD-Cloud DIREKT ab -> Cockpit.
+Ein Programm: Setup-Assistent im Browser -> fragt Panoptes im Auto, Home Assistant oder die BYD-Cloud -> Cockpit.
 
-DATENSCHUTZ: Alle Zugangsdaten und Fahrzeugdaten bleiben auf DIESEM Rechner
-(~/.evcockpit/config.json). Dieses Programm sendet NICHTS an den Autor oder
-irgendeinen Dritt-Server. Einzige Gegenstelle ist die BYD-Cloud selbst.
+DATENSCHUTZ: Alle Zugangsdaten und Fahrzeugdaten bleiben auf DIESEM Rechner (~/.evcockpit). Weitere Gegenstellen
+(Karte, Routenplaner, Strompreise, Update-Pruefung, anonyme Zaehlung ...) nur mit eigenem Haekchen; Liste in der README.
 
 WICHTIG — ZWEITER BYD-ACCOUNT:
 Die BYD-Cloud erlaubt pro Account nur ~eine aktive Sitzung. Wenn dieses Tool
@@ -16,13 +14,24 @@ denselben Account nutzt wie deine BYD-App am Handy, stoeren sich beide
 => Lege einen ZWEITEN BYD-Account an und gib ihn im Auto als "Zusatznutzer"
    frei. Dann laufen App und Cockpit konfliktfrei nebeneinander.
 """
-import asyncio, json, os, re, threading, time, urllib.error, urllib.parse, urllib.request, uuid
+import asyncio, copy, json, os, re, threading, time, urllib.error, urllib.parse, urllib.request, uuid, weakref
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 VERSION = "1.29.0"
 KARTE_STIL = "https://byd.serveone.at/tiles/style/surfmate-dark.json"   # Community-Karte (wie Panoptes/SurfMate)
 PING_URL = "https://byd.serveone.at/ev-cockpit/ping"   # NUR bei ausdruecklicher Einwilligung
+
+
+def _ping_id_loeschen(kennung):
+    """Alle Eintraege dieser Zufalls-ID beim Zaehldienst loeschen lassen. True = der Dienst hat geantwortet."""
+    try:
+        req = urllib.request.Request(PING_URL, data=json.dumps({"id": kennung, "loeschen": True}).encode(),
+                                     headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=6).read()
+        return True
+    except Exception:
+        return False
 
 
 def ping_optin():
@@ -33,15 +42,9 @@ def ping_optin():
     if _CFG.get("_ping_loeschen"):
         # Haekchen wurde weggenommen: alle Eintraege dieser Zufalls-ID beim Server loeschen (Regel 2);
         # ohne Netz bleibt der Auftrag stehen und wird beim naechsten Start nachgeholt.
-        try:
-            import urllib.request
-            req = urllib.request.Request(PING_URL, data=json.dumps({"id": _CFG["_ping_loeschen"], "loeschen": True}).encode(),
-                                         headers={"Content-Type": "application/json"})
-            urllib.request.urlopen(req, timeout=6).read()
+        if _ping_id_loeschen(_CFG["_ping_loeschen"]):
             _CFG.pop("_ping_loeschen", None)
             save_cfg(_CFG)
-        except Exception:
-            pass
     if not _CFG.get("count_optin"):
         return
     try:
@@ -183,6 +186,8 @@ ABFRAGE_WAHL = (1, 2, 5, 10, 15, 30, 0)   # Minuten; 0 = nur manuell (Knopf ↻)
 ABFRAGE_STD = {"abfrage_geparkt": 5, "abfrage_fahrt": 1}
 ABFRAGE_SCHNELL_S = 5        # nach einer Nutzeraktion kurz alle 5 s ...
 ABFRAGE_SCHNELL_DAUER = 60   # ... hoechstens 60 s lang, dann wieder der gewaehlte Takt
+ABFRAGE_FEHLER_MAX_S = 600   # antwortet Panoptes nicht, hoechstens so weit strecken
+CLOUD_MIN_S = 60             # BYD-Cloud: auch auf Knopfdruck nie oefter
 SICHTBAR_FRIST = 30          # so lange nach dem letzten Abruf eines SICHTBAREN Tabs gilt "jemand schaut hin"
 
 
@@ -218,10 +223,20 @@ def load_cfg():
 _SPEICHER_LOCK = threading.RLock()
 
 
+_ABGEMELDET = weakref.WeakSet()     # Faeden, die beim Abmelden schon liefen: ihre alten Daten duerfen nicht zurueck auf die Platte
+
+
+def _darf_schreiben():
+    """Nach dem Abmelden schreiben alte Hintergrundfaeden nichts mehr, bis wieder ein Auto eingerichtet ist."""
+    return bool(_CFG.get("vin")) or threading.current_thread() not in _ABGEMELDET
+
+
 def save_cfg(c):
     import geheim
     # F-6: mehrere Server-Faeden duerfen nicht gleichzeitig ueber dieselbe .neu-Datei schreiben
     with _SPEICHER_LOCK:
+        if not _darf_schreiben():
+            return
         CFG_DIR.mkdir(parents=True, exist_ok=True)
         tmp = CFG_FILE.with_name("%s.%d.%d.neu" % (CFG_FILE.name, os.getpid(), threading.get_ident()))
         tmp.write_text(json.dumps(geheim.fuer_platte(c, _profil_id()), indent=1, ensure_ascii=False), "utf-8")
@@ -242,6 +257,8 @@ def load_cache():
 def save_cache(c):
     try:
         with _SPEICHER_LOCK:            # F-6: atomar - ein Absturz mitten im Schreiben laesst die alte Datei stehen
+            if not _darf_schreiben():
+                return
             CFG_DIR.mkdir(parents=True, exist_ok=True)
             tmp = CACHE_FILE.with_name("%s.%d.%d.neu" % (CACHE_FILE.name, os.getpid(), threading.get_ident()))
             tmp.write_text(json.dumps(c, ensure_ascii=False), "utf-8")
@@ -930,7 +947,9 @@ def _panoptes_runde(cache):
 
 
 _WECKER = threading.Event()
-_TAKT = {"sichtbar_ts": 0.0, "schnell_bis": 0.0, "tag": "", "heute": 0}
+# fehler: Fehlschlaege bei Panoptes in Folge. cloud_*: letzte Cloud-Abfrage, Abstand bis zur naechsten, Knopf ↻ gedrueckt
+_TAKT = {"sichtbar_ts": 0.0, "schnell_bis": 0.0, "tag": "", "heute": 0, "fehler": 0,
+         "cloud_ts": 0.0, "cloud_abstand": 0.0, "cloud_wunsch": False}
 
 
 BATTERIE_SCHAETZUNG = "Panoptes (geschätzt)"
@@ -987,6 +1006,18 @@ def _panoptes_takt(jetzt=None):
     jetzt = time.time() if jetzt is None else jetzt
     if jetzt < _TAKT["schnell_bis"]:
         return ABFRAGE_SCHNELL_S
+    t = _grundtakt(jetzt)
+    return None if t is None else takt_nach_fehlern(t, _TAKT["fehler"])
+
+
+def takt_nach_fehlern(takt, fehler):
+    """Antwortet Panoptes nicht, wird der Abstand ab dem zweiten Fehlschlag verdoppelt, hoechstens 10 Minuten
+    (gleiche Regel wie in der HA-Integration). Ein laenger eingestellter Takt bleibt."""
+    return takt if fehler < 2 else min(max(takt, ABFRAGE_FEHLER_MAX_S), takt * 2 ** min(fehler - 1, 10))
+
+
+def _grundtakt(jetzt):
+    """Der eingestellte Takt ohne Schnellphase, None = Pause (kein Tab sichtbar) oder "nur manuell"."""
     if jetzt - _TAKT["sichtbar_ts"] > SICHTBAR_FRIST and not _CFG.get("ha"):
         return None                      # Tab verborgen/zu -> pausiert (ausser Werte gehen an Home Assistant)
     m = _abfrage_min("abfrage_fahrt" if _unterwegs() else "abfrage_geparkt")
@@ -1010,16 +1041,58 @@ def _warte_panoptes(seit):
         t = _panoptes_takt()
         if t is not None and time.time() - seit >= t:
             return
+        if _cloud_wunsch_faellig():
+            return
+
+
+def _cloud_wunsch_faellig(jetzt=None):
+    """Knopf ↻ (oder neu gespeichert): die BYD-Cloud darf vor ihrem Takt gefragt werden, aber hoechstens alle CLOUD_MIN_S."""
+    jetzt = time.time() if jetzt is None else jetzt
+    return bool(_TAKT["cloud_wunsch"]) and jetzt - _TAKT["cloud_ts"] >= CLOUD_MIN_S
+
+
+def _cloud_rueckfall_faellig(jetzt=None):
+    """Nur bei Panoptes-Kopplung: Schweigt Panoptes, gelten fuer den Rueckfall auf die BYD-Cloud dieselben Regeln wie fuer Panoptes -
+    kein sichtbarer Tab oder "nur manuell" heisst: nicht fragen (jede Cloud-Abfrage loest Anfragen ans Auto aus)."""
+    jetzt = time.time() if jetzt is None else jetzt
+    if _cloud_wunsch_faellig(jetzt):
+        return True
+    t = _grundtakt(jetzt)
+    return t is not None and jetzt - _TAKT["cloud_ts"] >= max(t, _TAKT["cloud_abstand"])
+
+
+def _warte_weckbar(sekunden, cloud=False):
+    """Wie time.sleep, aber der Knopf ↻ und eine neue Einrichtung wirken sofort. cloud=True: ↻ mit Mindestabstand, andere
+    Aktionen (Befehle) wecken nicht - eine Abfrage direkt neben einem Befehl kollidiert in der BYD-Cloud (6024)."""
+    ende, quelle = time.time() + sekunden, (_CFG.get("vin"), _CFG.get("datenquelle"), _panoptes_gekoppelt())
+    while time.time() < ende:
+        if _WECKER.wait(1):
+            _WECKER.clear()
+            if not cloud:
+                return
+        if (cloud and _cloud_wunsch_faellig()) or quelle != (_CFG.get("vin"), _CFG.get("datenquelle"), _panoptes_gekoppelt()):
+            return
 
 
 # PYBYD_FEHLT steht in cockpit_texte.py (die englische Fassung braucht ihn als Schluessel).
 from cockpit_texte import PYBYD_FEHLT  # noqa: E402
 
 
-def nutzer_aktion():
-    """Nutzer hat etwas getan: sofort abfragen, dann kurz alle 5 s (hoechstens 60 s)."""
-    _TAKT["schnell_bis"] = time.time() + ABFRAGE_SCHNELL_DAUER
+def nutzer_aktion(auch_cloud=False):
+    """Nutzer hat etwas getan: sofort abfragen, dann kurz alle 5 s (hoechstens 60 s).
+    auch_cloud: ausdruecklich neue Werte gewuenscht (↻, Speichern) -> auch die BYD-Cloud frueher fragen."""
+    _TAKT.update(schnell_bis=time.time() + ABFRAGE_SCHNELL_DAUER, fehler=0)
+    if auch_cloud:
+        _TAKT["cloud_wunsch"] = True
     _WECKER.set()
+
+
+def _tab_sichtbar():
+    """Ein sichtbarer Tab hat Daten geholt. Schaut nach einer Pause wieder jemand hin, gilt sofort der normale Takt."""
+    jetzt = time.time()
+    if jetzt - _TAKT["sichtbar_ts"] > SICHTBAR_FRIST:
+        _TAKT["fehler"] = 0
+    _TAKT["sichtbar_ts"] = jetzt
 
 
 def abfrage_status():
@@ -1040,28 +1113,41 @@ def _poller():
     while True:
         try:
             if not _CFG.get("vin"):
+                if cache:                          # abgemeldet: auch die Werte einer Abfrage, die gerade noch lief
+                    cache.clear()
+                    _STATE.clear()
                 time.sleep(3)
                 continue
             _r0 = time.time()
             if _panoptes_runde(cache):
+                _TAKT.update(fehler=0, cloud_wunsch=False)
                 _warte_panoptes(_r0)
                 continue
+            gekoppelt = _panoptes_gekoppelt()
+            if gekoppelt and _r0 >= _TAKT["schnell_bis"]:
+                _TAKT["fehler"] += 1
             if _CFG.get("datenquelle") == "ha":
                 # Nie zusaetzlich die BYD-Cloud abfragen: haengt an HA schon eine BYD-Anbindung mit
                 # demselben Konto, gaebe es Fehler 6024. Die Cloud bleibt nur fuer Fernbefehle.
                 _ha_quelle_runde(cache)
-                time.sleep(POLL_HA)
+                _TAKT["cloud_wunsch"] = False
+                _warte_weckbar(POLL_HA)
                 continue
             if not _cloud_an():
                 _STATE["_err"] = ("Keine Daten: Panoptes im Auto antwortet gerade nicht und es ist kein "
                                   "BYD-Konto eingerichtet. Ist das Auto wach und im Netz?")
-                _warte_panoptes(_r0) if _panoptes_gekoppelt() else time.sleep(POLL_PANOPTES)
+                _TAKT["cloud_wunsch"] = False
+                _warte_panoptes(_r0) if gekoppelt else _warte_weckbar(POLL_PANOPTES)
                 continue
             if _STATE.get("_auth_blocked") or _CFG.get("auth_blocked"):
                 _STATE["_auth_blocked"] = True
                 _STATE["_err"] = ("BYD-Anmeldung pausiert. Bitte in den Einstellungen das separate "
                                   "Cockpit-Konto korrigieren und einmal bewusst speichern.")
-                time.sleep(30)
+                _TAKT["cloud_wunsch"] = False
+                _warte_panoptes(_r0) if gekoppelt else time.sleep(30)
+                continue
+            if gekoppelt and not _cloud_rueckfall_faellig():
+                _warte_panoptes(_r0)
                 continue
             if time.time() < _HOLD_UNTIL:    # Befehl laeuft -> nicht pollen (sonst 6024-Kollision)
                 time.sleep(4)
@@ -1072,7 +1158,8 @@ def _poller():
                 # F-5 (1.27): verstaendlich statt "pip install" - die Pakete fuer Windows (Start.bat) und Linux/Mac (start.sh)
                 # bringen pybyd mit; es fehlt nur, wenn evcockpit.py direkt gestartet wird
                 _STATE["_err"] = PYBYD_FEHLT
-                time.sleep(30)
+                _TAKT["cloud_wunsch"] = False
+                _warte_panoptes(_r0) if gekoppelt else time.sleep(30)
                 continue
             online = False
             try:
@@ -1098,7 +1185,9 @@ def _poller():
             drv = online and str((st or {}).get("gear", "")).upper() in ("D", "R")
             # Takt aus dem Assistenten (Minuten). Schlafendes Auto immer 15 min -> schont die 12V.
             wach = max(60, int(_CFG.get("poll_min") or 5) * 60)
-            time.sleep(POLL_DRIVE if drv else (wach if online else POLL_IDLE))
+            abstand = POLL_DRIVE if drv else (wach if online else POLL_IDLE)
+            _TAKT.update(cloud_ts=time.time(), cloud_abstand=abstand, cloud_wunsch=False)
+            _warte_panoptes(_r0) if gekoppelt else _warte_weckbar(abstand, cloud=True)
         except Exception as e:               # nichts darf den Poller killen
             _STATE["_err"] = _friendly(e)
             time.sleep(30)
@@ -1382,6 +1471,8 @@ def _planer_loop():
             return {}
 
     def speichern(d):
+        if not _darf_schreiben():
+            return
         CFG_DIR.mkdir(parents=True, exist_ok=True)
         tmp = PLANER_FAKTOR_FILE.with_suffix(".tmp")
         tmp.write_text(json.dumps(d), encoding="utf-8")
@@ -1544,8 +1635,10 @@ def _tarif_art(auffrischen=True):
 
 def _preis_erlaubt(auffrischen=True):
     """Boersenpreise nur, wenn der Schalter 'dynamischer Stromtarif' AN ist UND Panoptes keinen festen Preis/Zeittarif meldet."""
+    if not _CFG.get("show_price"):
+        return False                              # Schalter aus: dafuer das Auto gar nicht erst fragen
     art = _tarif_art(auffrischen)
-    return bool(_CFG.get("show_price")) and (art is None or art == _TARIF_BOERSE)      # Tarif unlesbar: nur der Schalter; sonst NUR "boerse"
+    return (art is None or art == _TARIF_BOERSE)      # Tarif unlesbar: nur der Schalter; sonst NUR "boerse"
 
 
 def _price_loop():
@@ -2695,6 +2788,15 @@ def _zugang_schluessel():
     return _ZUGANG["schluessel"]
 
 
+def _zugang_sichern():
+    """Nach dem Abmelden fehlt zugang.key, der offene Browser gilt aber weiter: beim neuen Einrichten denselben Schluessel ablegen."""
+    import zugang
+    try:
+        zugang.schluessel_ablegen(CFG_DIR, _zugang_schluessel())
+    except OSError:
+        pass
+
+
 def _zusatz_hosts():
     """Weitere Namen, unter denen das Cockpit erreichbar sein darf (z. B. Tailscale-Name, NAS-Name):
     Umgebung EVCOCKPIT_HOSTS oder Einstellung erlaubte_hosts (nur von Hand in config.json, nicht ueber /save)."""
@@ -3348,7 +3450,7 @@ class H(BaseHTTPRequestHandler):
             self._send(qr_klein.svg(qr_klein.matrix(_lan_link())), "image/svg+xml")
         elif p == "/data":
             if "sichtbar=1" in (urllib.parse.urlparse(self.path).query or ""):
-                _TAKT["sichtbar_ts"] = time.time()
+                _tab_sichtbar()
             d = dict(_STATE)
             d["abfrage"] = abfrage_status()
             d["show_price"] = _preis_erlaubt(False)
@@ -3654,7 +3756,7 @@ class H(BaseHTTPRequestHandler):
             _BR["grund"] = r["grund"]
             return self._send(json.dumps(r), "application/json")
         if u.path == "/jetzt":
-            nutzer_aktion()
+            nutzer_aktion(auch_cloud=True)
             return self._send(json.dumps({"ok": True}), "application/json")
         if u.path == "/abfrage":
             try:
@@ -4373,10 +4475,11 @@ class H(BaseHTTPRequestHandler):
                 c = dict({k: v for k, v in _CFG.items() if k not in weg}, **c)
                 save_cfg(c)
                 load_cfg()
+                _zugang_sichern()
                 _STATE.clear()
                 if gleiches_auto:                   # letzte bekannte Werte (mit ihrem Alter) statt leerer Seite
                     _STATE.update({k: v for k, v in load_cache().items() if v is not None})
-                nutzer_aktion()                     # und gleich neu beim Auto nachfragen
+                nutzer_aktion(auch_cloud=True)      # und gleich neu beim Auto nachfragen
                 threading.Thread(target=ping_optin, daemon=True).start()
                 self._send(json.dumps({"ok": True}), "application/json")
             except Exception as e:
@@ -4394,18 +4497,56 @@ class H(BaseHTTPRequestHandler):
             else:
                 self._send(json.dumps({"ok": False}), "application/json")
         elif u.path == "/logout":
-            # Abmelden: Zugangsdaten und Fahrzeugdaten vom Rechner loeschen.
             try:
-                for f in (CFG_FILE, CACHE_FILE, PHOTO_FILE):
-                    if f.exists():
-                        f.unlink()
-                _CFG.clear()
-                _STATE.clear()
-                self._send(json.dumps({"ok": True}), "application/json")
+                self._send(json.dumps(_abmelden(), ensure_ascii=False), "application/json")
             except Exception as e:
                 self._send(json.dumps({"ok": False, "error": str(e)[:120]}), "application/json")
         else:
             self._send(json.dumps({"ok": False}), "application/json", 404)
+
+
+# Speicherzustaende mit Zugangs- oder Fahrzeugdaten; beim Abmelden zurueck auf den Stand direkt nach dem Start
+_LEER = {n: copy.deepcopy(globals()[n]) for n in (
+    "_CFG", "_STATE", "_MSG", "_BILD_URLS", "_PANOPTES", "_PANOPTES_K", "_PAN_TEST", "_HANDY_ANFRAGE", "_PAN_ANFRAGE", "_PLANER_NEU",
+    "_BR", "_QR_ANFRAGE", "_UPD", "_LETZT", "_LADEN", "_NACHFRAGE", "_VORSCHAU", "_CAMPING", "_ROUTE", "_PAN_ID", "_RP2", "_PROFIL",
+    "_TARIF", "_BILD", "_HA_ANMELDUNG", "_WB_VOM_AUTO", "_TAKT")}
+
+
+def _abmelden():
+    """Alles vergessen: Schluesselbund, Dateien, Arbeitsspeicher. -> {ok, fehler: [nicht geloescht], bleibt: [von hier nicht loeschbar]}"""
+    global _HA_ZUGANG, _PLANER
+    import abmelden
+    import geheim
+    import ladenachfrage
+    import panoptes_source as ps
+    alt = dict(_CFG)
+    bleibt = abmelden.bleibt(alt)
+    kennung = alt.get("install_id") or alt.get("_ping_loeschen")
+    if kennung and not _ping_id_loeschen(kennung):
+        bleibt.append(abmelden.PING_BLEIBT)
+    with _SPEICHER_LOCK:                                  # kein Faden schreibt dazwischen
+        for t in threading.enumerate():
+            if t is not threading.current_thread():
+                _ABGEMELDET.add(t)
+        for n, leer in _LEER.items():
+            globals()[n].clear()
+            globals()[n].update(copy.deepcopy(leer))
+        ladenachfrage._CACHE.clear()
+        ps._STUFE_CACHE.update(t=0.0, url="", ok=False)
+        _HA_ZUGANG = None
+        if _PLANER is not None:
+            _PLANER = type(_PLANER)(speicher=(_PLANER.laden, _PLANER.speichern))
+        _weg_einrichten()                                 # ohne Zugang: Bruecken-Sitzung zu
+        fehler = abmelden.dateien_loeschen(CFG_DIR)
+        fehler += ["Schlüsselbund: " + k for k in geheim.alles_loeschen(_profil_id())]
+    cli, _HA["cli"], _HA["ok"] = _HA["cli"], None, False
+    if cli is not None:
+        try:
+            cli.loop_stop()
+            cli.disconnect()
+        except Exception:
+            pass
+    return {"ok": not fehler, "fehler": fehler, "bleibt": bleibt}
 
 
 def main():

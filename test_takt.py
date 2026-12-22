@@ -24,7 +24,7 @@ class TestTakt(unittest.TestCase):
         self.cfg, self.state = dict(ev._CFG), dict(ev._STATE)
         ev._CFG.clear()
         ev._STATE.clear()
-        ev._TAKT.update(sichtbar_ts=time.time(), schnell_bis=0.0)
+        ev._TAKT.update(sichtbar_ts=time.time(), schnell_bis=0.0, fehler=0)
 
     def tearDown(self):
         ev._CFG.clear(); ev._CFG.update(self.cfg)
@@ -125,7 +125,7 @@ class TestAkkuGeschaetzt(unittest.TestCase):
         i = q.index("gleiches_auto = c.get(\"vin\") == _CFG.get(\"vin\")")
         teil = q[i:i + 1500]
         self.assertIn("load_cache()", teil)                                 # letzte bekannte Werte statt leer
-        self.assertIn("nutzer_aktion()", teil)                              # und sofort neu fragen
+        self.assertIn("nutzer_aktion(auch_cloud=True)", teil)                              # und sofort neu fragen
         self.assertGreaterEqual(q.count('cache["_poll_ts"] = time.time()'), 3)   # Alter ueberlebt den Neustart
 
     def test_handeintrag_gewinnt(self):

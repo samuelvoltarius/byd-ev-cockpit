@@ -565,6 +565,8 @@ def kopplung_status(url, aid, roh=_roh):
 
 HANDY_AKTIONEN = ("klima_an", "klima_aus", "zusperren", "sitzheizung", "heizen_stoppen", "update_starten",
                   "vorheizen_entfrosten")        # NIE "aufsperren": das gibt es im Cockpit nicht (Regel)
+UNKLAR = "Gesendet, aber ohne Antwort. Vielleicht ist es angekommen – bitte am Auto prüfen, bevor du es noch einmal versuchst."
+AKTION_TIMEOUT = 15        # ein Befehl wird nie wiederholt -> dem Auto Zeit fuer die Antwort lassen
 HANDY_GRUENDE = {
     "nicht_erlaubt": "Dieses Gerät darf das nicht. In Panoptes unter „Gekoppelte Geräte“ das Recht einschalten.",
     "nicht_vorhanden": "Das kommt mit Panoptes 0.1.19.1 – dein Panoptes kann es noch nicht.",
@@ -573,6 +575,7 @@ HANDY_GRUENDE = {
     "auto_laeuft": "Das Auto ist eingeschaltet. Das geht nur, wenn es aus ist.",
     "gate": "Panoptes lässt den Befehl gerade nicht zu.",
     "keine_antwort": "Panoptes antwortet nicht.",
+    "unklar": UNKLAR,
     "werte": "Sitz oder Stufe ungültig.",
     "cloud_gate_car_on": "Das Auto ist eingeschaltet. Das geht nur, wenn es aus ist.",
     "cloud_gate_state_unknown": "Ob das Auto aus ist, weiß Panoptes gerade nicht. Bitte kurz warten.",
@@ -615,13 +618,15 @@ def handy_aktion(url, jwt, aktion, felder=None, http=_http):
         return {"ok": False, "grund": "nicht_angemeldet"}
     body = dict(felder or {}, aktion=aktion)
     try:
-        d = http(url.rstrip("/") + "/api/handy/v1/aktion", body, jwt=jwt)
+        d = http(url.rstrip("/") + "/api/handy/v1/aktion", body, jwt=jwt, timeout=AKTION_TIMEOUT)
     except NichtAngemeldet:
         return {"ok": False, "grund": "nicht_angemeldet"}
     except urllib.error.HTTPError as e:
         return {"ok": False, "grund": {404: "nicht_vorhanden", 429: "ratenlimit"}.get(e.code, "http_%s" % e.code)}
-    except Exception:
+    except urllib.error.URLError:             # nicht verbunden: der Befehl ging nicht hinaus
         return {"ok": False, "grund": "keine_antwort"}
+    except Exception:                         # hinausgegangen, aber die Antwort fehlt (Zeit um, Verbindung weg)
+        return {"ok": False, "grund": "unklar"}
     if d.get("_status") == 403 and not d.get("grund"):
         return dict({"ok": False, "grund": "nicht_erlaubt"}, **_text_von(d))
     if d.get("ok") is True:
@@ -681,6 +686,8 @@ def antwort_satz(name, r, gruende=None):
     if r.get("ok"):
         return "ℹ️ " + name + " gesendet – das Auto hat es noch nicht zurückgemeldet. Bitte kurz prüfen."
     g = r.get("grund") or "unbekannt"
+    if g == "unklar":
+        return "❓ " + name + ": " + gruende.get(g, UNKLAR)
     return "⛔ " + name + " nicht gesendet: " + (r.get("text") or gruende.get(g, "Panoptes lehnt ab (%s)" % g))
 
 

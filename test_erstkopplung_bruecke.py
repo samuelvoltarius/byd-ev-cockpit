@@ -186,7 +186,7 @@ class Handler(unittest.TestCase):
             aufrufe.append((einmal, code))
             return {"jwt": "jwt-handy", "kopplung_id": "k-7", "felder": dict(self.FELDER)}
         lk = link({"v": 2, "c": "K4711x", "b": {"p": K32, "a": K32, "z": K32}})
-        with mock.patch.object(bc, "erstkopplung", erst), mock.patch.object(ev, "nutzer_aktion", lambda: None), \
+        with mock.patch.object(bc, "erstkopplung", erst), mock.patch.object(ev, "nutzer_aktion", lambda **k: None), \
                 mock.patch.object(ev, "ping_optin", lambda: None):
             d = self.frage("/panoptes/test", {"url": "", "code": lk})
             self.assertEqual(d, {"ok": True, "soc": None, "url": bc.NUR_BRUECKE, "bruecke": True})

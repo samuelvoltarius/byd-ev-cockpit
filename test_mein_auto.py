@@ -3,6 +3,7 @@ import os
 import re
 import tempfile
 import unittest
+from unittest import mock
 
 _D = tempfile.mkdtemp()
 os.environ["EVCOCKPIT_CFGDIR"] = _D
@@ -289,6 +290,17 @@ class WaechterFenster1203(unittest.TestCase):
 
 
 class Boersenpreis1204(unittest.TestCase):
+    def test_schalter_aus_fragt_das_auto_nicht(self):
+        """1.30: frueher fragte die Preisschleife alle 30 Min. /api/ladeplan, auch wenn der Strompreis gar nicht gezeigt wird."""
+        gefragt = []
+        with mock.patch.dict(ev._CFG, {"show_price": False}), mock.patch.dict(ev._TARIF, {"ts": 0.0, "art": None}), \
+                mock.patch.object(ev, "_panoptes_obj", lambda: gefragt.append(1)):
+            self.assertFalse(ev._preis_erlaubt())
+            self.assertEqual(gefragt, [])
+            ev._CFG["show_price"] = True
+            self.assertTrue(ev._preis_erlaubt())
+            self.assertEqual(gefragt, [1])
+
     def test_nur_mit_schalter_und_ohne_festen_tarif(self):
         alt_cfg, alt_t = dict(ev._CFG), dict(ev._TARIF)
         try:

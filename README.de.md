@@ -184,7 +184,7 @@ EVCOCKPIT_CFGDIR=~/.evcockpit-zweitwagen EVCOCKPIT_PORT=8100 ./start.sh
 ## Was es braucht
 
 - Ein BYD mit Cloud-Anbindung (BYD-App-Konto).
-- Python 3.10+ (bei Linux/Mac), Windows-Paket bringt es mit.
+- Python 3.11+ (bei Linux/Mac), Windows-Paket bringt es mit.
 - Steht auf den Schultern von [**pyBYD**](https://pypi.org/project/pybyd/) — ohne diese
   Bibliothek gäbe es das hier nicht.
 

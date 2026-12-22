@@ -7,6 +7,7 @@ KEIN Aufsperren, KEIN Finden/Blinken (Regel A+)."""
 import re
 
 import anpassen
+from abfrage_js import ABFRAGE_JS
 
 CSS = r"""
 *{box-sizing:border-box}
@@ -630,11 +631,14 @@ function posGross(){
 function posZu(){const w=el('pm');if(w)w.classList.remove('on');document.body.style.overflow='';if(BIGMAP){try{BIGMAP.remove();}catch(e){}BIGMAP=null;}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')posZu();});
 // Laden: Daten holen
-let TIMER=null;
-async function load(){
- clearTimeout(TIMER);let t=60000;
- try{const s=await (await fetch('/data',{cache:'no-store'})).json();zeichne(s);autoBild(s);woche(s);
-  if(s.abfrage&&s.abfrage.takt_s)t=Math.min(60000,Math.max(5000,s.abfrage.takt_s*500));}catch(e){}
+// @@ABFRAGE_JS@@
+let ABSTAND=60000,WB_T=0;       // WB_T: letzter Wallbox-Abruf - die Wallbox wird nicht oefter gefragt als vorher
+const ABF=evcAbfrage({abstand:()=>ABSTAND,
+ daten(s){zeichne(s);autoBild(s);woche(s);ABSTAND=s.abfrage&&s.abfrage.takt_s?Math.min(60000,Math.max(5000,s.abfrage.takt_s*500)):60000;},
+ ende(){if(Date.now()-WB_T>=ABSTAND)wbKachel();}});
+function load(){WB_T=0;return ABF.hole();}
+async function wbKachel(){
+ WB_T=Date.now();
  try{const w=await (await fetch('/wallbox/status',{cache:'no-store'})).json();const lp=w&&w.ok&&w.quelle&&w.ladepunkte&&w.ladepunkte[0];
   const wt=el('t_wallbox');if(lp){wt.style.display='';const kw0=lp.leistungW!=null?z(Math.round(lp.leistungW/100)/10,1)+' kW':'–';
    el('t_wallbox_v').textContent=lp.erreichbar===false?__T('nicht erreichbar'):lp.laedt?__T('lädt')+' · '+kw0:__T('bereit');el('t_wallbox_v').className='v '+(lp.laedt?'ok':lp.erreichbar===false?'warn':'');
@@ -646,8 +650,7 @@ async function load(){
    zl.push('Wallbox: '+esc(lp.erreichbar===false?__T('nicht erreichbar'):lp.laedt?__T('lädt'):__T('bereit'))+' · '+k+(lp.stromA!=null?' · '+lp.stromA+' A':''));
    if(lp.faehigkeiten&&lp.faehigkeiten.gesperrt)zl.push('🔒 '+esc(__T('Steuerung an der Wallbox-Brücke gesperrt')));
    el('t_laden_m').innerHTML=zl.join('<br>');
-   if(el('t_laden').classList.contains('open')&&!document.querySelector('#wb_box select:focus'))wbLaden();}}catch(e){}
- TIMER=setTimeout(load,t);}
+   if(el('t_laden').classList.contains('open')&&!document.querySelector('#wb_box select:focus'))wbLaden();}}catch(e){}}
 // Panoptes 0.1.43.25: Verbrauch der letzten 7 Tage laut BYD gegen den Schnitt des gleichen Modells (Panoptes holt das hoechstens einmal am Tag)
 function woche(s){const w=s&&s.byd_woche,t=el('t_woche');if(!t)return;if(!w||!w.selbst||!w.tageMitFahrt){t.style.display='none';return;}t.style.display='';
  const m=w.modell||[],alle=w.selbst.concat(m).filter(v=>v!=null),max=Math.max.apply(null,alle.concat([1]));
@@ -658,8 +661,7 @@ function woche(s){const w=s&&s.byd_woche,t=el('t_woche');if(!t)return;if(!w||!w.
  el('t_woche_v').innerHTML=w.selbstSchnitt!=null?z(w.selbstSchnitt,1)+' <small>kWh/100 km</small>':'–';
  let d='';if(w.selbstSchnitt!=null&&w.modellSchnitt!=null){const p=Math.round((w.selbstSchnitt/w.modellSchnitt-1)*100);d=p===0?__T('genau wie der Modellschnitt'):(Math.abs(p)+' % '+__T(p<0?'sparsamer als der Modellschnitt':'mehr als der Modellschnitt'))+' ('+z(w.modellSchnitt,1)+')';}
  el('t_woche2').textContent=[__T('Letzte 7 Tage laut BYD'),w.tageMitFahrt+' '+__T(w.tageMitFahrt===1?'Tag mit Fahrt':'Tage mit Fahrt'),d].filter(Boolean).join(' · ');}
-function manualRefresh(){clearTimeout(TIMER);fetch('/jetzt',{method:'POST'}).catch(function(){}).then(function(){setTimeout(load,1500);});}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){clearTimeout(TIMER);load();}else clearTimeout(TIMER);});
+function manualRefresh(){WB_T=0;ABF.jetzt();}
 load();
 // 1.23: Sprung aus "Mehr" (7 Bereiche) direkt in eine Bedien-Kachel, z. B. /#k-klima
 (function(){const m=/^#k-(route|laden|klima|camping)$/.exec(location.hash||'');if(!m)return;const t=el('t_'+m[1]);if(!t||t.style.display==='none')return;if(!t.classList.contains('open'))kachelUm(m[1]);t.scrollIntoView({block:'start'});})();
@@ -712,7 +714,7 @@ def seite(karten_stil="", panoptes_web="", cockpit=""):
     klima_tile = _tile("klima", "snow", "Klima", "t_klima_v", "t_klima_m", KLIMA_AUF)
     camp_tile = _tile("camping", "tent", "Camping", "t_camping_v", "t_camping_m", camp_auf)
     html = (HEAD.replace("@@CSS@@", CSS.replace("@@ALT_CSS@@", css)) + BODY_TEIL1 + '<div class="gk gk-steuern">Steuern</div>' + route_tile + laden_tile + WALLBOX_TILE + klima_tile + camp_tile + BODY_TEIL3
-            + JS.replace("// @@ROUTE_JS@@", rj).replace("// @@CAMPING_JS@@", cj)) + "</html>"
+            + JS.replace("// @@ABFRAGE_JS@@\n", ABFRAGE_JS).replace("// @@ROUTE_JS@@", rj).replace("// @@CAMPING_JS@@", cj)) + "</html>"
     html = html.replace("@@ROUTE_HTML@@", "").replace("@@CAMPING_HTML@@", "")
     html = html.replace("@@ANP_KNOPF@@", anpassen.KNOPF).replace("@@ANP_CSS@@", anpassen.CSS).replace("// @@ANP_JS@@", anpassen.JS)
     html = html.replace("<div class=wm id=wm ", anpassen.FUSS + "<div class=wm id=wm ", 1)

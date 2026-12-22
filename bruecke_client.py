@@ -11,9 +11,11 @@ import base64
 import io
 import json
 import re
+import socket
 import threading
 import time
 import urllib.error
+import urllib.parse
 
 import noise_rein as nr
 import ws_klein
@@ -42,14 +44,17 @@ GRUND_TEXT = {
     "zu_alt": "Dein Panoptes kann das erste Koppeln über das Internet noch nicht (ab Version 0.1.24). Bitte einmal im selben WLAN koppeln.",
 }
 
+SCHREIB_LEERLAUF_S = 10.0     # Befehle: aeltere ruhende Sitzung vorher neu aufbauen (nach dem Senden wird nichts wiederholt)
 STANDARD_SERVER = "https://byd.serveone.at/bruecke"
 NUR_BRUECKE = "https://panoptes.bruecke.invalid"     # Adresse fuer ein Auto, das nur ueber die Bruecke erreichbar ist (.invalid loest nie auf)
 
 
 class BrueckeFehler(Exception):
-    def __init__(self, grund, detail=""):
+    """gesendet=True: die Anfrage ging vollstaendig hinaus, nur die Antwort fehlt - sie kann im Auto angekommen sein."""
+
+    def __init__(self, grund, detail="", gesendet=False):
         super().__init__(GRUND_TEXT.get(grund, grund) + ((" (" + detail + ")") if detail else ""))
-        self.grund, self.detail = grund, detail
+        self.grund, self.detail, self.gesendet = grund, detail, gesendet
 
 
 def b64u(b):
@@ -221,9 +226,13 @@ class Bruecke:
                 return a                      # Antworten auf frueher abgebrochene Anfragen werden uebersprungen
 
     def anfrage(self, methode, pfad, header=None, body=None, timeout=15.0):
-        """-> {"s": Status, "h": {Kopfzeilen klein}, "b": bytes}. BrueckeFehler bei allem, was nicht Antwort des Autos ist."""
+        """-> {"s": Status, "h": {Kopfzeilen klein}, "b": bytes}. BrueckeFehler bei allem, was nicht Antwort des Autos ist.
+        Wiederholt wird auf einer alten Sitzung hoechstens einmal: Lesen (GET) immer, alles andere (Befehle!) nur, wenn schon das
+        SENDEN scheiterte. Ging die Anfrage hinaus und fehlt nur die Antwort, kann das Auto sie ausgefuehrt haben -> nie noch einmal."""
+        lesen = str(methode).upper() == "GET"
         with self.lock:
-            if self.ws is not None and self.uhr() - self.zuletzt > self.leerlauf:
+            # Schreiben prueft die Sitzung nicht erst mit dem Befehl: nach kurzer Ruhe lieber gleich eine frische Verbindung
+            if self.ws is not None and self.uhr() - self.zuletzt > (self.leerlauf if lesen else min(self.leerlauf, SCHREIB_LEERLAUF_S)):
                 self._zu()
             frist = self.uhr() + timeout
             neu = self.ws is None
@@ -237,16 +246,19 @@ class Bruecke:
                     req["b"] = body.decode("utf-8") if isinstance(body, (bytes, bytearray)) else str(body)
                 except UnicodeDecodeError:
                     req["b"], req["b64"] = base64.b64encode(body).decode(), True
+            gesendet = False
             try:
                 self._gestueckelt_senden(json.dumps(req, separators=(",", ":")).encode("utf-8"))
+                gesendet = True
                 a = self._antwort_lesen(req["id"], frist)
             except (ws_klein.WsFehler, OSError):
                 self._zu()
-                if neu:
-                    raise BrueckeFehler("netz")
+                if neu or (gesendet and not lesen):
+                    raise BrueckeFehler("netz", gesendet=gesendet)
                 return self.anfrage(methode, pfad, header, body, max(2.0, frist - self.uhr()))    # alte Sitzung war weg: einmal neu
             except BrueckeFehler as e:
-                if neu or e.grund not in ("netz", "zeit"):
+                e.gesendet = gesendet
+                if neu or e.grund not in ("netz", "zeit") or (gesendet and not lesen):
                     raise
                 return self.anfrage(methode, pfad, header, body, max(2.0, frist - self.uhr()))
             self.zuletzt = self.uhr()
@@ -307,11 +319,25 @@ def erstkopplung(einmal, code, name, ws_klasse=ws_klein.WsKlein, zufall=None, ti
 
 
 # ------------------------------------------------------------ Weg: direkt oder Bruecke
+def erreichbar(url, timeout):
+    """Nimmt die Gegenstelle ueberhaupt eine Verbindung an? Nur Verbinden, nichts senden."""
+    u = urllib.parse.urlsplit(url)
+    try:
+        socket.create_connection((u.hostname, u.port or (443 if u.scheme == "https" else 80)), timeout).close()
+        return True
+    except (OSError, ValueError):
+        return False
+
+
 class Weg:
     """Wahl des Wegs zu EINEM Panoptes (basis = dessen Direkt-Adresse, z. B. http://100.x.x.x:8180). Erst direkt (kurz), dann Bruecke.
-    Scheitert der Direktweg, wird er erst nach `pause_s` wieder versucht. aktiv: "direkt" | "bruecke" | "" (noch nichts)."""
+    Scheitert der Direktweg, wird er erst nach `pause_s` wieder versucht. aktiv: "direkt" | "bruecke" | "" (noch nichts).
+    Schreiben (daten vorhanden): erst nur anklopfen (`erreichbar`), dann mit der vollen Frist senden. Auf die Bruecke wechselt es nur,
+    wenn direkt nichts hinausging - sonst koennte ein Befehl zweimal im Auto ankommen."""
 
-    def __init__(self, basis, bruecke, direkt_http, direkt_roh, uhr=time.time, pause_s=60.0, direkt_timeout=2.5, jwt_bruecke=None):
+    def __init__(self, basis, bruecke, direkt_http, direkt_roh, uhr=time.time, pause_s=60.0, direkt_timeout=2.5, jwt_bruecke=None,
+                 erreichbar=erreichbar):
+        self.erreichbar = erreichbar
         self.jwt_bruecke = jwt_bruecke            # Ueber die Bruecke gilt NUR der Zugang (JWT) der Handy-Kopplung, die den Handshake gemacht hat
         self.basis = (basis or "").rstrip("/")
         self.bruecke, self.direkt_http, self.direkt_roh, self.uhr = bruecke, direkt_http, direkt_roh, uhr
@@ -329,7 +355,7 @@ class Weg:
             return False                        # 1.28: nur ueber die Bruecke gekoppelt - es gibt keinen direkten Weg
         return self.uhr() >= self.direkt_wieder
 
-    def _ueber_bruecke(self, url, daten, jwt, timeout):
+    def _ueber_bruecke(self, url, daten, jwt, timeout, methode=None):
         if self.bruecke is None:
             raise urllib.error.URLError("kein Weg")
         kopf = {"Content-Type": "application/json", "Accept": "application/json"}
@@ -338,10 +364,12 @@ class Weg:
         if jwt:
             kopf["Authorization"] = "Bearer " + jwt
         try:
-            r = self.bruecke.anfrage("POST" if daten is not None else "GET", self._pfad(url), kopf,
+            r = self.bruecke.anfrage(methode or ("POST" if daten is not None else "GET"), self._pfad(url), kopf,
                                      json.dumps(daten).encode() if daten is not None else None, timeout)
         except BrueckeFehler as e:
             self.letzter_fehler = e.grund
+            if e.gesendet and daten is not None:
+                raise TimeoutError(str(e))        # wie im Direktweg: gesendet, aber ohne Antwort (URLError = gar nicht hinausgegangen)
             raise urllib.error.URLError(str(e))
         self.aktiv, self.letzter_fehler = "bruecke", ("jwt" if r["s"] == 401 else "")      # 401 innen: der Handy-Zugang ist abgelaufen
         try:
@@ -352,34 +380,50 @@ class Weg:
     def _kurz(self, timeout):
         return min(timeout, self.direkt_timeout) if self.bruecke is not None else timeout
 
+    def _direkt_offen(self, schreiben):
+        """Darf es jetzt direkt gehen? Beim Schreiben vorher anklopfen (nur wenn es die Bruecke als Ausweg gibt)."""
+        if not self._direkt_moeglich():
+            return False
+        if schreiben and self.bruecke is not None and not self.erreichbar(self.basis, self.direkt_timeout):
+            self.direkt_wieder = self.uhr() + self.pause_s
+            return False
+        return True
+
+    def _wechseln(self, e, schreiben):
+        """Direkter Weg gescheitert: True = ueber die Bruecke weiter. Beim Schreiben nur, wenn nichts hinausging (URLError)."""
+        if self.bruecke is None:
+            return False
+        self.direkt_wieder = self.uhr() + self.pause_s
+        return not schreiben or isinstance(e, urllib.error.URLError)
+
     # -- (Status, JSON) wie panoptes_source._roh
     def roh(self, url, daten=None, timeout=15.0, jwt=""):
-        if self._direkt_moeglich():
+        schreiben = daten is not None
+        if self._direkt_offen(schreiben):
             try:
-                r = self.direkt_roh(url, daten, timeout=self._kurz(timeout), jwt=jwt)
+                r = self.direkt_roh(url, daten, timeout=timeout if schreiben else self._kurz(timeout), jwt=jwt)
                 self.aktiv, self.letzter_fehler = "direkt", ""
                 return r
-            except OSError:
-                if self.bruecke is None:
+            except OSError as e:
+                if not self._wechseln(e, schreiben):
                     raise
-                self.direkt_wieder = self.uhr() + self.pause_s
         return self._ueber_bruecke(url, daten, jwt, timeout)
 
     # -- JSON-Antwort wie panoptes_source._http (401 -> NichtAngemeldet, 403/409 -> Antwort mit _status, sonst HTTPError)
     def http(self, url, daten=None, jwt="", timeout=15.0, methode=None):
-        if self._direkt_moeglich():
+        schreiben = daten is not None or (methode or "GET").upper() != "GET"
+        if self._direkt_offen(schreiben):
             try:
-                r = self.direkt_http(url, daten, jwt=jwt, timeout=self._kurz(timeout), methode=methode)
+                r = self.direkt_http(url, daten, jwt=jwt, timeout=timeout if schreiben else self._kurz(timeout), methode=methode)
                 self.aktiv, self.letzter_fehler = "direkt", ""
                 return r
             except urllib.error.HTTPError:
                 self.aktiv = "direkt"            # das Auto hat geantwortet (z. B. 404) - der Weg ist in Ordnung
                 raise
             except OSError as e:
-                if e.__class__.__name__ == "NichtAngemeldet" or self.bruecke is None:
+                if not self._wechseln(e, schreiben):
                     raise
-                self.direkt_wieder = self.uhr() + self.pause_s
-        code, d = self._ueber_bruecke(url, daten, jwt, timeout)
+        code, d = self._ueber_bruecke(url, daten, jwt, timeout, methode)
         if code == 401:
             from panoptes_source import NichtAngemeldet
             raise NichtAngemeldet()

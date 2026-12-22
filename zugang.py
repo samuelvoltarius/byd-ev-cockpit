@@ -62,14 +62,22 @@ def schluessel_laden(ordner):
             return s
     except OSError:
         pass
-    f.parent.mkdir(parents=True, exist_ok=True)
     s = secrets.token_urlsafe(24)
+    schluessel_ablegen(ordner, s)
+    return s
+
+
+def schluessel_ablegen(ordner, s):
+    """Schreibt den Schluessel, wenn noch keiner da ist (Datei nur fuer den eigenen Benutzer)."""
+    f = Path(ordner) / DATEI
+    if f.exists() and f.stat().st_size >= 24:
+        return
+    f.parent.mkdir(parents=True, exist_ok=True)
     tmp = f.with_name("%s.%d.neu" % (DATEI, os.getpid()))
     fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as h:
         h.write(s)
     os.replace(tmp, f)
-    return s
 
 
 def gleich(a, b):

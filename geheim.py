@@ -127,6 +127,18 @@ def _kc_loeschen(profil, feld):
     _GESPEICHERT.pop((profil, feld), None)
 
 
+def alles_loeschen(profil):
+    """Abmelden: jedes Feld dieses Profils aus dem Schluesselbund entfernen und nachsehen. -> Felder, die noch da sind.
+    Fragt den Schluesselbund selbst, nicht _GESPEICHERT: dort fehlt, was nie gelesen werden konnte."""
+    global WARNUNG
+    WARNUNG = ""
+    if backend() not in ("keychain", "secretservice"):
+        return []
+    for k in FELDER:
+        _kc_loeschen(profil, k)
+    return [k for k in FELDER if _kc_lesen(profil, k)]
+
+
 # ---------------------------------------------------------------- Konfiguration
 def fuer_platte(cfg, profil=""):
     """Kopie der Konfiguration fuer die Datei: Geheimnisse verschluesselt bzw. im Schluesselbund (mit Zuruecklesen).
