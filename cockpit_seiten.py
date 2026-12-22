@@ -66,9 +66,10 @@ small{color:var(--mut)}
 <div class=card>
  <h2 style="margin-top:0">🔒 Datenschutz</h2>
  <b>Deine Daten bleiben auf diesem Rechner.</b> Zugangsdaten und Fahrzeugdaten werden
- ausschließlich lokal gespeichert (<code>~/.evcockpit/</code>). Die einzige Gegenstelle im Normalbetrieb
- ist die <b>BYD-Cloud selbst</b> — also der Dienst, dessen Daten du abrufst.<br><br>
- <b>Zwei freiwillige Ausnahmen</b>, beide <b>standardmäßig aus</b> und im Assistenten anhakbar:<br>1. <b>Strompreis</b> — dein Rechner fragt aWATTar bzw. energy-charts.info nach den Börsenpreisen deines Landes. Übertragen wird dabei nur die Anfrage selbst (die Gegenstelle sieht deine IP, wie bei jedem Webseitenbesuch) — <b>keine Fahrzeugdaten</b>.<br>2. <b>Nutzungszählung</b> —
+ ausschließlich lokal gespeichert (<code>~/.evcockpit/</code>). Das Cockpit spricht mit der Quelle,
+ die du wählst: Panoptes im Auto, dein Home Assistant oder die BYD-Cloud. Hast du Panoptes auch für unterwegs gekoppelt, läuft
+ diese Verbindung verschlüsselt über unseren Server; mitlesen kann er nicht.<br><br>
+ <b>Alles andere ist ab Werk aus</b> und hat ein eigenes Häkchen, zum Beispiel Karte, 3D-Modell, Ladesäulen in der Nähe, Routenplaner, „Echten Verbrauch lernen“ und Update-Prüfung. Was dabei gesendet wird, steht jeweils daneben. Zwei davon im Einzelnen:<br>1. <b>Strompreis</b> — dein Rechner fragt aWATTar bzw. energy-charts.info nach den Börsenpreisen deines Landes. Übertragen wird dabei nur die Anfrage selbst (die Gegenstelle sieht deine IP, wie bei jedem Webseitenbesuch) — <b>keine Fahrzeugdaten</b>.<br>2. <b>Nutzungszählung</b> —
  Nur wenn du sie im Assistenten aktiv anhakst, sendet das Programm einmal am Tag genau das hier:
  <div style="background:rgba(0,0,0,.3);border-radius:9px;padding:11px;margin-top:9px;font-family:ui-monospace,monospace;font-size:12.5px">
  { "id": "<span>zufällige Installations-ID</span>", "version": "__VERSION__", "model": "<span>dein Automodell</span>" }
@@ -247,8 +248,8 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
 <div class="pan on" data-p=1>
  <div class=ok>
   🔒 <b data-t=einrichtung.daten_lokal></b> Zugangsdaten und Fahrzeugdaten werden nur lokal
-  gespeichert. Dieses Programm sendet <b>nichts</b> an den Entwickler — es spricht nur mit der
-  BYD-Cloud selbst. Nachlesbar: die Datei <code>evcockpit.py</code> ist normaler, lesbarer Text.
+  gespeichert. Das Cockpit spricht mit der Quelle, die du
+  wählst. Alles Weitere ist ab Werk aus und hat ein eigenes Häkchen. Nachlesbar: die Datei <code>evcockpit.py</code> ist normaler, lesbarer Text.
  </div>
  <div class=warn style="border-color:#1F4256;background:rgba(95,214,230,.06)">
   <b data-t=einrichtung.kurz_vorab></b><br>

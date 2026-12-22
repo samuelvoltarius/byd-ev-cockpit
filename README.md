@@ -26,14 +26,13 @@ enough. So the **full source is here in the open**: you (or someone you trust) c
 that the program
 
 - stores your credentials **locally only** (`~/.evcockpit/` on your machine),
-- sends **nothing** to the author or any website,
-- only talks to endpoints you explicitly configure: the **BYD cloud** for the native BYD
-  view and, optionally, your own **Home Assistant**, **evcc**, and devices on the private LAN.
+- only talks to endpoints you set up yourself: **Panoptes** in the car, your **Home Assistant** or the **BYD cloud**, plus
+  evcc and devices on your private network if you want.
 
-There is exactly **one** optional, **off-by-default** exception: an anonymous install ping
-(only "someone installed it" + model, **no** IP, **no** vehicle, **no** identifier) that
-you can allow with a checkbox in the wizard. Search the code for `PING_URL` — nothing more
-than that leaves your machine.
+Everything else is **off by default** and has its own checkbox in the wizard: map, 3D model, nearby chargers, electricity price,
+route planner, "learn real consumption", update check and the anonymous usage count (once a day a random installation ID, the
+version and the car model; no name, no VIN, no location). If you also pair Panoptes for use on the go, that connection runs
+encrypted through the community server, which cannot read it. As with any website visit, every endpoint you use sees your IP address.
 
 **Please create a second BYD account for this tool** and add it to the car as a secondary
 user in the BYD app. That way you don't hand over your main credentials, and you can revoke

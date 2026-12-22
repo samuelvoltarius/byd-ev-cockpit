@@ -25,15 +25,14 @@ Dieses Tool fragt dich nach deinem BYD-Cloud-Login. Das ist Vertrauenssache, und
 jemand, dem du vertraust) kann nachlesen, dass das Programm
 
 - deine Zugangsdaten **nur lokal** speichert (`~/.evcockpit/` auf deinem Rechner),
-- **nichts** an den Autor oder irgendeine Webseite sendet,
-- nur mit ausdrücklich eingerichteten Gegenstellen redet: der **BYD-Cloud** für die
-  native BYD-Ansicht sowie optional deinem **Home Assistant**, **evcc** und lokalen
-  Geräten im privaten Netz.
+- nur mit Gegenstellen redet, die du selbst einrichtest: **Panoptes** im Auto, dein **Home Assistant** oder die **BYD-Cloud**,
+  dazu auf Wunsch evcc und Geräte im privaten Netz.
 
-Es gibt genau **eine** freiwillige, standardmäßig **abgeschaltete** Ausnahme: einen
-anonymen Zähl-Ping (nur „jemand hat es installiert" + Modell, **keine** IP, **kein**
-Fahrzeug, **keine** Kennung), den du im Assistenten per Häkchen erlauben kannst. Such im
-Code nach `PING_URL` — mehr verlässt deinen Rechner nicht.
+Alles andere ist **ab Werk aus** und hat im Assistenten ein eigenes Häkchen: Karte, 3D-Modell, Ladesäulen in der Nähe, Strompreis,
+Routenplaner, „Echten Verbrauch lernen“, Update-Prüfung und die anonyme Nutzungszählung (einmal am Tag eine zufällige
+Installations-ID, die Version und das Automodell; kein Name, keine VIN, kein Standort). Koppelst du Panoptes auch für unterwegs,
+läuft die Verbindung verschlüsselt über den Community-Server, der sie nicht mitlesen kann. Jede angefragte Gegenstelle sieht dabei
+wie bei jedem Webseitenbesuch deine IP-Adresse.
 
 **Bitte lege dir für dieses Tool einen zweiten BYD-Account an** und lade ihn in der
 BYD-App als Zusatznutzer zum Auto ein. So gibst du deine Haupt-Zugangsdaten nicht aus der
