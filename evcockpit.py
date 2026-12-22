@@ -4307,6 +4307,8 @@ class H(BaseHTTPRequestHandler):
                 v2 = None if lk else kopplungslink_v2(code)
                 if lk:
                     url, code = lk
+                if v2 and not v2["code"]:
+                    raise ValueError("Dieser Link ist für andere Geräte. Bitte in Panoptes bei „Alles verbinden“ auch das EV-Cockpit auswählen und den neuen Link einfügen.")
                 if v2:
                     # U-11: neuer Kopplungslink (QR v2) - wie die Handy-App erst die direkten Adressen aus dem Link probieren
                     code, kandidaten = v2["code"], v2["urls"]

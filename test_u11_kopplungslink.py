@@ -29,6 +29,17 @@ class Lesen(unittest.TestCase):
         self.assertEqual(ps.kopplungslink_v2(link({"v": 2, "c": "abcd", "u": ["http://10.0.0.2:8180"], "b": {}})),
                          {"code": "abcd", "urls": ["http://10.0.0.2:8180"], "bruecke": False})
 
+    def test_alles_verbinden_nimmt_nur_den_cockpit_code(self):
+        d = {"v": 2, "c": "HANDY1", "u": ["http://10.0.0.2:8180"], "b": {"p": "P", "a": "A", "z": "Z"},
+             "g": {"cockpit": "COCKPIT1", "homeassistant": "HA1234"}}
+        soll = {"code": "COCKPIT1", "urls": ["http://10.0.0.2:8180"], "bruecke": False}
+        self.assertEqual(ps.kopplungslink_v2(link(d)), soll)
+        self.assertIsNone(ps.einmal_zugang_aus_link(link(d)))          # der Einmal-Zugang gehoert dem Handy
+        ohne_handy = {k: v for k, v in d.items() if k not in ("c", "b")}
+        self.assertEqual(ps.kopplungslink_v2(link(ohne_handy)), soll)
+        self.assertEqual(ps.kopplungslink_v2(link({**d, "g": {"homeassistant": "HA1234"}}))["code"], "")
+        self.assertIsNone(ps.kopplungslink_v2(link({**d, "g": {"cockpit": "a b"}})))
+
     def test_kaputt_oder_fremd(self):
         for t in ("", "482913", "https://x/#k=@@@", link({"v": 1, "c": "abcd", "u": ["http://a"]}),
                   link({"v": 2, "c": "a b", "u": ["http://a"]}), link({"v": 2, "c": "abcd"}),
@@ -68,6 +79,12 @@ class Handler(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.srv.shutdown()
+
+    def test_link_nur_fuer_andere_geraete_verbraucht_nichts(self):
+        d = self.frage({"code": link({"v": 2, "c": "HANDY1", "u": ["http://10.0.0.2:8180"], "g": {"homeassistant": "HA1234"}})})
+        self.assertFalse(d["ok"])
+        self.assertIn("Alles verbinden", d["error"])
+        self.assertEqual(Attrappe.versuche, [])
 
     def setUp(self):
         Attrappe.versuche = []

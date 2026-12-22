@@ -780,7 +780,9 @@ def aus_kopplungslink(text):
 
 def kopplungslink_v2(text):
     """Kopplungslink v2 wie in der Handy-App (Adresse.kt KopplungsLink.v2): https://.../p/#k=<base64url JSON {v:2, c, u:[...], b:{...}}>.
-    -> {"code": c, "urls": [direkte Adressen, nur http(s)://host[:port]], "bruecke": bool (Einmal-Zugang b.z dabei)} oder None."""
+    -> {"code": c, "urls": [direkte Adressen, nur http(s)://host[:port]], "bruecke": bool (Einmal-Zugang b.z dabei)} oder None.
+    "Alles verbinden" traegt in g je Geraet einen eigenen Code: Das Cockpit nimmt nur g.cockpit, c und b gehoeren dem Handy.
+    Hat der Link ein g ohne cockpit, ist code "" (Link gilt fuer andere Geraete)."""
     import base64
     t = (text or "").strip()
     i = t.find("#k=")
@@ -793,16 +795,17 @@ def kopplungslink_v2(text):
         return None
     if not isinstance(j, dict) or j.get("v") != 2:
         return None
-    code = str(j.get("c") or "").strip()
-    if not re.fullmatch(r"[A-Za-z0-9_-]{4,64}", code):
+    g = j.get("g") if isinstance(j.get("g"), dict) else None
+    code = str((j.get("c") if g is None else g.get("cockpit")) or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{4,64}", code) and (code or g is None):
         return None
     urls = []
     for u in (j.get("u") if isinstance(j.get("u"), list) else [])[:8]:
         m = re.fullmatch(r"\s*(https?://[A-Za-z0-9.\-\[\]:]{1,100})/?\s*", str(u))
         if m and m.group(1) not in urls:
             urls.append(m.group(1))
-    b = j.get("b") if isinstance(j.get("b"), dict) else {}
-    if not urls and not b:
+    b = j.get("b") if g is None and isinstance(j.get("b"), dict) else {}
+    if code and not urls and not b:
         return None
     return {"code": code, "urls": urls, "bruecke": bool(b.get("z"))}
 
@@ -811,7 +814,8 @@ def einmal_zugang_aus_link(text):
     """1.28: Einmal-Zugang (b = {p, a, z[, s]}) aus einem Kopplungslink v2 -> bruecke_client.einmal_zugang oder None."""
     import base64
     import bruecke_client as bc
-    if not kopplungslink_v2(text):
+    v2 = kopplungslink_v2(text)
+    if not v2 or not v2["bruecke"]:
         return None
     t = (text or "").strip()
     roh = t[t.find("#k=") + 3:].strip()
