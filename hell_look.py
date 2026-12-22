@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Hell-Modus (1.28, F-7): eine helle Fassung JEDER Cockpit-Seite aus den Farben von F:/panoptes-gemeinsam/farben.json (Thema "hell").
+"""Hell-Modus (1.28, F-7): eine helle Fassung JEDER Cockpit-Seite aus den Farben von gemeinsam/farben.json (Thema "hell").
 
 Die Seiten sind ueber Jahre mit festen dunklen Farben gewachsen (LOOK_CSS, RAHMEN_CSS, mein_auto_seite.py, neu_look.py und viele Seiten
 mit eigenem <style>). Statt jede Farbe von Hand doppelt zu pflegen, baut einbauen() beim Ausliefern aus allen <style>-Bloecken der Seite
@@ -14,7 +14,7 @@ import hashlib
 import json
 import re
 
-# farben.json (Kopie in gemeinsam/, Quelle F:/panoptes-gemeinsam), themen.dunkel -> themen.hell (Rolle fuer Rolle)
+# farben.json (Kopie in gemeinsam/), themen.dunkel -> themen.hell (Rolle fuer Rolle)
 import gemeinsame_daten as _gd  # noqa: E402
 
 DUNKEL = {k: v.upper() for k, v in _gd.farben("dunkel").items()}

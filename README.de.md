@@ -7,8 +7,8 @@ bleiben bei dir und werden an niemanden gesendet.**
 
 > Die Oberfläche ist **zweisprachig — Deutsch und Englisch**. Sie richtet sich automatisch nach deiner Browsersprache; unten in der Ecke gibt es einen 🌐-Umschalter.
 
-Ladestand mit ehrlicher Reichweite (aus deinem echten Verbrauch gerechnet, nicht die
-geschönte Werksangabe), Vorklimatisieren, Batterie-Vorheizen, Sitzheizung, Auto finden,
+Akku in Prozent mit ehrlicher Reichweite (aus deinem echten Verbrauch gerechnet, nicht die
+geschönte Werksangabe), Klima an, Akku vorheizen, Sitzheizung, Auto finden,
 Reifendruck-Warnung, Ladesäulen auf der Karte, Strompreis — und optional an dein Home
 Assistant angebunden. Ein Assistent führt dich in fünf Schritten durch die Einrichtung.
 
@@ -78,19 +78,19 @@ Gleich im zweiten Schritt des Assistenten fragt das Cockpit, woher es die Werte 
 
 - **BYD-Konto:** über die BYD-Cloud, mit einem eigenen zweiten Konto (siehe oben). Für die meisten am einfachsten.
 - **Home Assistant:** Dein Auto ist dort schon drin, z. B. über eine BYD-Integration oder Panoptes. Adresse und
-  Zugriffs-Token eintragen, „Mein Auto suchen“ drücken. Das Cockpit schlägt Ladestand, Reichweite, Kilometerstand,
+  Zugriffs-Token eintragen, „Mein Auto suchen“ drücken. Das Cockpit schlägt Akku, Reichweite, Kilometerstand,
   Laden und Standort selbst vor, du bestätigst nur. Es liest nur und fragt dann **nie** zusätzlich die BYD-Cloud ab
   (zwei Abfrager auf einem Konto stören sich, Fehler 6024).
 - **Panoptes im Auto:** direkt von der Panoptes-App auf dem Infotainment (siehe unten).
 
-Ein BYD-Konto ist bei Home Assistant und Panoptes nur noch **optional**, für Fernbefehle wie Vorklimatisieren.
+Ein BYD-Konto ist bei Home Assistant und Panoptes nur noch **optional**, für Fernbefehle wie „Klima an“.
 
 ## Home Assistant (optional)
 
 Zusätzlich (unter „Extras"): Werte und Schalter an Home Assistant senden. Das Auto taucht dann in Home Assistant von
 selbst auf (MQTT-Discovery) — mit allen Werten und Schaltern. Braucht einen MQTT-Broker
 (bei HA meist das Mosquitto-Add-on). Wer eine PV-Anlage in HA hat, kann seine
-Solar-Leistung neben Ladestand und Strompreis anzeigen lassen — **nur lesend**.
+Solar-Leistung neben Akku und Strompreis anzeigen lassen — **nur lesend**.
 
 ## Wallboxen, PV-Anlagen und weitere Fahrzeuge (optional)
 
@@ -120,7 +120,7 @@ Profilen entfernt und niemals dort gespeichert.
 
 ## Daten direkt von Panoptes im Auto (optional)
 
-Läuft die Panoptes-App (vormals SurfMate) im Auto, holt das Cockpit Ladestand, Kilometer, Standort,
+Läuft die Panoptes-App (vormals SurfMate) im Auto, holt das Cockpit Akku, Kilometer, Standort,
 Gang, Schloss und Außentemperatur direkt von dort (Heimnetz oder Tailscale, Port 8180) — jede Minute,
 ohne die BYD-Cloud zu belasten. Im Assistenten die Adresse des Autos eintragen und **„Mit Panoptes verbinden“**
 drücken: Das Cockpit zeigt eine vierstellige Prüfzahl, du erlaubst in **Telegram** oder in der Panoptes-Seite
@@ -140,12 +140,12 @@ Mitglieder der [BYD-Community-Karte](https://byd.serveone.at) verbinden das Cock
 tippst auf „Erlauben“. Das Cockpit bekommt einen eigenen Geräte-Schlüssel mit begrenzten Rechten (widerrufbar
 unter „Meine Geräte“). Der alte persönliche Link (`byd.serveone.at/ev/#z=…`) geht weiter unter „Erweitert“. Danach:
 
-- **Ladestand an den Planer:** Der Planer kennt dann den Start-Ladestand deines Autos. Gesendet wird nur der
+- **Akku an den Planer:** Der Planer weiß dann, mit wie viel Prozent dein Auto startet. Gesendet wird nur der
   letzte Wert, kein Ort, nur wenn das Auto wach ist.
 - **Echten Verbrauch lernen** (eigenes Häkchen): Deine Fahrten bleiben auf deinem Rechner. Nach jeder Fahrt
   ohne Laden fragt das Cockpit beim Planer nur den Modellwert ab (Kilometer, Dauer, Außentemperatur; dort wird
   nichts gespeichert), rechnet daraus deinen Korrekturfaktor und schickt **nur diese eine Zahl**.
-- Ist **Panoptes im Auto gekoppelt**, meldet Panoptes Ladestand und Faktor selbst; das Cockpit schickt dann
+- Ist **Panoptes im Auto gekoppelt**, meldet Panoptes Akku und Faktor selbst; das Cockpit schickt dann
   nichts (je Auto nur eine Quelle). Jede Meldung trägt eine zufällige Fahrzeug-Kennung, nie die VIN.
 - Im Cockpit erscheint der Knopf **„Route planen"**: Er öffnet direkt im Cockpit denselben Planer wie
   `byd.serveone.at/ev/` mit deinem Login. Routen, Fahrzeuge und „An Auto senden“ sind dieselben wie dort.

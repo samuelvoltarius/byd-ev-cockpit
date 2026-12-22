@@ -65,7 +65,9 @@ class Format(unittest.TestCase):
 
     def test_kein_tofixed_fuer_anzeigen(self):
         for name in ("evcockpit.py", "cockpit_texte.py", "cockpit_seiten.py", "mein_auto_seite.py", "planer_ansicht.py"):
-            self.assertNotIn("toFixed(2).replace", open(os.path.join(HIER, name), encoding="utf-8").read(), name)
+            for nr, z in enumerate(open(os.path.join(HIER, name), encoding="utf-8"), 1):
+                if re.search(r"toFixed\(\w", z) and "<svg" not in z and "const P=q=>" not in z:        # Zeichen-Koordinaten im SVG sind keine Anzeige
+                    self.fail("%s:%d toFixed" % (name, nr))
         self.assertIn("window.__Z=", ev.I18N_HEAD)
         self.assertIn("'de-AT'", ev.I18N_HEAD)
 
@@ -134,13 +136,47 @@ class Farben(unittest.TestCase):
         self.assertNotIn("#38bdf8", quelle.lower(), "Website-Blau entfernt")
         for rolle in ("hintergrund", "flaeche", "linie", "text", "text_leise", "hauptaktion", "auf_hauptaktion",
                       "info", "warnung", "fehler"):
-            self.assertIn(f[rolle].lower(), quelle.lower(), rolle)
+            self.assertIn(f[rolle].lower(), (quelle + ev.COCKPIT).lower(), rolle)
+
+    SEITEN = ("evcockpit.py", "cockpit_texte.py", "cockpit_seiten.py", "mein_auto_seite.py", "neu_look.py", "planer_ansicht.py",
+              "anpassen.py", "apps_display.py", "zugang.py", "handy_verbinden.py", "textschluessel.py", "abfrage_js.py")
+    KEINE_ROLLE = {"#FFFFFF", "#000000",     # Schleier, Schatten, QR-Code
+                   "#E8E8EC"}                # Lack des 3D-Modells, wenn keine Farbe bekannt ist
+
+    def test_nur_farben_aus_farben_json(self):
+        """1.30: Jede feste Farbe der Seiten steht in farben.json. Eine zweite Palette faellt hier auf."""
+        erlaubt = {v.upper() for v in gd.farben("dunkel").values()} | self.KEINE_ROLLE
+        fremd = []
+        for name in self.SEITEN:
+            for nr, z in enumerate(open(os.path.join(HIER, name), encoding="utf-8"), 1):
+                gefunden = ["#" + (h if len(h) == 6 else "".join(c * 2 for c in h))
+                            for h in re.findall(r"(?<![&\w])#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![\w-])", z)]
+                gefunden += ["#%02X%02X%02X" % tuple(map(int, t)) for t in re.findall(r"rgba?\((\d+), ?(\d+), ?(\d+)", z)]
+                fremd += ["%s:%d %s" % (name, nr, f) for f in gefunden if f.upper() not in erlaubt]
+        self.assertEqual(fremd, [])
+
+    def test_seiten_variablen_aus_einer_stelle(self):
+        import cockpit_texte
+        import mein_auto_seite
+        import neu_look
+        wurzel = ":root{" + gd.farb_variablen() + "}"
+        for name, css in (("ABOUT", ev.ABOUT), ("WIZARD", ev.WIZARD), ("COCKPIT", ev.COCKPIT), ("Rahmen", cockpit_texte.RAHMEN_CSS),
+                          ("Look", cockpit_texte.LOOK_CSS), ("Mein Auto", mein_auto_seite.CSS), ("Unterseiten", neu_look.UNI_CSS)):
+            self.assertIn(wurzel, css, name)
+            self.assertNotIn("@@FARBEN@@", css, name)
+            self.assertNotRegex(css.replace(wurzel, ""), r"--(bg|txt|mut|blue|cyan|lime|line|border|surface):#", name)
 
 
 class Glossar(unittest.TestCase):
     def test_produktname(self):
         for name in ("evcockpit.py", "cockpit_texte.py", "cockpit_seiten.py", "mein_auto_seite.py", "neu_look.py"):
             self.assertNotIn("Panoptes Cockpit", open(os.path.join(HIER, name), encoding="utf-8").read(), name)
+
+    def test_fahrakku_heisst_akku(self):
+        """Nur die 12-V-Batterie heisst Batterie. Die Namen der Home-Assistant-Entitaeten bleiben: sie bestimmen die Kennung neuer Entitaeten."""
+        for name in ("cockpit_seiten.py", "mein_auto_seite.py", "neu_look.py", "planer_ansicht.py"):
+            for nr, z in enumerate(open(os.path.join(HIER, name), encoding="utf-8"), 1):
+                self.assertNotRegex(re.sub(r"12-?\s?V-Batterie", "", z), "Batterie", "%s:%d" % (name, nr))
 
     def test_umgestellte_begriffe(self):
         """Begriffe, die 1.26 umgestellt hat, kommen in sichtbaren Texten nicht mehr vor (Kommentare zaehlen nicht)."""

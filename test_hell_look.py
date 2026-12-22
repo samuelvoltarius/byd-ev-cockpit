@@ -12,7 +12,7 @@ import evcockpit as ev
 import hell_look as hl
 import zugang
 
-FARBEN = r"F:\panoptes-gemeinsam\farben.json"
+FARBEN = os.path.join(os.environ.get("PANOPTES_GEMEINSAM") or "", "farben.json")    # Quelle, falls vorhanden
 
 
 class Palette(unittest.TestCase):

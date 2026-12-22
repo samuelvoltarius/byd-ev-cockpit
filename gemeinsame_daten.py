@@ -245,6 +245,15 @@ def farben(thema="dunkel"):
     return dict(lies("farben.json")["themen"][thema])
 
 
-def css_variablen(thema="dunkel"):
-    """':root'-Variablen mit den Panoptes-Farben (Namen wie in farben.json, Praefix --pf-)."""
-    return ";".join("--pf-%s:%s" % (k.replace("_", "-"), v) for k, v in farben(thema).items())
+# Variablen der Cockpit-Seiten -> Rolle in farben.json. Hier (und nur hier) steht, welche Farbe eine Seite unter welchem Namen bekommt.
+_VARIABLEN = (("bg", "hintergrund"), ("deep", "hintergrund"), ("surface", "flaeche"), ("ocean", "flaeche"), ("soft", "flaeche_hoch"),
+              ("border", "linie"), ("line", "linie"), ("txt", "text"), ("ink", "text"), ("mut", "text_leise"), ("ink-2", "text_leise"),
+              ("ink-3", "text_gedaempft"), ("blue", "info"), ("cyan", "info"), ("aqua", "info"), ("lime", "hauptaktion"),
+              ("lime-ink", "auf_hauptaktion"), ("ok", "erfolg"), ("amber", "warnung"), ("warn", "warnung"), ("coral", "fehler"),
+              ("danger", "fehler"))
+
+
+def farb_variablen(thema="dunkel"):
+    """Inhalt fuer ':root{...}' aller Seiten (Platzhalter @@FARBEN@@). Hell macht hell_look beim Ausliefern daraus."""
+    f = farben(thema)
+    return ";".join("--%s:%s" % (name, f[rolle]) for name, rolle in _VARIABLEN)

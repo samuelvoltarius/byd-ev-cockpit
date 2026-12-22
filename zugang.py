@@ -236,10 +236,10 @@ class Bremse:
 def anmelde_seite(fehler=""):
     f = ('<p class=f>%s</p>' % _html.escape(fehler)) if fehler else ""
     return ("""<!doctype html><html lang=de><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>EV-Cockpit – Zugang</title><style>body{font:18px system-ui,sans-serif;background:#071a2b;color:#eaf6f8;margin:0;padding:32px;line-height:1.5}
-main{max-width:560px;margin:auto}h1{font-size:26px}input{font:18px monospace;width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a4a63;background:#0d2a40;color:#eaf6f8}
-button{margin-top:14px;font:600 18px system-ui;padding:12px 22px;min-height:48px;border-radius:10px;border:0;background:#5FD6E6;color:#071a2b;cursor:pointer}
-.f{color:#ffb4a8}small{color:#9fb8c6;font-size:16px}</style></head><body><main>
+<title>EV-Cockpit – Zugang</title><style>body{font:18px system-ui,sans-serif;background:#071A2B;color:#EAF6F8;margin:0;padding:32px;line-height:1.5}
+main{max-width:560px;margin:auto}h1{font-size:26px}input{font:18px monospace;width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #1F4256;background:#133248;color:#EAF6F8}
+button{margin-top:14px;font:600 18px system-ui;padding:12px 22px;min-height:48px;border-radius:10px;border:0;background:#5FD6E6;color:#071A2B;cursor:pointer}
+.f{color:#FF8A6B}small{color:#A9C7CE;font-size:16px}</style></head><body><main>
 <h1>EV-Cockpit – Zugang</h1>
 <p>Dieses Gerät ist für dein Cockpit noch nicht freigegeben.</p>
 <p>Öffne das Cockpit am PC und scanne dort unter <b>Einstellungen</b> den QR-Code „Auf Tablet/Handy öffnen“ –

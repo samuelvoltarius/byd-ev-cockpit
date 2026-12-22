@@ -1738,8 +1738,8 @@ async def _battery(on):
 # ---------------------------------------------------------------- Faehigkeiten des Fahrzeugs
 # unser Knopf  ->  (Feld in get_vehicle_capabilities, Beschriftung, Standard angehakt?)
 FEATURES = [
-    ("klima",     "climate",                   "🌡️ Vorklimatisieren — Heizen, Kühlen, Aus", True),
-    ("batt",      "battery_heat",              "🔋 Batterie vorheizen — im Winter vor dem Schnellladen", True),
+    ("klima",     "climate",                   "🌡️ Klima — Heizen, Kühlen, Aus", True),
+    ("batt",      "battery_heat",              "🔋 Akku vorheizen — im Winter vor dem Schnellladen", True),
     ("seat",      "driver_seat_heat",          "💺 Sitzheizung — Fahrer und Beifahrer", True),
     ("seatvent",  "driver_seat_ventilation",   "💨 Sitzbelüftung — Fahrer und Beifahrer", False),
     ("lock",      "lock",                      "🔒 Zusperren — falls du es mal vergessen hast", False),
@@ -1900,7 +1900,7 @@ def _run_cmd(action, temp=None):
     weil BYD nur EINEN Vorgang gleichzeitig erlaubt (sonst 6024)."""
     labels = {"heat": "🔥 Heizen", "cool": "❄️ Kühlen", "off": "⏹️ Klima aus", "heat_stop": "⏹️ Heizen stoppen",
               "heat_defrost": "❄️ Vorheizen + Entfrosten", "defrost_off": "⏹️ Vorheizen + Entfrosten aus",
-              "batt_on": "🔋 Batterie vorheizen", "batt_off": "🔋 Batterie-Heizung aus",
+              "batt_on": "🔋 Akku vorheizen", "batt_off": "🔋 Akku-Heizung aus",
               "lock": "🔒 Zusperren",
               "seat_off": "💺 Sitzheizung aus", "seat_lo": "💺 Sitzheizung Stufe 1",
               "seat_hi": "💺 Sitzheizung Stufe 2",
@@ -3436,7 +3436,7 @@ class H(BaseHTTPRequestHandler):
                 text, ok = "✅ Mit Home Assistant verbunden. Dieses Fenster kannst du schließen.", "true"
             except Exception as e:
                 text, ok = "⚠️ " + str(e)[:160], "false"
-            self._send('<!doctype html><meta charset=utf-8><body style="font:16px system-ui;background:#071a2b;color:#eaf6f8;'
+            self._send('<!doctype html><meta charset=utf-8><body style="font:16px system-ui;background:#071A2B;color:#EAF6F8;'
                        'padding:30px">%s<script>try{window.opener&&window.opener.postMessage({ha:%s},location.origin)}catch(e){}'
                        'setTimeout(function(){if(%s)window.close()},1500)</script>' % (__import__("html").escape(text), ok, ok))
         elif p == "/ha/status":

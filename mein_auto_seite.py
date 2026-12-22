@@ -7,11 +7,12 @@ KEIN Aufsperren, KEIN Finden/Blinken (Regel A+)."""
 import re
 
 import anpassen
+import gemeinsame_daten as gd
 from abfrage_js import ABFRAGE_JS
 
 CSS = r"""
 *{box-sizing:border-box}
-:root{--surface:#0A2238;--soft:#0f2c40;--border:#1d4152;--txt:#EAF6F8;--mut:#A9C7CE;--blue:#5FD6E6;--lime-ink:#1d2a00}
+:root{@@FARBEN@@}
 body{margin:0;color:var(--ink);min-height:100vh}
 .wrap{max-width:1280px;margin:0 auto;padding:12px 26px 24px}
 .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -32,11 +33,11 @@ body{margin:0;color:var(--ink);min-height:100vh}
 .card h2 .more{margin-left:auto;text-transform:none;letter-spacing:0;color:var(--aqua);font-weight:600;font-size:14px;text-decoration:none}
 .c-hero{grid-column:span 6;display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:center;padding:14px 22px;background:linear-gradient(135deg,rgba(11,92,102,.45),rgba(10,34,56,.35))}
 .c-4{grid-column:span 4}
-.gauge{width:150px;height:158px;border-radius:75px 75px 30px 30px;position:relative;overflow:hidden;background:rgba(4,16,27,.55);border:1px solid rgba(95,214,230,.25);box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
-.gauge .water{position:absolute;left:0;right:0;bottom:0;height:var(--lvl,0%);background:linear-gradient(180deg,#43c9db,#0B5C66);transition:height .6s}
+.gauge{width:150px;height:158px;border-radius:75px 75px 30px 30px;position:relative;overflow:hidden;background:rgba(7,26,43,.55);border:1px solid rgba(95,214,230,.25);box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+.gauge .water{position:absolute;left:0;right:0;bottom:0;height:var(--lvl,0%);background:linear-gradient(180deg,#5FD6E6,#0B5C66);transition:height .6s}
 .gauge .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 2px 14px rgba(0,0,0,.45)}
 .gauge .val b{font-family:'Sora',system-ui,sans-serif;font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1}
-.gauge .val b small{font-size:20px}.gauge .val>span{font-size:14px;color:#E8FBFD;opacity:.85;margin-top:4px}
+.gauge .val b small{font-size:20px}.gauge .val>span{font-size:14px;color:#EAF6F8;opacity:.85;margin-top:4px}
 .hero-txt .state{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-2);margin-bottom:4px}
 .hero-txt .range{font-family:'Sora',system-ui,sans-serif;font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1}
 .hero-txt .range small{font-size:20px;color:var(--ink-2);font-weight:600;margin-left:4px}
@@ -47,8 +48,8 @@ body{margin:0;color:var(--ink);min-height:100vh}
 .carimg .ph{color:var(--ink-3);font-size:14px;text-align:center}
 .carimg img.fzb{max-width:260px;max-height:104px;width:auto;height:auto;display:block;margin:0 auto;object-fit:contain}
 .woche{display:flex;gap:6px;align-items:flex-end;height:64px;margin:8px 0 4px}.woche .tag{flex:1;display:flex;gap:2px;align-items:flex-end;height:100%}
-.woche i{flex:1;display:block;border-radius:3px 3px 0 0;min-height:2px}.woche i.s{background:var(--lime,#c6f432)}.woche i.m{background:var(--ink-3,#8aa);opacity:.55}
-.woche i.leer{background:transparent;border-bottom:2px dotted var(--ink-3,#8aa)}.wleg{display:flex;gap:14px;font-size:14px;color:var(--ink-3,#8aa)}.wleg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.woche i{flex:1;display:block;border-radius:3px 3px 0 0;min-height:2px}.woche i.s{background:var(--lime,#B5F23D)}.woche i.m{background:var(--ink-3,#6E8E97);opacity:.55}
+.woche i.leer{background:transparent;border-bottom:2px dotted var(--ink-3,#6E8E97)}.wleg{display:flex;gap:14px;font-size:14px;color:var(--ink-3,#6E8E97)}.wleg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .cname{text-align:center;font-size:14px;color:var(--ink-3);margin-bottom:8px;min-height:15px}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .act{border:1px solid var(--line);background:rgba(255,255,255,.075);color:var(--ink);border-radius:16px;padding:9px 8px;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:8px;font:600 13px 'Manrope',system-ui,sans-serif;cursor:pointer}
@@ -97,34 +98,34 @@ input[type=range]{width:100%;accent-color:#B5F23D;padding:0}
 .skala{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-3)}
 .sollbar{display:flex;gap:4px;align-items:flex-end;height:46px;margin:10px 0 4px}
 .sollbar i{flex:1;height:20px;border-radius:3px;opacity:.28;cursor:pointer}
-.sollbar i.k{background:#4aa3ff}.sollbar i.w{background:#ff5a4a}.sollbar i.m{background:#9aa3ad;height:30px}
+.sollbar i.k{background:#5FD6E6}.sollbar i.w{background:#FF8A6B}.sollbar i.m{background:#A9C7CE;height:30px}
 .sollbar i.an{opacity:1}.sollbar i.jetzt{height:44px}
 .sollwort{font-size:22px;font-weight:700;text-align:center;margin:2px 0 8px}
-.btn.rot{background:#d83a2e;color:#fff;border-color:#d83a2e}
+.btn.rot{background:#FF8A6B;color:#071A2B;border-color:#FF8A6B}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{padding:8px 14px;font:600 13px 'Manrope',system-ui,sans-serif;border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}.seg button:last-child{border:0}.seg button[disabled]{opacity:.45;cursor:not-allowed}
-.wimg{display:none;position:relative;margin-top:8px;height:96px;border-radius:10px;overflow:hidden;background:#0d2c40}.wimg img{width:100%;height:100%;object-fit:cover;display:block}.wimg span{position:absolute;left:6px;bottom:5px;font-size:13px;font-weight:600;padding:1px 7px;border-radius:99px;background:rgba(5,16,28,.72);color:var(--ink)}
-.wm{position:fixed;inset:0;z-index:50;background:rgba(3,10,18,.97);overflow:auto;display:none}.wm.on{display:block}
+.wimg{display:none;position:relative;margin-top:8px;height:96px;border-radius:10px;overflow:hidden;background:#0A2238}.wimg img{width:100%;height:100%;object-fit:cover;display:block}.wimg span{position:absolute;left:6px;bottom:5px;font-size:13px;font-weight:600;padding:1px 7px;border-radius:99px;background:rgba(7,26,43,.72);color:var(--ink)}
+.wm{position:fixed;inset:0;z-index:50;background:rgba(7,26,43,.97);overflow:auto;display:none}.wm.on{display:block}
 .wmbox{max-width:980px;margin:0 auto;padding:16px 18px 40px}
 .wmtop{display:flex;align-items:center;gap:12px;margin-bottom:12px}.wmtop b{font:700 24px 'Sora',system-ui,sans-serif;flex:1}
 .wmbig{border:1px solid var(--line);background:rgba(255,255,255,.1);color:var(--ink);border-radius:16px;padding:14px 20px;font:700 17px 'Manrope',system-ui,sans-serif;cursor:pointer;min-height:56px}
 .wmbig.lime{background:var(--lime);color:var(--lime-ink);border-color:transparent}.wmbig[disabled]{opacity:.35;cursor:default}
-.wmplay{position:relative;background:#06121d;border-radius:20px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
-.wmplay video,.wmplay img{width:100%;height:100%;object-fit:contain;background:#06121d}
+.wmplay{position:relative;background:#071A2B;border-radius:20px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
+.wmplay video,.wmplay img{width:100%;height:100%;object-fit:contain;background:#071A2B}
 .wmplay .leer{color:var(--ink-2);font-size:18px;text-align:center;padding:20px}
-.wmplay .gross{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,10,18,.25);border:0;cursor:pointer;color:#fff;font-size:72px}
+.wmplay .gross{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,26,43,.25);border:0;cursor:pointer;color:#fff;font-size:72px}
 .wminfo{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.wminfo span{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font:700 17px 'Manrope',system-ui,sans-serif}
 .wmnav{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin-bottom:16px}
 .wmstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.wmth{border:2px solid transparent;border-radius:16px;overflow:hidden;background:#0d2c40;cursor:pointer;padding:0;color:var(--ink);text-align:left}
+.wmth{border:2px solid transparent;border-radius:16px;overflow:hidden;background:#0A2238;cursor:pointer;padding:0;color:var(--ink);text-align:left}
 .wmth.on{border-color:var(--lime)}.wmth img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.wmth div{padding:6px 9px;font-weight:700;font-size:14px}.wmth small{display:block;color:var(--ink-2);font-weight:600}
 @media(max-width:620px){.wmnav{grid-template-columns:1fr 1fr}.wmnav .lime{grid-column:1/3;order:-1}}
 #t_pos{min-height:0}#t_pos .minimap{height:150px;border-radius:14px}#t_pos h2 .more{background:none;border:0;cursor:pointer;font:600 13px 'Manrope',system-ui,sans-serif}
-.pmg{height:62vh;border-radius:20px;overflow:hidden;background:#0d2c40;display:grid;place-items:center;color:var(--ink-2);font-size:18px;text-align:center;padding:10px}
-.minimap{height:46px;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(135deg,#0d2c40,#103b48);display:grid;place-items:center;color:var(--ink-3);font-size:14px}
+.pmg{height:62vh;border-radius:20px;overflow:hidden;background:#0A2238;display:grid;place-items:center;color:var(--ink-2);font-size:18px;text-align:center;padding:10px}
+.minimap{height:46px;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(135deg,#0A2238,#133248);display:grid;place-items:center;color:var(--ink-3);font-size:14px}
 .car{width:16px;height:16px;border-radius:50%;background:var(--lime);border:3px solid #0A2238;box-shadow:0 0 0 7px rgba(181,242,61,.18)}
 .alle{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-style:dashed;text-decoration:none;color:var(--ink)}
 .alle .v{font-size:17px}
-.mehrmenu{position:absolute;right:26px;top:64px;z-index:50;background:#0e2a40;border:1px solid var(--line);border-radius:14px;padding:8px;min-width:260px;display:none;box-shadow:0 14px 40px rgba(2,10,18,.5)}
+.mehrmenu{position:absolute;right:26px;top:64px;z-index:50;background:#0A2238;border:1px solid var(--line);border-radius:14px;padding:8px;min-width:260px;display:none;box-shadow:0 14px 40px rgba(7,26,43,.5)}
 .mehrmenu.on{display:block}.mehrmenu a{display:block;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
 .mehrmenu a:hover{background:rgba(95,214,230,.12)}.mehrmenu small{display:block;color:var(--ink-3);font-weight:500;font-size:14px}
 .hinweis{margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,194,102,.55);background:rgba(255,194,102,.08);color:var(--amber);font-size:14px;font-weight:600;display:none}
@@ -132,14 +133,14 @@ input[type=range]{width:100%;accent-color:#B5F23D;padding:0}
 .upd a{color:var(--aqua)}
 body.datenalt .c-hero,body.datenalt .t{opacity:.55}
 /* uebernommene Bausteine der alten Ansicht (Route, Camping) - hier an den Panoptes-Look angepasst */
-.auf input,.auf select{background:rgba(4,16,27,.5);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 11px;font:500 13px 'Manrope',system-ui,sans-serif}
+.auf input,.auf select{background:rgba(7,26,43,.5);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:9px 11px;font:500 13px 'Manrope',system-ui,sans-serif}
 .auf .tile{padding:0;background:none;border:0}
 .label2{font-size:14px;color:var(--ink-3);font-weight:600;letter-spacing:.04em;margin:10px 0 4px}
 @@ALT_CSS@@
 @@ANP_CSS@@
 @media(max-width:1000px){.c-hero,.c-4{grid-column:span 10}.t,.t.open,.t.open#t_route,.t.open#t_camping{grid-column:span 5}.zwei{grid-template-columns:1fr}#routetile{display:block}#t_camping .auf{column-count:1}}
 @media(max-width:620px){.top{gap:8px}.top>div:nth-child(2){flex:1 1 60%}.top .grow{display:none}.bl{display:none}.top .btn{padding:9px 11px}.gk{margin-top:6px}.wrap{padding:12px 14px 40px}.c-hero{grid-template-columns:1fr;justify-items:center;text-align:center}.hero-txt .chips{justify-content:center}.t,.t.open,.t.open#t_route,.t.open#t_camping{grid-column:span 10}.top h1{font-size:20px}.act{padding:10px 4px;font-size:13px}}
-"""
+""".replace("@@FARBEN@@", gd.farb_variablen())
 
 ICONS = r"""<svg width="0" height="0" style="position:absolute">
  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
@@ -194,10 +195,10 @@ BODY_TEIL1 = r"""<body class=mein-auto>
   <section class="card c-4">
    <div class=carimg id=car><svg class=silh viewBox="0 0 240 90" aria-hidden="true"><path d="M18 66c0-8 4-13 12-15l34-6 30-20c6-4 13-6 20-6h46c8 0 15 3 21 8l22 18 20 5c7 2 11 7 11 14v6c0 3-2 5-5 5h-14M48 73H30c-7 0-12-3-12-7M86 73h70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="67" cy="73" r="12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="175" cy="73" r="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M104 27v18M70 45h126" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg></div><div class=cname id=cname></div>
    <div class=acts id=acts>
-    <button type=button class="act primary" id=a_heat onclick="cmd('heat',Math.max(26,TEMP))" style="display:none"><svg><use href="#i-snow"/></svg>Vorheizen</button>
+    <button type=button class="act primary" id=a_heat onclick="cmd('heat',Math.max(26,TEMP))" style="display:none"><svg><use href="#i-snow"/></svg>Klima an</button>
     <button type=button class=act id=a_lock onclick="zusperren()" style="display:none"><svg><use href="#i-lock"/></svg>Zusperren</button>
     <button type=button class=act id=a_off onclick="cmd('off')" style="display:none"><svg><use href="#i-snow"/></svg>Klima aus</button>
-    <button type=button class="act" id=a_stop onclick="cmd('heat_stop')" style="display:none;background:#d83a2e;color:#fff"><svg><use href="#i-snow"/></svg>Heizen stoppen</button>
+    <button type=button class="act" id=a_stop onclick="cmd('heat_stop')" style="display:none;background:#FF8A6B;color:#071A2B"><svg><use href="#i-snow"/></svg>Heizen stoppen</button>
    </div>
    <div style="margin-top:8px"><button type=button class=btn id=a_setup onclick="handyKoppeln()" style="display:none" disabled>🔗 Steuern einrichten</button></div>
    <div class=actmsg id=actmsg></div>
@@ -226,9 +227,9 @@ KLIMA_AUF = r"""<div class=zwei><div>
   <div class=hint id=k_defrost_h style="display:none">Panoptes heizt über die BYD-Cloud vor (20 Minuten) und entfrostet die Frontscheibe erst danach. Klappt das Vorheizen nicht, wird nichts entfrostet.</div>
   <div class=row2><button type=button class="btn big rot" id=k_stop onclick="cmd('heat_stop')" style="display:none;width:100%">⏹ Heizen stoppen</button></div>
   <div class=hint id=k_hint>Nur bei ausgeschaltetem Auto.</div>
-  <div id=k_batt style="display:none"><div class=lab>Batterie</div>
+  <div id=k_batt style="display:none"><div class=lab>Akku</div>
    <div class=row2><button type=button class="btn big" onclick="cmd('batt_on')">🔋 Vorheizen</button><button type=button class="btn big" onclick="cmd('batt_off')">Aus</button></div>
-   <div class=hint>Im Winter vor dem Schnellladen: eine warme Batterie lädt schneller.</div></div></div>
+   <div class=hint>Im Winter vor dem Schnellladen: ein warmer Akku lädt schneller.</div></div></div>
   <div>
    <div id=seatP style="display:none"><div class=lab>💺 Sitzheizung</div>
     <div class=sitzz><span>Fahrer</span><div class=seg><button type=button onclick="sitz('f',0)">Aus</button><button type=button onclick="sitz('f',1)">1</button><button type=button onclick="sitz('f',2)">2</button></div></div>
@@ -249,7 +250,7 @@ BODY_TEIL3 = r"""
   <section class="card t ro" id=t_reifen><div class=kk><h2><svg><use href="#i-tyre"/></svg>Reifen</h2><div class=v id=t_reifen_v>–</div><div class=muted id=t_reifen2></div></div></section>
   <section class="card t ro" id=t_waech onclick="wmAuf()" style="cursor:pointer"><div class=kk style="cursor:pointer"><h2><svg><use href="#i-eye"/></svg>Wächter<span class=more>Ansehen ›</span></h2><div class=v id=t_waech_v>–</div><div class=muted id=t_waech2></div><div class=wimg id=t_waech_img title="Ansehen"></div></div></section>
   <section class="card t ro" id=t_pos><div class=kk><h2><svg><use href="#i-pin"/></svg>Standort<button type=button class=more onclick="posGross()">⤢ Groß ansehen</button></h2><div class=minimap id=map>–</div><div class=muted id=t_pos2></div></div></section>
-  <section class="card t ro" id=t_woche style="display:none"><div class=kk><h2><svg><use href="#i-route"/></svg>Woche im Vergleich</h2><div class=v id=t_woche_v>–</div><div class=woche id=t_woche_b></div><div class=wleg><span><b style="background:var(--lime,#c6f432)"></b>Du</span><span id=t_woche_lm><b style="background:var(--ink-3,#8aa);opacity:.55"></b>Schnitt gleiches Modell</span></div><div class=muted id=t_woche2></div></div></section>
+  <section class="card t ro" id=t_woche style="display:none"><div class=kk><h2><svg><use href="#i-route"/></svg>Woche im Vergleich</h2><div class=v id=t_woche_v>–</div><div class=woche id=t_woche_b></div><div class=wleg><span><b style="background:var(--lime,#B5F23D)"></b>Du</span><span id=t_woche_lm><b style="background:var(--ink-3,#6E8E97);opacity:.55"></b>Schnitt gleiches Modell</span></div><div class=muted id=t_woche2></div></div></section>
   <section class="card t ro" id=t_warn><div class=kk><h2><svg><use href="#i-warn"/></svg>Warnungen</h2><div class=v id=t_warn_v>–</div><div class=muted id=t_warn2></div></div></section>
   <a class="card t alle" id=alle href="__PANOPTES_WEB__/" target="_blank" rel="noopener"><div class=v>Alle Funktionen ↗</div><div class=muted>Fahrten, Ladeplan, Aufnahmen, Einstellungen – in Panoptes</div></a>
  </div>
@@ -269,7 +270,7 @@ const KARTEN_STIL='__KARTENSTIL__',EINW={kartenquelle:'keine'};
 let UPDINIT=0,UPDT=0,UPDV='',TEMPUSER=0;
 let S=null,DATA_TS=0,MSGHOLD=0,HANDY_OK,LADEN_ZEILEN=[],TEMP=25,ROUTE_T=0,LB=null;
 const el=id=>document.getElementById(id);
-const z=(v,d)=>v==null?'–':Number(v).toFixed(d==null?0:d).replace('.',window.__LANG__==='en'?'.':',');
+const z=(v,d)=>v==null?'–':__Z(v,d);
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const WEGTXT={entkoppelt:'Dieses Cockpit ist beim Auto nicht mehr gekoppelt.',jwt:'Die Erlaubnis zum Steuern ist abgelaufen. Einmal neu erlauben – am Auto oder in Telegram.',
  zugang:'Die Verbindung unterwegs gilt nicht mehr.',geloescht:'Die Verbindung unterwegs wurde in Panoptes ausgeschaltet.',handshake:'Die sichere Verbindung zum Auto kam nicht zustande.'};
@@ -306,7 +307,7 @@ function zeichne(s){
  el('kwh').innerHTML=kwh==null?'&nbsp;':z(kwh,1)+' '+__T('von')+' '+z(s.battery_kwh,1)+' kWh';
  el('rng').textContent=s.real_range_km!=null?Math.round(s.real_range_km):(s.range_km!=null?Math.round(s.range_km):'–');
  el('band').textContent=(s.real_range_km!=null?__T('Reichweite (geschätzt)'):__T('Reichweite laut Auto'))+(s.real_range_km!=null&&s.range_km!=null?' · '+__T('Auto zeigt')+' '+Math.round(s.range_km)+' km':'');
- const lt=s.locked==='ON'?__T('zugesperrt'):s.locked==='OFF'?__T('offen'):__T('Schloss unbekannt');
+ const lt=s.locked==='ON'?__T('zugesperrt'):s.locked==='OFF'?__T('aufgesperrt'):__T('Schloss unbekannt');
  const lad=s.charging==='ON'?__T('lädt'):s.plugged==='ON'?__T('angesteckt'):__T('lädt nicht');
  el('state').textContent=[s.gear==='P'?__T('Geparkt'):'',lt,s.klima_on==='ON'?__T('Klima an'):s.klima_on==='OFF'?__T('Klima aus'):''].filter(Boolean).join(' · ');
  el('sdot').className='dot '+(s.locked==='ON'?'ok':s.locked==='OFF'?'warn':'');

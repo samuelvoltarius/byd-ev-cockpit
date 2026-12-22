@@ -204,12 +204,12 @@ SEITE = """<!doctype html><html lang=de><head><meta charset=utf-8>
 .preicht{border-width:2px}.preicht.ja{border-color:var(--lime)}.preicht.knapp{border-color:var(--amber)}.preicht.nein{border-color:var(--coral)}
 .prgross{font:700 22px 'Sora',system-ui,sans-serif;line-height:1.3}
 .pzahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
-.pzahlen div{background:rgba(4,16,27,.45);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.pzahlen small{display:block;color:var(--ink-2);font-size:12.5px}
+.pzahlen div{background:rgba(7,26,43,.45);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.pzahlen small{display:block;color:var(--ink-2);font-size:12.5px}
 .pzahlen b{font:700 20px 'Sora',sans-serif}
 .pet{display:flex;gap:12px;border-top:1px solid var(--line);padding:12px 2px}.pet:first-child{border-top:0}
 .pet i{font-style:normal;flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(181,242,61,.18);color:var(--lime);font-weight:700}
 .pet.zz i{background:rgba(95,214,230,.16);color:var(--aqua)}.pet b{font-size:16.5px}.pet .z{color:var(--ink-2);font-size:14px;margin-top:3px}.pet .w{color:var(--amber);font-size:14px;margin-top:3px}
-#p_karte svg{width:100%;height:auto;background:#071a2b;border-radius:14px;border:1px solid var(--line)}
+#p_karte svg{width:100%;height:auto;background:#071A2B;border-radius:14px;border:1px solid var(--line)}
 </style>
 <script>
 const el=id=>document.getElementById(id);let ZIEL=null,START=null,T={},PLANT=false,PLAN=null,WEG='',ZW={},ZWN=0;
@@ -218,7 +218,7 @@ async function post(p,b){return (await fetch(p,{method:'POST',headers:{'Content-
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function uhr(z){if(!z)return '–';const d=new Date(z);return isNaN(d)?'–':d.toLocaleTimeString(window.__LANG__==='en'?'en-GB':'de-AT',{hour:'2-digit',minute:'2-digit'})+(new Date().toDateString()!==d.toDateString()?' ('+d.toLocaleDateString(window.__LANG__==='en'?'en-GB':'de-AT',{weekday:'short'})+')':'');}
 function dauer(m){if(m==null)return '–';m=Math.round(m);return m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min':m+' min';}
-function geld(v,w){return v==null?__T('Preis unbekannt'):v.toLocaleString(window.__LANG__==='en'?'en-GB':'de-AT',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+(w==='EUR'||!w?'€':w);}
+function geld(v,w){return v==null?__T('Preis unbekannt'):__G(v,w);}
 // Ortssuche: erst ab 3 Zeichen und 300 ms Pause (Vertrag §1, orte 120/min)
 function suche(feld,box,setzen){el(feld).addEventListener('input',()=>{const q=el(feld).value.trim();setzen(null);clearTimeout(T[feld]);el(box).innerHTML='';if(q.length<3)return;
  T[feld]=setTimeout(async()=>{try{const d=await (await fetch('/route/orte',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:q})})).json();
@@ -311,7 +311,7 @@ function karte(p){const g=(p.geometrie||[]).slice(),pk=[];(p.etappen||[]).forEac
  const sx=(W-2*pad)/(((d-c)*k)||.01),sy=(H-2*pad)/((b-a)||.01),s=Math.min(sx,sy);
  const P=q=>[(pad+((q[1]-c)*k)*s).toFixed(1),(H-pad-(q[0]-a)*s).toFixed(1)];
  const linie=(p.geometrie||[]).length>1?'<polyline fill=none stroke="#5FD6E6" stroke-width=4 stroke-linejoin=round points="'+p.geometrie.map(q=>P(q).join(',')).join(' ')+'"/>':'';
- const pkt=(q,f,t)=>{const x=P(q);return '<circle cx='+x[0]+' cy='+x[1]+' r=11 fill="'+f+'" stroke="#071a2b" stroke-width=2/><text x='+x[0]+' y='+(+x[1]+4)+' text-anchor=middle font-size=11 font-weight=700 fill="#071a2b">'+esc(t)+'</text>';};
+ const pkt=(q,f,t)=>{const x=P(q);return '<circle cx='+x[0]+' cy='+x[1]+' r=11 fill="'+f+'" stroke="#071A2B" stroke-width=2/><text x='+x[0]+' y='+(+x[1]+4)+' text-anchor=middle font-size=11 font-weight=700 fill="#071A2B">'+esc(t)+'</text>';};
  box.innerHTML='<svg viewBox="0 0 '+W+' '+H.toFixed(0)+'" role=img aria-label="'+esc(__T('Strecke'))+'">'+linie+(p.start&&p.start.lat!=null?pkt([p.start.lat,p.start.lon],'#EAF6F8','S'):'')
   +pk.map(e=>pkt([e.lat,e.lon],e.art==='laden'?'#B5F23D':'#5FD6E6',e.art==='laden'?e.nr:'•')).join('')+(p.ziel&&p.ziel.lat!=null?pkt([p.ziel.lat,p.ziel.lon],'#FFC266','Z'):'')+'</svg>';}
 async function insAuto(){const m=el('p_automsg'),b=el('p_auto');b.disabled=true;m.textContent='⏳';

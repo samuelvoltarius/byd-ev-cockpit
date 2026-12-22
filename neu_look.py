@@ -4,10 +4,11 @@ Aufnahmen, Karte ...): dieselben Kacheln, Karten, Knoepfe und Formularfelder wie
 Die Seiten behalten ihre Inhalte und Funktionen; ihr altes <style> wird durch dieses Stylesheet ersetzt (neu())."""
 import re
 
+import gemeinsame_daten as gd
+
 UNI_CSS = r"""<style id=uni>
 *{box-sizing:border-box}
-:root{--surface:#0A2238;--soft:#0f2c40;--border:#1d4152;--txt:#EAF6F8;--mut:#A9C7CE;--blue:#5FD6E6;--cyan:#5FD6E6;--aqua:#5FD6E6;
- --lime:#B5F23D;--lime-ink:#1d2a00;--amber:#FFC266;--coral:#FF8A6B;--ink:#EAF6F8;--ink-2:#A9C7CE;--ink-3:#6E8E97;--line:rgba(160,230,240,.14);--bg:#071a2b}
+:root{@@FARBEN@@}
 html,body{margin:0}
 body{color:var(--txt);min-height:100vh;font:16px/1.5 'Manrope',system-ui,sans-serif;padding:0 0 60px}
 .w,.wrap{max-width:980px;margin:0 auto;padding:6px 22px 24px}
@@ -17,7 +18,7 @@ h3{font:700 17px 'Sora',system-ui,sans-serif;margin:0 0 6px}
 a{color:var(--aqua)}
 small,.sub,.h,.hint,.rhint,.lock{color:var(--ink-2)}
 .sub{margin:0 0 16px;font-size:15px}
-code{background:rgba(4,16,27,.55);padding:1px 6px;border-radius:7px;font-size:13px}
+code{background:rgba(7,26,43,.55);padding:1px 6px;border-radius:7px;font-size:13px}
 /* Karten */
 .card,.panel,.tile,.chk,.nfe,details.akkd,.energy-shell,.energy-card{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin:0 0 14px;backdrop-filter:none;position:relative}
 .card h2:first-child,.panel h2:first-child{margin-top:0}
@@ -34,8 +35,8 @@ code{background:rgba(4,16,27,.55);padding:1px 6px;border-radius:7px;font-size:13
 label{display:block;color:var(--ink-2);font-size:13px;font-weight:700;letter-spacing:.03em;margin:14px 0 6px}
 .chk label,label.chk{margin:0}
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{width:100%;min-height:52px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);
- background:rgba(4,16,27,.55);color:var(--txt);font:600 16px 'Manrope',system-ui,sans-serif}
-input[type=file]{width:100%;padding:12px;border-radius:14px;border:1px dashed var(--line);background:rgba(4,16,27,.35);color:var(--ink-2)}
+ background:rgba(7,26,43,.55);color:var(--txt);font:600 16px 'Manrope',system-ui,sans-serif}
+input[type=file]{width:100%;padding:12px;border-radius:14px;border:1px dashed var(--line);background:rgba(7,26,43,.35);color:var(--ink-2)}
 input[type=file]::file-selector-button{background:var(--lime);color:var(--lime-ink);border:0;border-radius:10px;padding:9px 14px;margin-right:12px;font-weight:700;cursor:pointer}
 input[type=checkbox],input[type=radio]{accent-color:#B5F23D;width:24px;height:24px}
 input[type=range]{width:100%;accent-color:#B5F23D}
@@ -85,7 +86,7 @@ th{color:var(--ink-2);font-size:12.5px;font-weight:700}th:first-child,td:first-c
 .hub a.neu{background:linear-gradient(135deg,rgba(11,92,102,.45),rgba(10,34,56,.35))}
 @media(max-width:760px){.hub{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}}
 @media(max-width:480px){.hub{grid-template-columns:1fr}.w,.wrap{padding:6px 14px 24px}.dot2 b{display:none}}
-</style>"""
+</style>""".replace("@@FARBEN@@", gd.farb_variablen())
 
 # 1.23.1: Einklappen wie Panoptes 0.1.38.4 (EINKLAPPEN_MUSTER.md). Abschnitt = .card, deren erstes Kind eine Ueberschrift (h2/h3) ist,
 # oder [data-abschnitt]. Regeln: 1 Standard zu (nur der Kopf mit Pfeil), 2 nur einer offen, 3 eine einzige sichtbare Karte bleibt offen,
@@ -201,25 +202,25 @@ SEK_CSS = r"""<style id=sek>
 .aufnfilter{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}.aufnfilter select{width:auto;flex:1 1 170px}
 .aufngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:12px}
 .aufn{border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;background:var(--soft);font-size:14px}
-.aufn img,.aufn .leer{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#071a2b}.aufn .leer{display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
+.aufn img,.aufn .leer{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#071A2B}.aufn .leer{display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
 .aufn .t{padding:9px 11px;line-height:1.35}.aufn .t b{display:block;font-size:15px}.aufn.weg{opacity:.5;cursor:default}
-.bars{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:12px;padding:14px 10px 0;background:rgba(4,16,27,.45);border:1px solid var(--line);border-radius:16px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:12px;padding:14px 10px 0;background:rgba(7,26,43,.45);border:1px solid var(--line);border-radius:16px}
 .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
-.bar i{display:block;width:100%;border-radius:4px 4px 0 0;background:rgba(160,230,240,.35)}
+.bar i{display:block;width:100%;border-radius:4px 4px 0 0;background:rgba(169,199,206,.35)}
 .bar.now i{background:var(--aqua)}.bar.cheap i{background:var(--lime)}
 .bar b{font-size:10px;color:var(--ink-2);margin-top:4px;font-weight:500}.bar.now b,.bar.cheap b{color:var(--txt);font-weight:700}
 .bar span.t{position:absolute;top:-14px;font-size:10px;color:var(--ink-2);white-space:nowrap}
 .pschalter{font-size:14px;margin:8px 2px 0}.pschalter a{color:var(--aqua)}
 .map{border:1px solid var(--line);border-radius:20px;overflow:hidden;height:420px;position:relative;z-index:0}
-#lmap{width:100%;height:100%;background:#071a2b}
+#lmap{width:100%;height:100%;background:#071A2B}
 .chg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 6px;border-bottom:1px solid var(--line)}
 .chg:last-child{border-bottom:0}.chg .nm{font-size:16px;font-weight:600}.chg .sub{color:var(--ink-2);font-size:13.5px;margin-top:2px}.chg .km{color:var(--aqua);font:700 17px 'Sora',sans-serif;white-space:nowrap}.chg a{color:inherit;text-decoration:none}
-.leaflet-tile{filter:grayscale(.55) brightness(.72) contrast(1.06)}.leaflet-container{background:#071a2b;font:inherit}
+.leaflet-tile{filter:grayscale(.55) brightness(.72) contrast(1.06)}.leaflet-container{background:#071A2B;font:inherit}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0A2238;color:#EAF6F8}.leaflet-popup-content b{color:#5FD6E6}
-.leaflet-control-attribution{background:rgba(10,17,32,.8)!important;color:#A9C7CE!important}.leaflet-control-attribution a{color:#A9C7CE!important}
-.leaflet-bar a{background:#0A2238!important;color:#EAF6F8!important;border-color:rgba(160,230,240,.2)!important}
+.leaflet-control-attribution{background:rgba(10,34,56,.8)!important;color:#A9C7CE!important}.leaflet-control-attribution a{color:#A9C7CE!important}
+.leaflet-bar a{background:#0A2238!important;color:#EAF6F8!important;border-color:rgba(169,199,206,.2)!important}
 .mk-car{width:22px;height:22px;border-radius:50%;background:var(--aqua);border:2px solid #EAF6F8;box-shadow:0 0 0 6px rgba(95,214,230,.28)}
-.mk-chg{width:20px;height:20px;border-radius:50%;background:var(--lime);border:2px solid #071a2b;display:flex;align-items:center;justify-content:center;font-size:11px;color:#04101b;font-weight:700}
+.mk-chg{width:20px;height:20px;border-radius:50%;background:var(--lime);border:2px solid #071A2B;display:flex;align-items:center;justify-content:center;font-size:11px;color:#1D2A00;font-weight:700}
 .wbzeile .wbk{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}.wbzeile .wbk div{min-width:96px}.wbzeile small{display:block;color:var(--ink-2);font-size:13px}.wbzeile b{font:700 22px 'Sora',sans-serif}.wbzeile .gesp{color:var(--amber);font-weight:600}
 .chips{display:flex;gap:10px;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;background:rgba(255,255,255,.04)}
 .pill{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.085);font-weight:700;cursor:pointer;color:var(--txt)}
@@ -278,7 +279,7 @@ def sektion_html(cockpit, pfad):
 BEREICHE = (
     # (id, Icon, Name, Kacheln: (Pfad, Symbol, Titel, Untertitel, Bedingung))
     ("start", "home", "Start", (("/", "home", "Mein Auto", "Akku, Reichweite, Status", None),)),
-    ("car", "car", "Steuerung", (("/#k-klima", "car", "Klima & Sitze", "Vorklimatisieren, Sitzheizung, Zusperren", "steuern"),
+    ("car", "car", "Steuerung", (("/#k-klima", "car", "Klima & Sitze", "Klima an, Sitzheizung, Zusperren", "steuern"),
                                   ("/#k-camping", "car", "Camping", "Über Nacht im Auto", "panoptes"))),
     ("guard", "eye", "Kameras & Wächter", (("/aufnahmen", "eye", "Wächter", "Aufnahmen ansehen", None),)),
     ("drive", "route", "Fahrten & Laden", (("/fahrten", "book", "Fahrtenbuch", "Fahrten ansehen, als CSV", None),
@@ -323,7 +324,7 @@ EN = {
     "Start": "Home", "Steuerung": "Controls", "Kameras & Wächter": "Cameras & guard", "Fahrten & Laden": "Trips & charging",
     "Regeln": "Rules", "Apps & Display": "Apps & display", "Einstellungen": "Settings",
     "Mein Auto": "My car", "Akku, Reichweite, Status": "Battery, range, status", "Klima & Sitze": "Climate & seats",
-    "Vorklimatisieren, Sitzheizung, Zusperren": "Pre-condition, seat heating, lock", "Über Nacht im Auto": "Overnight in the car",
+    "Klima an, Sitzheizung, Zusperren": "Climate on, seat heating, lock", "Über Nacht im Auto": "Overnight in the car",
     "Route planen": "Plan a route", "Mit Ladestopps, ins Auto schicken": "With charging stops, send to the car", "Tacho": "Instrument display",
     "Startseite im Auto anordnen": "Arrange the home screen in the car", "Panoptes, Launcher, Cockpit": "Panoptes, launcher, Cockpit",
 }

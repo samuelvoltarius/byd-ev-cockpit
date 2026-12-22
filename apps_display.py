@@ -392,12 +392,12 @@ LAUNCHER_SEITE = """<!doctype html><html lang=de><head><meta charset=utf-8>
 .lseiten button{min-height:48px;padding:8px 16px}
 .lseiten button.an{background:var(--lime);color:var(--lime-ink)}
 .lschirm{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,1fr);gap:6px;aspect-ratio:16/7;padding:8px;border-radius:18px;
- background:linear-gradient(135deg,#0b3a52,#071a2b);border:1px solid var(--line)}
-.lschirm.dunkel{background:#05101a}
-.lzelle{border-radius:10px;border:1px dashed rgba(160,230,240,.12)}
+ background:linear-gradient(135deg,#0B5C66,#071A2B);border:1px solid var(--line)}
+.lschirm.dunkel{background:#071A2B}
+.lzelle{border-radius:10px;border:1px dashed rgba(169,199,206,.12)}
 .lzelle.frei{position:relative;z-index:2;background:rgba(181,242,61,.22);border:1px solid var(--lime);cursor:pointer}
 @media(max-width:620px){.lschirm{aspect-ratio:16/10;gap:4px;padding:6px}.lel{font-size:12.5px}}
-.lel{position:relative;z-index:1;border-radius:12px;background:#17405a;border:1px solid var(--line);color:var(--txt);display:flex;flex-direction:column;align-items:center;
+.lel{position:relative;z-index:1;border-radius:12px;background:#133248;border:1px solid var(--line);color:var(--txt);display:flex;flex-direction:column;align-items:center;
  justify-content:center;gap:2px;font:700 14px 'Manrope',system-ui,sans-serif;cursor:pointer;padding:4px;text-align:center;min-height:0;min-width:0;overflow:hidden}
 .lel small{font-weight:500;font-size:11.5px;color:var(--ink-2)}
 .lel.an{outline:3px solid var(--lime)}

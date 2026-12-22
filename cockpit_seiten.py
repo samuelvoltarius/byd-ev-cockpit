@@ -4,6 +4,7 @@ Aus evcockpit.py herausgeloest (Q-5, Panoptes 0.1.43.41) - Inhalt byte-gleich ve
 Reine Text-Konstanten; Platzhalter wie __LANG__ ersetzt weiterhin evcockpit.py (_i18n, Klasse H).
 evcockpit.py importiert alle Namen von hier (ev.COCKPIT, ev.WIZARD ... bleiben gueltig).
 """
+import gemeinsame_daten as gd
 from abfrage_js import ABFRAGE_JS
 
 
@@ -12,15 +13,15 @@ ABOUT = r"""<!doctype html><html lang=de><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1"><title>EV-Cockpit — Über &amp; Rechtliches</title>
 <meta name=evc-neu content=1>
 <style>
-:root{--blue:#5FD6E6;--txt:#EAF6F8;--mut:#A9C7CE;--line:rgba(160,230,240,.18)}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 700px at 50% -8%,#0d3a4a,#071a2b 55%,#04101b);
+:root{@@FARBEN@@}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 700px at 50% -8%,#133248,#071A2B 55%,#071A2B);
  color:var(--txt);font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:26px}
 .w{max-width:700px;margin:0 auto}
 h1{font-weight:300;font-size:28px;margin:0 0 18px}
 h2{font-size:15px;letter-spacing:1px;color:var(--mut);margin:22px 0 8px;text-transform:uppercase}
 .card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line);
  border-radius:16px;padding:18px 20px;margin-bottom:14px}
-.warn{background:rgba(255,176,32,.09);border:1px solid rgba(255,176,32,.4)}
+.warn{background:rgba(255,194,102,.09);border:1px solid rgba(255,194,102,.4)}
 a{color:var(--blue)}
 .back{display:inline-block;margin-bottom:18px;color:var(--mut);text-decoration:none}
 small{color:var(--mut)}
@@ -93,7 +94,7 @@ small{color:var(--mut)}
  <b>Leaflet</b>, <b>MapLibre GL</b>, <b>PMTiles</b>: BSD/MIT-Lizenzen. Schriften <b>Sora</b> und <b>Manrope</b>: SIL Open Font License.<br>
  Kartendaten © OpenStreetMap-Mitwirkende.
 </div>
-</div></body></html>"""
+</div></body></html>""".replace("@@FARBEN@@", gd.farb_variablen())
 
 
 # ---------------------------------------------------------------- Panoptes-Einstellungen (HTML)
@@ -105,7 +106,7 @@ PANOPTES_SEITE = r"""<!doctype html><html lang=de><head><meta charset=utf-8>
 <style>
 .f{padding:16px 0;border-top:1px solid var(--line)}.f:first-of-type{border-top:0}.t{font:700 17px 'Manrope',system-ui,sans-serif}.h{font-size:14px;margin-top:3px}
 .f input[type=checkbox]{margin-top:10px}.f input:not([type=checkbox]){margin-top:8px;max-width:420px}.lock{font-size:13px}.ok{background:none;border:0;padding:0;color:var(--lime)}
-.leiste{position:sticky;bottom:0;background:linear-gradient(0deg,#071a2b 70%,transparent);padding:14px 0 6px;display:flex;gap:12px;align-items:center;z-index:5}
+.leiste{position:sticky;bottom:0;background:linear-gradient(0deg,#071A2B 70%,transparent);padding:14px 0 6px;display:flex;gap:12px;align-items:center;z-index:5}
 .best{background:rgba(255,194,102,.08);border:1px solid rgba(255,194,102,.4);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:14px}
 </style></head><body><div class=w>
 <a href="/">← Cockpit</a>
@@ -183,8 +184,8 @@ WIZARD = r"""<!doctype html><html lang=de><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1"><title>EV-Cockpit — Einrichtung</title>
 <meta name=evc-neu content=1>
 <style>
-:root{--blue:#5FD6E6;--cyan:#43c9db;--txt:#EAF6F8;--mut:#A9C7CE;--line:rgba(160,230,240,.18)}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 700px at 50% -8%,#0d3a4a,#071a2b 55%,#04101b);
+:root{@@FARBEN@@}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 700px at 50% -8%,#133248,#071A2B 55%,#071A2B);
  color:var(--txt);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:26px 20px 60px}
 .w{max-width:680px;margin:0 auto}
 h1{font-weight:300;font-size:29px;margin:0 0 4px}.sub{color:var(--mut);margin-bottom:20px;font-size:15px}
@@ -195,30 +196,30 @@ h1{font-weight:300;font-size:29px;margin:0 0 4px}.sub{color:var(--mut);margin-bo
  display:flex;align-items:center;justify-content:center;font-size:12px;font-style:normal;color:var(--mut);z-index:2}
 .dot2 b{font-size:12px;color:var(--mut);font-weight:400;text-align:center;letter-spacing:.3px}
 .dot2:not(:last-child):after{content:"";position:absolute;top:13px;left:50%;width:100%;height:1px;background:var(--line);z-index:1}
-.dot2.on i{background:linear-gradient(135deg,#5FD6E6,#43c9db);color:#04101b;border-color:transparent;font-weight:700}
+.dot2.on i{background:linear-gradient(135deg,#5FD6E6,#5FD6E6);color:#002A33;border-color:transparent;font-weight:700}
 .dot2.on b{color:var(--txt)}
-.dot2.done i{background:rgba(91,227,163,.25);border-color:rgba(91,227,163,.5);color:#B5F23D}
+.dot2.done i{background:rgba(181,242,61,.25);border-color:rgba(181,242,61,.5);color:#B5F23D}
 .card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);
  border-radius:18px;padding:20px;margin-bottom:14px}
-.warn{background:rgba(255,176,32,.10);border:1px solid rgba(255,176,32,.45);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.warn{background:rgba(255,194,102,.10);border:1px solid rgba(255,194,102,.45);border-radius:16px;padding:16px 18px;margin-bottom:14px}
 .warn b{color:#FFC266}
-.ok{background:rgba(91,227,163,.08);border:1px solid rgba(91,227,163,.35);border-radius:16px;padding:14px 16px;margin-bottom:14px;font-size:14px}
+.ok{background:rgba(181,242,61,.08);border:1px solid rgba(181,242,61,.35);border-radius:16px;padding:14px 16px;margin-bottom:14px;font-size:14px}
 label{display:block;color:var(--mut);font-size:12px;letter-spacing:1px;margin:12px 0 5px}
 input,select{width:100%;padding:12px 13px;border-radius:11px;border:1px solid var(--line);
  background:rgba(255,255,255,.05);color:var(--txt);font-size:15px}
 select{background-color:#0A2238;color:#EAF6F8}
 select option{background-color:#0A2238;color:#EAF6F8}
-input::placeholder{color:#6f83a0}
+input::placeholder{color:#A9C7CE}
 input[type=file]{padding:9px;background:rgba(255,255,255,.05)}
-input[type=file]::file-selector-button{background:rgba(95,214,230,.18);color:#E8FBFD;border:1px solid var(--line);
+input[type=file]::file-selector-button{background:rgba(95,214,230,.18);color:#EAF6F8;border:1px solid var(--line);
  border-radius:8px;padding:7px 12px;margin-right:10px;cursor:pointer}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:560px){.row{grid-template-columns:1fr}.dot2 b{display:none}}
-button{padding:13px 22px;border:0;border-radius:26px;background:linear-gradient(90deg,#5FD6E6,#43c9db);
- color:#04101b;font-weight:700;font-size:15px;cursor:pointer}
+button{padding:13px 22px;border:0;border-radius:26px;background:linear-gradient(90deg,#5FD6E6,#5FD6E6);
+ color:#002A33;font-weight:700;font-size:15px;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.sec{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid var(--line)}
-.extraskip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border:1px solid var(--line,#2a3b4a);border-radius:12px;margin-bottom:6px}.extraskip small{flex:1 1 260px}.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.extraskip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border:1px solid var(--line,#1F4256);border-radius:12px;margin-bottom:6px}.extraskip small{flex:1 1 260px}.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
 .msg{margin-top:10px;font-size:14px;min-height:20px}
 small{color:var(--mut)}
 .chk{display:flex;align-items:flex-start;gap:11px;margin-top:12px;padding:13px;border:1px solid var(--line);
@@ -249,7 +250,7 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
   gespeichert. Dieses Programm sendet <b>nichts</b> an den Entwickler — es spricht nur mit der
   BYD-Cloud selbst. Nachlesbar: die Datei <code>evcockpit.py</code> ist normaler, lesbarer Text.
  </div>
- <div class=warn style="border-color:#3b5268;background:rgba(56,189,248,.06)">
+ <div class=warn style="border-color:#1F4256;background:rgba(95,214,230,.06)">
   <b data-t=einrichtung.kurz_vorab></b><br>
   <span>Das EV-Cockpit ist ein privates Freizeitprojekt, kostenlos und ohne Gewähr. Du nutzt es auf eigenes Risiko, nur privat. Es verwendet dein BYD-Konto, Home Assistant oder deine Wallbox so, wie du es einstellst. Für Fernbefehle (z. B. Klima, Zusperren) und Ladebefehle an die Wallbox bist du selbst verantwortlich. Werte wie Akku, Reichweite und Preise können abweichen. Das EV-Cockpit ist nicht mit BYD verbunden.</span>
   <details style="margin-top:8px"><summary style="cursor:pointer" data-t=einrichtung.alle_hinweise></summary>
@@ -303,11 +304,11 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
    <label>Adresse des Autos (Heimnetz oder Tailscale)</label>
    <input id=panoptesurl placeholder="z. B. 192.168.1.50 oder 100.x.x.x" onchange="panUrl()">
    <div style="margin:10px 0"><button type=button onclick="panoptesAnfrage()">🔗 Mit Panoptes verbinden</button></div>
-   <div id=panoptesbest style="display:none;border:1px solid #2a4a63;border-radius:14px;padding:12px 14px;margin:8px 0">
+   <div id=panoptesbest style="display:none;border:1px solid #1F4256;border-radius:14px;padding:12px 14px;margin:8px 0">
     <div class=h>Bestätige in Telegram oder hier:</div>
     <div style="margin:6px 0">„<span id=pangeraet></span>“ <span>will sich verbinden. Prüfzahl:</span>
      <b id=panpz style="font-size:26px;letter-spacing:.12em;margin-left:6px"></b></div>
-    <a id=panweb class=sec target=_blank rel=noopener style="display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid #2a4a63;text-decoration:none;color:#5FD6E6;font-weight:600">Panoptes öffnen („Gekoppelte Geräte“)</a>
+    <a id=panweb class=sec target=_blank rel=noopener style="display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid #1F4256;text-decoration:none;color:#5FD6E6;font-weight:600">Panoptes öffnen („Gekoppelte Geräte“)</a>
     <small style="display:block;margin-top:8px">Vergleiche die Prüfzahl und tippe auf „Erlauben“. Die Anfrage gilt 2 Minuten.</small>
    </div>
    <div class=msg id=panoptesmsg></div>
@@ -448,7 +449,7 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
   <small style="display:block;margin-top:6px">Gilt, solange das Auto <b>aktiv</b> ist. Steht es länger,
   fragt das Cockpit nur alle 15 Minuten — das schont die 12V-Batterie. Während der Fahrt fragt es
   automatisch öfter.<br>
-  <b>Fürs Vorklimatisieren spielt das keine Rolle</b> — das geht jederzeit, auch beim geparkten Auto.</small>
+  <b>Für Klima an und aus spielt das keine Rolle</b> — das geht jederzeit, auch beim geparkten Auto.</small>
  </div>
  <div class=nav><button class=sec onclick="go(3)" data-t=einrichtung.zurueck></button><button onclick="go(5)" data-t=einrichtung.weiter></button></div>
 </div>
@@ -493,10 +494,10 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
   </div>
   <div id=planerrow style="display:none;margin:0 0 14px 46px">
    <div style="margin:4px 0 10px"><button type=button onclick="planerVerbinden()">🔗 Mit Routenplaner verbinden</button></div>
-   <div id=planerbest style="display:none;border:1px solid #2a4a63;border-radius:14px;padding:12px 14px;margin:8px 0">
+   <div id=planerbest style="display:none;border:1px solid #1F4256;border-radius:14px;padding:12px 14px;margin:8px 0">
     <div class=h>Im Browser bestätigen:</div>
     <div style="margin:6px 0"><span>Code</span> <b id=planercode style="font-size:22px;letter-spacing:.08em;margin-left:6px"></b></div>
-    <a id=planerweb target=_blank rel=noopener style="display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid #2a4a63;text-decoration:none;color:#5FD6E6;font-weight:600">Routenplaner öffnen und erlauben</a>
+    <a id=planerweb target=_blank rel=noopener style="display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid #1F4256;text-decoration:none;color:#5FD6E6;font-weight:600">Routenplaner öffnen und erlauben</a>
     <small style="display:block;margin-top:8px">Melde dich dort als Mitglied an und tippe auf „Erlauben“. Der Code gilt 10 Minuten.</small>
    </div>
    <details style="margin:6px 0 10px"><summary style="cursor:pointer">Erweitert: mit persönlichem Planer-Link</summary>
@@ -624,7 +625,7 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
   <div style="color:var(--mut);font-size:12px;letter-spacing:1px;margin-bottom:8px">ABMELDEN</div>
   <small>Löscht alle Zugangsdaten, Kopplungen, Fahrzeugdaten und Bilder, die das Cockpit <b>auf diesem Rechner</b> gespeichert hat.
   Dein BYD-Konto selbst bleibt unangetastet.</small>
-  <div style="margin-top:12px"><button class=sec style="border-color:rgba(255,120,90,.5);color:#FF8A6B"
+  <div style="margin-top:12px"><button class=sec style="border-color:rgba(255,138,107,.5);color:#FF8A6B"
    onclick="logout()">🚪 Abmelden & Daten löschen</button></div>
   <div class=msg id=lmsg></div>
  </div>
@@ -771,7 +772,7 @@ function vorfuellen(){
  s.innerHTML='<option value="'+VOR.vin+'">'+VOR.vin+' (gespeichert)</option>';
  if(VOR.has_pw) password.placeholder='••••••• (gespeichert — leer lassen zum Behalten)';
  if(VOR.has_photo) document.getElementById('pprev').innerHTML=
-   '<img src="/photo?t='+Date.now()+'" style="max-height:130px;border-radius:12px;border:1px solid rgba(160,230,240,.18)"><br><small>Aktuelles Foto — neues wählen zum Ersetzen</small>';
+   '<img src="/photo?t='+Date.now()+'" style="max-height:130px;border-radius:12px;border:1px solid rgba(169,199,206,.18)"><br><small>Aktuelles Foto — neues wählen zum Ersetzen</small>';
  document.getElementById('smsg').textContent='ℹ️ Deine Einstellungen sind vorausgefüllt. Ändere, was du willst, und speichere.';
 }
 async function logout(){
@@ -816,8 +817,8 @@ async function haFinden(){const m=document.getElementById('hasuche'),l=document.
   if(!d.gefunden.length){m.textContent='ℹ️ '+__T('Kein Home Assistant gefunden. Läuft er gerade, und ist dieser Rechner im selben Netz? Sonst die Adresse unten eintragen (auch Nabu Casa).');return;}
   m.textContent=d.gefunden.length===1?__T('Gefunden:'):__T('Gefunden – bitte wählen:');
   const jetzt=document.getElementById('pvurl').value.trim().replace(/\/$/,''),wahl=Math.max(0,d.gefunden.findIndex(g=>g.url===jetzt));
-  l.innerHTML=d.gefunden.map((g,i)=>'<div class=hakarte data-i="'+i+'" style="cursor:pointer;border:1px solid #2a4a63;border-radius:12px;padding:9px 12px;margin:6px 0">'+'<b>'+esc(g.name)+'</b><div style="font-size:12.5px;color:#9fb3c8;margin-top:2px">'+esc(g.url)+(g.version?' · Home Assistant '+esc(g.version):'')+'</div></div>').join('');
-  const nimm=i=>{document.getElementById('pvurl').value=d.gefunden[i].url;l.querySelectorAll('.hakarte').forEach(k=>{const an=+k.dataset.i===i;k.style.borderColor=an?'#5FD6E6':'#2a4a63';k.style.background=an?'rgba(95,214,230,.10)':'transparent';});};nimm(wahl);
+  l.innerHTML=d.gefunden.map((g,i)=>'<div class=hakarte data-i="'+i+'" style="cursor:pointer;border:1px solid #1F4256;border-radius:12px;padding:9px 12px;margin:6px 0">'+'<b>'+esc(g.name)+'</b><div style="font-size:12.5px;color:#A9C7CE;margin-top:2px">'+esc(g.url)+(g.version?' · Home Assistant '+esc(g.version):'')+'</div></div>').join('');
+  const nimm=i=>{document.getElementById('pvurl').value=d.gefunden[i].url;l.querySelectorAll('.hakarte').forEach(k=>{const an=+k.dataset.i===i;k.style.borderColor=an?'#5FD6E6':'#1F4256';k.style.background=an?'rgba(95,214,230,.10)':'transparent';});};nimm(wahl);
   l.querySelectorAll('.hakarte').forEach(k=>k.onclick=()=>nimm(+k.dataset.i));
  }catch(e){m.textContent='⚠️ '+__T('Suche nicht möglich')+(e.message?' ('+e.message+')':'');}}
 function haAnmelden(){const u=document.getElementById('pvurl').value.trim();
@@ -888,7 +889,7 @@ function pickphoto(inp){const f=inp.files[0];if(!f)return;
    const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
    PHOTO=c.toDataURL('image/jpeg',0.86);
-   document.getElementById('pprev').innerHTML='<img src="'+PHOTO+'" style="max-height:130px;border-radius:12px;border:1px solid rgba(160,230,240,.18)">';
+   document.getElementById('pprev').innerHTML='<img src="'+PHOTO+'" style="max-height:130px;border-radius:12px;border:1px solid rgba(169,199,206,.18)">';
   };img.src=e.target.result;};
  r.readAsDataURL(f);}
 const HA_FELDER=[['soc','Akku (Pflicht)'],['range_km','Reichweite'],['odometer','Kilometerstand'],
@@ -1026,7 +1027,7 @@ async function save(){const m=document.getElementById('smsg');
    setTimeout(()=>location.href='/',b.lan?3200:1600);}
   else m.textContent='⚠️ '+r.error;}catch(e){m.textContent='⚠️ '+e}}
 setkwh(); vorfuellen(); quelleUm(); localCapabilities();
-</script></body></html>"""
+</script></body></html>""".replace("@@FARBEN@@", gd.farb_variablen())
 
 
 # ---------------------------------------------------------------- Cockpit (HTML)
@@ -1035,15 +1036,15 @@ COCKPIT = r"""<!doctype html><html lang=de><head><meta charset=utf-8>
 <script type=importmap>{"imports":{"three":"/static/three/three.module.min.js"}}</script>
 <link rel=stylesheet href="/static/leaflet.css">
 <style>
-:root{--blue:#5FD6E6;--cyan:#43c9db;--txt:#EAF6F8;--mut:#A9C7CE;--line:rgba(160,230,240,.16)}
+:root{@@FARBEN@@}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
-body{background:radial-gradient(1100px 720px at 50% -8%,#0d3a4a 0%,#071a2b 55%,#04101b 100%) fixed;
+body{background:radial-gradient(1100px 720px at 50% -8%,#133248 0%,#071A2B 55%,#071A2B 100%) fixed;
  color:var(--txt);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:22px}
 .wrap{max-width:1040px;margin:0 auto}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .brand{color:var(--mut);letter-spacing:4px;font-weight:700;font-size:13px}
 .on{color:var(--mut);font-size:12px;display:flex;align-items:center;gap:7px}
-.dot{width:9px;height:9px;border-radius:50%;background:#B5F23D;box-shadow:0 0 10px #B5F23D}.dot.off{background:#5a6b7d;box-shadow:none}
+.dot{width:9px;height:9px;border-radius:50%;background:#B5F23D;box-shadow:0 0 10px #B5F23D}.dot.off{background:#6E8E97;box-shadow:none}
 .hero{display:grid;grid-template-columns:280px 1fr;gap:12px;align-items:center;margin:6px 0 16px}
 .ring{position:relative;width:250px;height:250px;margin:0 auto}
 svg.ring{transform:rotate(-90deg)}
@@ -1060,7 +1061,7 @@ svg.ring{transform:rotate(-90deg)}
 .car .hint{margin-top:12px;text-align:center}
 .car .hint a,.car .hint button{color:var(--mut);font-size:12px;text-decoration:none;border:1px solid var(--line);background:transparent;cursor:pointer;
  border-radius:20px;padding:7px 14px;display:inline-block;transition:.15s}
-.car .hint a:hover,.car .hint button:hover{color:var(--txt);border-color:rgba(160,230,240,.4);background:rgba(255,255,255,.04)}
+.car .hint a:hover,.car .hint button:hover{color:var(--txt);border-color:rgba(169,199,206,.4);background:rgba(255,255,255,.04)}
 .car .wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
 .car .ph{color:var(--mut);font-size:13px;text-align:center;opacity:.6}
 .sect{color:var(--mut);letter-spacing:2px;font-size:12px;font-weight:700;margin:18px 4px 8px}
@@ -1073,9 +1074,9 @@ svg.ring{transform:rotate(-90deg)}
 .pill{flex:1;min-width:110px;border:1px solid var(--line);border-radius:26px;padding:14px;text-align:center;font-weight:600;
  font-size:15px;cursor:pointer;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));color:var(--mut);user-select:none;transition:.15s}
 .pill:active{transform:scale(.97)}
-.pill.heat.on{background:rgba(255,90,70,.16);border-color:rgba(255,120,90,.55);color:#FF8A6B;box-shadow:0 0 22px rgba(255,90,70,.25)}
-.pill.batt.on{background:rgba(255,90,70,.16);border-color:rgba(255,120,90,.55);color:#FF8A6B;box-shadow:0 0 22px rgba(255,90,70,.25)}
-.pill.cool.on{background:rgba(95,214,230,.16);border-color:rgba(90,180,255,.55);color:#5FD6E6;box-shadow:0 0 22px rgba(95,214,230,.28)}
+.pill.heat.on{background:rgba(255,138,107,.16);border-color:rgba(255,138,107,.55);color:#FF8A6B;box-shadow:0 0 22px rgba(255,138,107,.25)}
+.pill.batt.on{background:rgba(255,138,107,.16);border-color:rgba(255,138,107,.55);color:#FF8A6B;box-shadow:0 0 22px rgba(255,138,107,.25)}
+.pill.cool.on{background:rgba(95,214,230,.16);border-color:rgba(95,214,230,.55);color:#5FD6E6;box-shadow:0 0 22px rgba(95,214,230,.28)}
 .msg{color:var(--mut);font-size:12.5px;min-height:18px;margin:8px 2px;text-align:center}
 .chips{display:flex;gap:10px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);border-radius:16px;padding:8px 14px;font-size:13px;background:rgba(255,255,255,.03)}
@@ -1083,52 +1084,50 @@ svg.ring{transform:rotate(-90deg)}
 .bars{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:12px;padding:12px 10px 0;
  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:16px}
 .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
-.bar i{display:block;width:100%;border-radius:4px 4px 0 0;background:rgba(160,230,240,.35);transition:.2s}
-.bar.now i{background:linear-gradient(180deg,#43c9db,#5FD6E6);box-shadow:0 0 12px rgba(95,214,230,.6)}
-.bar.cheap i{background:linear-gradient(180deg,#B5F23D,#8fcf2a);box-shadow:0 0 12px rgba(91,227,163,.5)}
+.bar i{display:block;width:100%;border-radius:4px 4px 0 0;background:rgba(169,199,206,.35);transition:.2s}
+.bar.now i{background:linear-gradient(180deg,#5FD6E6,#5FD6E6);box-shadow:0 0 12px rgba(95,214,230,.6)}
+.bar.cheap i{background:linear-gradient(180deg,#B5F23D,#B5F23D);box-shadow:0 0 12px rgba(181,242,61,.5)}
 .bar b{font-size:12px;color:var(--mut);margin-top:4px;font-weight:400}
 .bar.now b,.bar.cheap b{color:var(--txt);font-weight:700}
 .bar span.t{position:absolute;top:-13px;font-size:12px;color:var(--mut);white-space:nowrap}
 .chg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;
- border-bottom:1px solid rgba(160,230,240,.10)}
+ border-bottom:1px solid rgba(169,199,206,.10)}
 .chg:last-child{border-bottom:0}
 .chg .nm{font-size:14px}.chg .sub{color:var(--mut);font-size:12px;margin-top:2px}
 .chg .km{color:var(--cyan);font-size:15px;white-space:nowrap;font-weight:300}
 .chg a{color:inherit;text-decoration:none}
 .map{border:1px solid var(--line);border-radius:18px;overflow:hidden;height:340px;position:relative;z-index:0}
-#lmap{width:100%;height:100%;background:#071a2b}
+#lmap{width:100%;height:100%;background:#071A2B}
 .leaflet-tile{filter:grayscale(.55) brightness(.72) contrast(1.06)}
-.leaflet-container{background:#071a2b;font:inherit}
+.leaflet-container{background:#071A2B;font:inherit}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0A2238;color:#EAF6F8}
 .leaflet-popup-content{margin:11px 14px;font-size:13px;line-height:1.5}
 .leaflet-popup-content b{color:#5FD6E6}
-.leaflet-control-attribution{background:rgba(10,17,32,.8)!important;color:#A9C7CE!important;font-size:12px!important}
+.leaflet-control-attribution{background:rgba(10,34,56,.8)!important;color:#A9C7CE!important;font-size:12px!important}
 .leaflet-control-attribution a{color:#A9C7CE!important}
-.leaflet-bar a{background:#0A2238!important;color:#EAF6F8!important;border-color:rgba(160,230,240,.2)!important}
-.mk-car{width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#43c9db,#5FD6E6);
+.leaflet-bar a{background:#0A2238!important;color:#EAF6F8!important;border-color:rgba(169,199,206,.2)!important}
+.mk-car{width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#5FD6E6,#5FD6E6);
  border:2px solid #EAF6F8;box-shadow:0 0 0 6px rgba(95,214,230,.28),0 0 16px rgba(95,214,230,.7)}
-.mk-chg{width:18px;height:18px;border-radius:50%;background:#8fcf2a;border:2px solid #071a2b;
- box-shadow:0 0 10px rgba(91,227,163,.6);display:flex;align-items:center;justify-content:center;
- font-size:12px;color:#04101b;font-weight:700}
+.mk-chg{width:18px;height:18px;border-radius:50%;background:#B5F23D;border:2px solid #071A2B;
+ box-shadow:0 0 10px rgba(181,242,61,.6);display:flex;align-items:center;justify-content:center;
+ font-size:12px;color:#1D2A00;font-weight:700}
 
-.err{background:rgba(255,90,70,.10);border:1px solid rgba(255,120,90,.4);border-radius:14px;padding:10px 14px;
+.err{background:rgba(255,138,107,.10);border:1px solid rgba(255,138,107,.4);border-radius:14px;padding:10px 14px;
  font-size:13px;color:#FF8A6B;margin-bottom:12px;display:none}
 a.cfg{color:var(--mut);font-size:12px;text-decoration:none}
 .glocke{cursor:pointer;font-size:14px;user-select:none;opacity:.55;transition:.15s}
 .glocke:hover{opacity:1}.glocke.an{opacity:1}
 @media(max-width:640px){.hero{grid-template-columns:1fr}.car{min-height:170px}.car img{max-height:180px}}
 /* Industrial ops refresh: shared local design tokens, flat surfaces, fast controls. */
-:root{color-scheme:dark;--bg:#071A2B;--surface:#0A2238;--soft:#0f2c40;--border:#1F4256;
- --txt:#EAF6F8;--mut:#A9C7CE;--blue:#5FD6E6;--cyan:#43c9db;--line:#1F4256;
- --ok:#B5F23D;--warn:#FFC266;--danger:#FF8A6B;--fast:160ms;--ease:cubic-bezier(.22,1,.36,1)}
+:root{color-scheme:dark;--fast:160ms;--ease:cubic-bezier(.22,1,.36,1)}
 html{scroll-behavior:smooth}body{background:radial-gradient(900px 500px at 50% -220px,rgba(95,214,230,.22),transparent 70%),var(--bg);background-attachment:fixed;
  font:15px/1.5 Inter,"Segoe UI Variable",Segoe UI,sans-serif;padding:24px}
 button,input{font:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(95,214,230,.45);outline-offset:3px}
 .wrap{max-width:1160px}.top{gap:18px;margin-bottom:14px;padding:4px 2px}.brand{color:var(--txt);letter-spacing:2.5px;font-size:15px}
 .brand b{color:var(--cyan)}.brand-sub{color:var(--mut);font-size:12px;letter-spacing:.04em;margin-top:2px;padding-left:40px}
 .top .brand{display:flex;align-items:center;gap:10px}.brand-logo{width:30px;height:30px;flex:none;display:block}
-.on{gap:9px;flex-wrap:wrap;justify-content:flex-end}.dot{background:var(--ok);box-shadow:0 0 0 5px rgba(34,197,94,.12)}
-.dot.off{background:#64748B}.fresh{font-variant-numeric:tabular-nums}
+.on{gap:9px;flex-wrap:wrap;justify-content:flex-end}.dot{background:var(--ok);box-shadow:0 0 0 5px rgba(181,242,61,.12)}
+.dot.off{background:#6E8E97}.fresh{font-variant-numeric:tabular-nums}
 .taktbox{position:absolute;right:16px;z-index:900;max-width:330px;margin-top:-6px;padding:14px 16px;border-radius:16px;
  border:1px solid var(--border);background:var(--surface);box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:13px;line-height:1.45}
 .taktbox label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
@@ -1146,7 +1145,7 @@ button,input{font:inherit}button:focus-visible,a:focus-visible,input:focus-visib
 .aufnfilter{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}.aufnfilter select{padding:8px 10px;border-radius:12px;border:1px solid var(--border);background:var(--soft);color:var(--txt);font:inherit}
 .aufngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
 .aufn{border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--soft);font-size:12px}
-.aufn img,.aufn .leer{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#071a2b}.aufn .leer{display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.aufn img,.aufn .leer{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#071A2B}.aufn .leer{display:flex;align-items:center;justify-content:center;color:var(--mut)}
 .aufn .t{padding:6px 8px;line-height:1.35}.aufn .t b{display:block;font-size:12.5px}.aufn.weg{opacity:.5;cursor:default}
 .fbtab{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;min-width:560px}
 .fbtab th,.fbtab td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -1159,27 +1158,27 @@ button,input{font:inherit}button:focus-visible,a:focus-visible,input:focus-visib
 
 .iconbtn{min-width:40px;height:40px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--txt);cursor:pointer;
  transition:background var(--fast),border-color var(--fast),transform var(--fast)}
-.iconbtn:hover{background:var(--soft);border-color:#2a5566}.iconbtn:active{transform:scale(.96)}
+.iconbtn:hover{background:var(--soft);border-color:#0B5C66}.iconbtn:active{transform:scale(.96)}
 .quicknav{position:sticky;top:10px;z-index:800;display:flex;gap:5px;overflow-x:auto;padding:6px;margin:0 0 18px;
- background:rgba(18,26,43,.96);border:1px solid var(--border);border-radius:16px;box-shadow:0 10px 30px rgba(11,16,32,.25)}
+ background:rgba(10,34,56,.96);border:1px solid var(--border);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .quicknav a{color:var(--mut);text-decoration:none;padding:9px 13px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap;
  transition:color var(--fast),background var(--fast)}.quicknav a:hover{color:var(--txt);background:var(--soft)}
 .hero{grid-template-columns:300px minmax(0,1fr);gap:28px;margin:4px 0 22px;padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:20px}
 .ring .pct{font-weight:700;letter-spacing:-.05em}.ring .pct small,.range b small{font-weight:500}.range b{font-weight:700}
-.car img,.car svg{filter:drop-shadow(0 22px 34px rgba(11,16,32,.55))}
+.car img,.car svg{filter:drop-shadow(0 22px 34px rgba(0,0,0,.55))}
 .vehicle-caption{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:8px;text-align:center}
 .vehicle-caption strong{font-size:15px;letter-spacing:.01em}.vehicle-caption span{color:var(--mut);font-size:12px}
 .overview-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-top:-8px}
 .overview-kpis .tile:first-child{border-color:rgba(95,214,230,.55);box-shadow:inset 0 3px #5FD6E6}
-.overview-kpis .tile:nth-child(2){box-shadow:inset 0 3px #43c9db}.overview-kpis .tile .k:before{margin-right:7px;opacity:.9}
+.overview-kpis .tile:nth-child(2){box-shadow:inset 0 3px #5FD6E6}.overview-kpis .tile .k:before{margin-right:7px;opacity:.9}
 .overview-kpis .tile:nth-child(1) .k:before{content:'↗'}.overview-kpis .tile:nth-child(2) .k:before{content:'◉'}
 .overview-kpis .tile:nth-child(3) .k:before{content:'∿'}.overview-kpis .tile:nth-child(4) .k:before{content:'●'}
 .sect{letter-spacing:1.8px;font-weight:800;margin:26px 4px 9px;scroll-margin-top:84px}
 .tile{background:var(--surface);border-color:var(--border);border-radius:14px;padding:17px 18px;backdrop-filter:none;transition:border-color var(--fast),transform var(--fast)}
-.tile:hover{border-color:#2a5566}.tile .k{font-size:12px;letter-spacing:1.6px;font-weight:800}.tile .v{font-size:26px;font-weight:700;letter-spacing:-.025em}
+.tile:hover{border-color:#0B5C66}.tile .k{font-size:12px;letter-spacing:1.6px;font-weight:800}.tile .v{font-size:26px;font-weight:700;letter-spacing:-.025em}
 .tile .v small{font-weight:500}.pill{min-width:120px;border-color:var(--border);border-radius:14px;padding:15px;font-size:14px;font-weight:700;background:var(--surface);
  transition:background var(--fast),border-color var(--fast),color var(--fast),transform var(--fast)}
-.pill:hover{background:var(--soft);border-color:#2a5566;color:var(--txt)}.pill.busy{opacity:.55;pointer-events:none}
+.pill:hover{background:var(--soft);border-color:#0B5C66;color:var(--txt)}.pill.busy{opacity:.55;pointer-events:none}
 .chip{border-color:var(--border);border-radius:999px;padding:8px 13px;font-size:12px;font-weight:650;background:var(--surface)}
 .bars{height:118px;background:var(--surface);border-color:var(--border);border-radius:14px}.map{border-color:var(--border);border-radius:20px;height:380px}
 /* 1.12: Status-Zeile, 4 Kacheln, Rest einklappbar */
@@ -1202,7 +1201,7 @@ button,input{font:inherit}button:focus-visible,a:focus-visible,input:focus-visib
 .cpfakten{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
 .cpfakten div{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:rgba(255,255,255,.03)}
 .cpfakten b{display:block;font-size:19px;margin-top:2px}.cpfakten span{font-size:12px;letter-spacing:1px;color:var(--mut);font-weight:700}.cpfakten small{display:block;color:var(--mut);font-size:12px}
-.cpknoepfe{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cpknoepfe button{border:0;border-radius:11px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;background:#B5F23D;color:#1d2a00}
+.cpknoepfe{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cpknoepfe button{border:0;border-radius:11px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;background:#B5F23D;color:#1D2A00}
 .cpknoepfe button.zweit{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid var(--line);font-weight:600}.cpknoepfe button:disabled{opacity:.5;cursor:default}
 .label2{font-size:12px;letter-spacing:1.4px;color:var(--mut);font-weight:700;margin:16px 0 6px}
 .cpset{display:grid;gap:9px;max-width:560px}.cpset label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
@@ -1210,7 +1209,7 @@ button,input{font:inherit}button:focus-visible,a:focus-visible,input:focus-visib
 .cpset input[type=number]{width:90px}.cpset small{flex:1 1 100%;color:var(--mut);font-size:12px}
 .cpplan{max-width:560px;font-size:13.5px}.cpplan.aus{opacity:.55}.cpplan label{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
 .cpplan input{background:rgba(255,255,255,.06);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit}
-.cpsave{border:0;border-radius:11px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;background:#B5F23D;color:#1d2a00}
+.cpsave{border:0;border-radius:11px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;background:#B5F23D;color:#1D2A00}
 .cpproto{margin-top:12px;font-size:12.5px;color:var(--mut)}.cpproto summary{cursor:pointer}.cpproto div div{margin:3px 0}
 .rmsg-laut{color:#FFC266!important;font-weight:700;font-size:14px!important;border:1px solid rgba(255,194,102,.45);border-radius:10px;padding:8px 12px;margin-top:8px}
 .lkz .m{color:var(--mut);font-size:12.5px;text-align:right}
@@ -1237,7 +1236,7 @@ body.datenalt .hero,body.datenalt .kpis,body.datenalt #statuszeile{opacity:.5}
 .nfz{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
 .nfe select,.nfe input.nfp,.nfe input.nfn{background:rgba(255,255,255,.06);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:7px 9px;font:inherit}
 .nfe select{flex:1 1 180px;min-width:0}.nfe input.nfp{width:90px}.nfe input.nfn{flex:1 1 160px;min-width:0}
-.nfe button{border:0;border-radius:10px;padding:7px 13px;font-weight:700;cursor:pointer;background:#B5F23D;color:#1d2a00}
+.nfe button{border:0;border-radius:10px;padding:7px 13px;font-weight:700;cursor:pointer;background:#B5F23D;color:#1D2A00}
 .nfe button.nfs{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid var(--line);font-weight:500}
 .nfe .nfmsg{color:var(--mut);font-size:12px}
 .akk #aufndet,.akk #fbdet{padding:0 16px!important}.akk #aufndet>summary span,.akk #fbdet>summary span{color:var(--mut);font-weight:400;font-size:13px}
@@ -1251,19 +1250,17 @@ body.datenalt .hero,body.datenalt .kpis,body.datenalt #statuszeile{opacity:.5}
 @media(max-width:520px){.ktile .hero{grid-template-columns:1fr}.ktile .ring,.ktile svg.ring{width:170px;height:170px}.spill{padding:7px 10px;font-size:13px}.spill b{font-size:14px}
  .akkd>summary span{display:none}}
 
-.err{background:rgba(239,68,68,.10);border-color:rgba(239,68,68,.45);border-radius:14px;color:#FFB4A0}
+.err{background:rgba(255,138,107,.10);border-color:rgba(255,138,107,.45);border-radius:14px;color:#FF8A6B}
 @media(max-width:760px){body{padding:14px}.hero{grid-template-columns:1fr;padding:18px}.grid[style]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .overview-kpis{margin-top:0}
  .top{align-items:flex-start}.brand-sub{display:none}}
 @media(max-width:460px){.grid[style]{grid-template-columns:1fr!important}.on #onl{display:none}.fresh{font-size:12px}.hero{padding:14px}.quicknav{top:6px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 /* Panoptes-Look aus gemeinsam/farben.json (dunkel), 1.26: ersetzt die fruehere blaue Website-Palette */
-:root{--bg:#071A2B;--surface:#0A2238;--soft:#0f2c40;--border:#1F4256;--line:#1F4256;--txt:#EAF6F8;--mut:#A9C7CE;--blue:#5FD6E6;--cyan:#43c9db;
- --lime:#B5F23D;--lime-ink:#1D2A00;--amber:#FFC266;--coral:#FF8A6B}
 html{background:#071A2B}body{background:#071A2B!important}
-.ktile{border-radius:16px;background:linear-gradient(180deg,#0A2238,#0f2c40)}
+.ktile{border-radius:16px;background:linear-gradient(180deg,#0A2238,#133248)}
 .schnell{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.sbtn{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid #2b3d52;background:transparent;color:var(--txt);font:inherit;font-weight:700;cursor:pointer}
+.sbtn{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid #1F4256;background:transparent;color:var(--txt);font:inherit;font-weight:700;cursor:pointer}
 .sbtn:hover{border-color:var(--blue)}.sbtn.busy{opacity:.5;pointer-events:none}
 .schnellmsg{margin:-6px 2px 12px;font-size:13.5px;color:var(--mut)}
 .wbzeile{margin:0 0 14px}.wbzeile .wbk{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center}
@@ -1272,7 +1269,7 @@ html{background:#071A2B}body{background:#071A2B!important}
 @media(max-width:520px){.schnell .sbtn{flex:1 1 30%;padding:0 6px}}
 </style></head><body><div class=wrap>
  <div id=updbar style="display:none;background:linear-gradient(90deg,rgba(95,214,230,.16),rgba(95,214,230,.10));
-  border:1px solid rgba(90,180,255,.45);border-radius:14px;padding:11px 15px;margin-bottom:14px;font-size:13.5px">
+  border:1px solid rgba(95,214,230,.45);border-radius:14px;padding:11px 15px;margin-bottom:14px;font-size:13.5px">
   🔔 <b>Version <span id=updver></span> ist da.</b> <span id=updwas style="color:var(--mut)"></span>
   <a id=updlink href="#" target="_blank" rel="noopener" style="color:var(--blue);margin-left:6px">Ansehen →</a>
  </div>
@@ -1295,7 +1292,7 @@ html{background:#071A2B}body{background:#071A2B!important}
  <div id=altband class=altband style="display:none" role="alert"></div>
  <div id=schnell class=schnell style="display:none">
   <button type=button class=sbtn id=sq_lock onclick="zusperren()" style="display:none">🔒 Zusperren</button>
-  <button type=button class=sbtn id=sq_heat onclick="cmd('heat')" style="display:none">🌡️ Vorheizen</button>
+  <button type=button class=sbtn id=sq_heat onclick="cmd('heat')" style="display:none">🌡️ Klima an</button>
   <button type=button class=sbtn id=sq_setup onclick="handyKoppeln()" style="display:none" title="Einmal koppeln, damit das Cockpit über Panoptes zusperren und vorheizen darf. Braucht Panoptes ab 0.1.19.1.">🔗 Steuern einrichten</button>
  </div>
  <div id=schnellmsg class=schnellmsg style="display:none" role="status"></div>
@@ -1306,9 +1303,9 @@ html{background:#071A2B}body{background:#071A2B!important}
  <div class=hero>
   <div>
    <div class=ring><svg class=ring width=250 height=250 viewBox="0 0 250 250">
-    <circle cx=125 cy=125 r=112 fill=none stroke="#16243f" stroke-width="14"/>
+    <circle cx=125 cy=125 r=112 fill=none stroke="#133248" stroke-width="14"/>
     <circle id=arc cx=125 cy=125 r=112 fill=none stroke="#5FD6E6" stroke-width=14 stroke-linecap=round stroke-dasharray=703 stroke-dashoffset="703"/>
-    <defs><linearGradient id=g x1=0 y1=0 x2=1 y2=1><stop offset=0% stop-color="#5FD6E6"/><stop offset=100% stop-color="#43c9db"/></linearGradient></defs>
+    <defs><linearGradient id=g x1=0 y1=0 x2=1 y2=1><stop offset=0% stop-color="#5FD6E6"/><stop offset=100% stop-color="#5FD6E6"/></linearGradient></defs>
    </svg><div class=val><div class=pct><span id=ekwh>–</span><small> %</small></div><div class=lbl id=ekap>LADESTAND</div><span id=soc hidden></span></div></div>
    <div class=range hidden><b><span id=range>–</span><small> km</small></b><div class=lbl title="Nutzbare Akkukapazität × Akku (%) ÷ Verbrauch Ø – eine Rechnung, kein Messwert">REICHWEITE (GESCHÄTZT)</div>
     <div class=lbl style="margin-top:3px">BYD sagt: <span id=bydrange>–</span> km</div>
@@ -1335,7 +1332,7 @@ html{background:#071A2B}body{background:#071A2B!important}
   <section class="ktile kt-waechter" id=kt_waechter><div class=khead><span>LETZTES WÄCHTER-EREIGNIS</span><a href="#aufnahmen" onclick="return akkAuf('aufndet')">alle Aufnahmen ›</a></div>
  <div id=wletztbox style="display:none">
   <div class=tile id=wletzt style="padding:12px;display:flex;gap:14px;align-items:center;cursor:pointer" onclick="wletztOeffnen()">
-   <div id=wletztbild style="flex:0 0 160px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#071a2b;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px"></div>
+   <div id=wletztbild style="flex:0 0 160px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#071A2B;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px"></div>
    <div><div id=wletzttxt style="font-weight:700">Noch kein Ereignis</div><div id=wletztsub class=rhint style="margin-top:4px"></div></div>
   </div>
  </div>
@@ -1348,7 +1345,7 @@ html{background:#071A2B}body{background:#071A2B!important}
    </div>
    <div id=s_err style="display:none;color:#FFC266;font-size:12.5px;margin-top:8px"></div>
    <img id=s_img alt="Wächter-Aufnahme" style="display:none;width:100%;max-height:440px;object-fit:contain;
-    background:#071a2b;border:1px solid var(--line);border-radius:14px;margin-top:10px">
+    background:#071A2B;border:1px solid var(--line);border-radius:14px;margin-top:10px">
   </div>
  </div>
   </section>
@@ -1423,12 +1420,12 @@ html{background:#071A2B}body{background:#071A2B!important}
  <section class="ktile wbzeile" id=kt_wb style="display:none"><div class=khead><span>🔌 WALLBOX</span><a href="#d_energie" onclick="return akkAuf('d_energie')">Steuern ›</a></div>
   <div class=wbk id=wbk></div></section>
  <div class=akk>
-  <details class=akkd id=d_klima><summary>🌡️ Klima &amp; Komfort <span>Heizen · Kühlen · Batterie vorheizen · Zusperren</span></summary>
+  <details class=akkd id=d_klima><summary>🌡️ Klima &amp; Komfort <span>Heizen · Kühlen · Akku vorheizen · Zusperren</span></summary>
  <div class=klima>
   <div class="pill heat" onclick="cmd('heat')">🔥&nbsp; Heizen</div>
   <div class="pill cool" onclick="cmd('cool')">❄&nbsp; Kühlen</div>
   <div class="pill" onclick="cmd('off')">◼&nbsp; Aus</div>
-  <div class="pill batt" id=p_batt onclick="battUm()">🔋&nbsp; Batterie vorheizen</div>
+  <div class="pill batt" id=p_batt onclick="battUm()">🔋&nbsp; Akku vorheizen</div>
  </div>
  <div style="color:var(--mut);font-size:12px;margin-top:8px">🛡️ Aus Sicherheitsgründen nur bei ausgeschaltetem Auto.</div>
  <div class=klima id=extras style="margin-top:10px">
@@ -1451,7 +1448,7 @@ html{background:#071A2B}body{background:#071A2B!important}
  </div>
  <div class=msg id=msg></div>
  <div style="color:var(--mut);font-size:12px;text-align:center;margin-top:2px">
-  Heizen zielt auf 26 °C, Kühlen auf 19 °C. <b>Batterie vorheizen</b> hilft im Winter vor dem Schnellladen — eine warme Batterie lädt deutlich schneller. Das geht auch bei geparktem Auto.
+  Heizen zielt auf 26 °C, Kühlen auf 19 °C. <b>Akku vorheizen</b> hilft im Winter vor dem Schnellladen — ein warmer Akku lädt deutlich schneller. Das geht auch bei geparktem Auto.
  </div>
   </details>
   <details class=akkd id=d_karte ontoggle="if(this.open)karteAuf()"><summary>🗺️ Karte &amp; Ladesäulen in der Nähe <span id=d_karte_sub></span></summary>
@@ -1535,12 +1532,12 @@ html{background:#071A2B}body{background:#071A2B!important}
 <script src="/static/panoptes-karte-1.1.1.js" integrity="sha384-i7tp5p6jes/kbADjH9gwYmNPknft/RmizAR/xMc7JmRcO9jbn0ESYGQRAB9FshfQ"></script>
 <script>
 const SIL={
-klein:'<svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg"><g transform="translate(16,14)"><path d="M 8,96 L 10,70 C 12,57 22,49 40,46 L 66,43 L 96,15 C 102,8 112,5 126,5 L 200,5 C 214,5 224,9 230,17 L 250,45 L 272,51 C 284,55 288,65 288,76 L 288,96 Z" fill="#5FD6E6"/><circle cx="60" cy="96" r="19" fill="#071a2b"/><circle cx="60" cy="96" r="12" fill="#5FD6E6"/><circle cx="240" cy="96" r="19" fill="#071a2b"/><circle cx="240" cy="96" r="12" fill="#5FD6E6"/></g></svg>',
-suv:'<svg viewBox="0 0 320 135" xmlns="http://www.w3.org/2000/svg"><g transform="translate(14,12)"><path d="M 6,100 L 8,62 C 10,48 20,40 38,37 L 60,34 L 88,10 C 94,4 104,1 118,1 L 214,1 C 228,1 238,5 242,13 L 252,36 L 278,42 C 290,46 294,56 294,68 L 294,100 Z" fill="#5FD6E6"/><circle cx="58" cy="100" r="22" fill="#071a2b"/><circle cx="58" cy="100" r="14" fill="#5FD6E6"/><circle cx="244" cy="100" r="22" fill="#071a2b"/><circle cx="244" cy="100" r="14" fill="#5FD6E6"/></g></svg>',
-limo:'<svg viewBox="0 0 330 130" xmlns="http://www.w3.org/2000/svg"><g transform="translate(14,14)"><path d="M 6,96 L 8,72 C 10,60 20,52 38,49 L 74,45 L 108,17 C 114,10 124,7 138,7 L 196,7 C 210,7 220,11 226,18 L 258,46 L 282,50 C 294,54 298,64 298,74 L 298,96 Z" fill="#5FD6E6"/><circle cx="62" cy="96" r="19" fill="#071a2b"/><circle cx="62" cy="96" r="12" fill="#5FD6E6"/><circle cx="248" cy="96" r="19" fill="#071a2b"/><circle cx="248" cy="96" r="12" fill="#5FD6E6"/></g></svg>',
-gross:'<svg viewBox="0 0 335 145" xmlns="http://www.w3.org/2000/svg"><g transform="translate(14,12)"><path d="M 4,112 L 6,66 C 8,52 18,44 36,41 L 56,38 L 82,14 C 88,8 98,5 112,5 L 228,5 C 242,5 252,9 256,17 L 264,40 L 288,46 C 300,50 304,60 304,72 L 304,112 Z" fill="#5FD6E6"/><circle cx="58" cy="112" r="23" fill="#071a2b"/><circle cx="58" cy="112" r="15" fill="#5FD6E6"/><circle cx="252" cy="112" r="23" fill="#071a2b"/><circle cx="252" cy="112" r="15" fill="#5FD6E6"/></g></svg>',
-kombi:'<svg viewBox="0 0 330 135" xmlns="http://www.w3.org/2000/svg"><g transform="translate(14,13)"><path d="M6 100 8 67c2-12 12-20 30-23l42-5 24-25c6-7 16-10 30-10h102c13 0 22 5 27 15l10 23 20 5c12 4 16 14 16 25v28Z" fill="#5FD6E6"/><circle cx="61" cy="100" r="20" fill="#071a2b"/><circle cx="61" cy="100" r="12" fill="#5FD6E6"/><circle cx="250" cy="100" r="20" fill="#071a2b"/><circle cx="250" cy="100" r="12" fill="#5FD6E6"/></g></svg>',
-van:'<svg viewBox="0 0 330 145" xmlns="http://www.w3.org/2000/svg"><g transform="translate(14,11)"><path d="M5 111 7 43c1-16 12-28 28-31h165c17 0 29 7 37 22l20 39 32 8c11 4 15 13 15 30Z" fill="#5FD6E6"/><circle cx="62" cy="111" r="22" fill="#071a2b"/><circle cx="62" cy="111" r="13" fill="#5FD6E6"/><circle cx="251" cy="111" r="22" fill="#071a2b"/><circle cx="251" cy="111" r="13" fill="#5FD6E6"/></g></svg>'};
+klein:'<svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg"><g transform="translate(16,14)"><path d="M 8,96 L 10,70 C 12,57 22,49 40,46 L 66,43 L 96,15 C 102,8 112,5 126,5 L 200,5 C 214,5 224,9 230,17 L 250,45 L 272,51 C 284,55 288,65 288,76 L 288,96 Z" fill="#5FD6E6"/><circle cx="60" cy="96" r="19" fill="#071A2B"/><circle cx="60" cy="96" r="12" fill="#5FD6E6"/><circle cx="240" cy="96" r="19" fill="#071A2B"/><circle cx="240" cy="96" r="12" fill="#5FD6E6"/></g></svg>',
+suv:'<svg viewBox="0 0 320 135" xmlns="http://www.w3.org/2000/svg"><g transform="translate(14,12)"><path d="M 6,100 L 8,62 C 10,48 20,40 38,37 L 60,34 L 88,10 C 94,4 104,1 118,1 L 214,1 C 228,1 238,5 242,13 L 252,36 L 278,42 C 290,46 294,56 294,68 L 294,100 Z" fill="#5FD6E6"/><circle cx="58" cy="100" r="22" fill="#071A2B"/><circle cx="58" cy="100" r="14" fill="#5FD6E6"/><circle cx="244" cy="100" r="22" fill="#071A2B"/><circle cx="244" cy="100" r="14" fill="#5FD6E6"/></g></svg>',
+limo:'<svg viewBox="0 0 330 130" xmlns="http://www.w3.org/2000/svg"><g transform="translate(14,14)"><path d="M 6,96 L 8,72 C 10,60 20,52 38,49 L 74,45 L 108,17 C 114,10 124,7 138,7 L 196,7 C 210,7 220,11 226,18 L 258,46 L 282,50 C 294,54 298,64 298,74 L 298,96 Z" fill="#5FD6E6"/><circle cx="62" cy="96" r="19" fill="#071A2B"/><circle cx="62" cy="96" r="12" fill="#5FD6E6"/><circle cx="248" cy="96" r="19" fill="#071A2B"/><circle cx="248" cy="96" r="12" fill="#5FD6E6"/></g></svg>',
+gross:'<svg viewBox="0 0 335 145" xmlns="http://www.w3.org/2000/svg"><g transform="translate(14,12)"><path d="M 4,112 L 6,66 C 8,52 18,44 36,41 L 56,38 L 82,14 C 88,8 98,5 112,5 L 228,5 C 242,5 252,9 256,17 L 264,40 L 288,46 C 300,50 304,60 304,72 L 304,112 Z" fill="#5FD6E6"/><circle cx="58" cy="112" r="23" fill="#071A2B"/><circle cx="58" cy="112" r="15" fill="#5FD6E6"/><circle cx="252" cy="112" r="23" fill="#071A2B"/><circle cx="252" cy="112" r="15" fill="#5FD6E6"/></g></svg>',
+kombi:'<svg viewBox="0 0 330 135" xmlns="http://www.w3.org/2000/svg"><g transform="translate(14,13)"><path d="M6 100 8 67c2-12 12-20 30-23l42-5 24-25c6-7 16-10 30-10h102c13 0 22 5 27 15l10 23 20 5c12 4 16 14 16 25v28Z" fill="#5FD6E6"/><circle cx="61" cy="100" r="20" fill="#071A2B"/><circle cx="61" cy="100" r="12" fill="#5FD6E6"/><circle cx="250" cy="100" r="20" fill="#071A2B"/><circle cx="250" cy="100" r="12" fill="#5FD6E6"/></g></svg>',
+van:'<svg viewBox="0 0 330 145" xmlns="http://www.w3.org/2000/svg"><g transform="translate(14,11)"><path d="M5 111 7 43c1-16 12-28 28-31h165c17 0 29 7 37 22l20 39 32 8c11 4 15 13 15 30Z" fill="#5FD6E6"/><circle cx="62" cy="111" r="22" fill="#071A2B"/><circle cx="62" cy="111" r="13" fill="#5FD6E6"/><circle cx="251" cy="111" r="22" fill="#071A2B"/><circle cx="251" cy="111" r="13" fill="#5FD6E6"/></g></svg>'};
 const C=703;
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function nv(x){return (x==null||x==='')?'–':x}
@@ -1616,7 +1613,7 @@ function basiskarte(m){
     if(window.OSM_SAEULEN){MK_CHG.forEach(x=>m.removeLayer(x));m.on('click',klickSaeule);liveSaeulen(m);}});
  }).catch(e=>{                     // Regel 2: gewaehlt ist die Community-Karte -> NICHT still OpenStreetMap laden
   const el=m.getContainer(),d=document.createElement('div');
-  d.style.cssText='position:absolute;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#071a2b;color:var(--mut);text-align:center;padding:16px;font-size:13px';
+  d.style.cssText='position:absolute;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#071A2B;color:var(--mut);text-align:center;padding:16px;font-size:13px';
   d.innerHTML='<b style="color:var(--txt)">'+__T('Community-Karte gerade nicht erreichbar')+'</b><span>'+__T('Es werden keine Kartenbilder von anderswo geladen.')+'</span>'+
    '<button type=button class=rsec style="margin:0">'+__T('Stattdessen OpenStreetMap verwenden')+'</button>';
   d.querySelector('button').onclick=()=>{if(typeof einwilligung==='function')einwilligung({kartenquelle:'osm'});};
@@ -1690,7 +1687,7 @@ const FB={geladen:false,offset:0,fahrten:[]};
 function fbMonate(){const s=document.getElementById('fbmonat');if(s.options.length)return;const d=new Date();
  for(let i=0;i<12;i++){const x=new Date(d.getFullYear(),d.getMonth()-i,1),v=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');
   const o=document.createElement('option');o.value=v;o.textContent=x.toLocaleDateString(window.__LANG__==='en'?'en-GB':'de-AT',{month:'long',year:'numeric'});s.appendChild(o);}}
-function fbZ(v,n){return v==null?'–':Number(v).toFixed(n).replace('.',window.__LANG__==='en'?'.':',');}
+function fbZ(v,n){return v==null?'–':__Z(v,n);}
 async function fbLaden(neu){fbMonate();const m=document.getElementById('fbmsg'),mo=document.getElementById('fbmonat').value;
  if(neu){FB.offset=0;FB.fahrten=[];}
  document.getElementById('fbcsv').href='/fahrtenbuch.csv?monat='+mo+(window.__LANG__==='en'?'&en=1':'');
@@ -1744,7 +1741,7 @@ async function ladenKachel(s){const pl=s.planer&&s.planer.an,kz=document.getElem
   kz.innerHTML='<span>'+__T('Deine Ladekarten')+'</span><span class=m>'+(m.length?esc(m.join(', ')):__T('keine gewählt'))+' · <a href="#" onclick="return akkAuf(\'kartenbox\')">'+__T('ändern')+'</a></span>';
  }catch(e){kz.innerHTML='<span>'+__T('Ladekarten')+'</span><span class=m>–</span>';}}
 function routeKosten(r){const z=document.getElementById('lk_route');if(!r||r.kosten==null){z.style.display='none';return;}
- z.style.display='';z.innerHTML='<span>'+__T('Bereitliegende Route')+'</span><span class=m>≈ '+__Z(Number(r.kosten),2)+' € · '+esc(r.titel||'')+'</span>';}
+ z.style.display='';z.innerHTML='<span>'+__T('Bereitliegende Route')+'</span><span class=m>≈ '+__G(r.kosten)+' · '+esc(r.titel||'')+'</span>';}
 let LKZ=(()=>{try{return localStorage.getItem('evc_kzr')||'monat';}catch(e){return 'monat';}})(),LKZ_T=0,LKZ_D=null;
 async function kostenKachel(s,neu){const z=document.getElementById('lk_kosten');
  if(!s.panoptes_an){z.style.display='none';document.getElementById('d_ladungen').style.display='none';return;}
@@ -1759,15 +1756,15 @@ function zrText(d){if(!d.von||!d.bis)return '';const l=window.__LANG__==='en'?'e
 function kostenZeigen(d){const z=document.getElementById('lk_kosten'),lb=document.getElementById('d_ladungen'),en=window.__LANG__==='en';
  if(!d||!d.ok){z.style.display='none';if(!d||d.fehlt)lb.style.display='none';return;}
  lb.style.display='';z.style.display='';
- const f=(v,n)=>v==null?'–':v.toFixed(n).replace('.',en?'.':','),w=d.waehrung==='EUR'?'€':esc(d.waehrung),
+ const f=fbZ,w=d.waehrung||'EUR',
   zr=[['monat',__T('Monat')],['30t',__T('30 Tage')],['jahr',__T('Jahr')]],nf=NF_S&&NF_S.nachfrage&&NF_S.nachfrage.anzahl>0,
   t=[];
  if(d.kwh_je_100km!=null)t.push(f(d.kwh_je_100km,1)+' kWh/100 km');
- if(d.km!=null)t.push(Math.round(d.km)+' km');
+ if(d.km!=null)t.push(__Z(d.km)+' km');
  t.push(d.ladungen+' '+(d.ladungen===1?__T('Ladung'):__T('Ladungen'))+(d.gratis_ladungen?' ('+d.gratis_ladungen+' '+__T('gratis')+')':''));
- if(d.kosten_summe!=null)t.push(f(d.kosten_summe,2)+' '+w);
+ if(d.kosten_summe!=null)t.push(__G(d.kosten_summe,w));
  if(zrText(d))t.push(zrText(d));
- z.innerHTML='<div class=lkk><span><b>'+(d.kosten_je_100km==null?'–':f(d.kosten_je_100km,2)+' <small>'+w+'</small>')+'</b> <span class=lkkl>'+__T('Ø je 100 km')+
+ z.innerHTML='<div class=lkk><span><b>'+(d.kosten_je_100km==null?'–':esc(__G(d.kosten_je_100km,w)))+'</b> <span class=lkkl>'+__T('Ø je 100 km')+
    (d.vollstaendig?'':' <span class=lkunv title="'+esc(__T('Nur aus den Ladungen mit Preis gerechnet'))+'">('+__T('unvollständig')+')</span>')+'</span></span>'+
   '<select aria-label="'+esc(__T('Zeitraum'))+'" onchange="kzWahl(this.value)">'+zr.map(o=>'<option value="'+o[0]+'"'+(o[0]===d.zeitraum?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'+
   '<div class=lkk2>'+esc(t.join(' · '))+'</div>'+
@@ -1784,14 +1781,14 @@ async function ladLaden(neu){const m=document.getElementById('ladmsg');if(neu){L
   m.textContent=LAD.li.length?'':__T('Keine Ladungen in den letzten 12 Monaten.');ladZeigen();
  }catch(e){m.textContent='⚠️ '+e.message;}}
 const LQ={tarif:'Tarif',nutzer:'eingetragen',standard:'Standard',ersatz:'Ersatzwert',fehlt:'fehlt',overdrive:'Overdrive'};
-function ladZeigen(){const en=window.__LANG__==='en',l=en?'en-GB':'de-AT',f=(v,n)=>v==null?'–':v.toFixed(n).replace('.',en?'.':','),mo={};
+function ladZeigen(){const en=window.__LANG__==='en',l=en?'en-GB':'de-AT',f=fbZ,mo={};
  LAD.mo.forEach(x=>mo[x.monat]=x);let akt='',h='';
  LAD.li.forEach(e=>{const d=new Date(e.start||0),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),s=mo[k];
   if(k!==akt){akt=k;h+='<tr class=ladmon><td colspan=7>'+esc(d.toLocaleDateString(l,{month:'long',year:'numeric'}))+(s?' · '+s.ladungen+' '+(s.ladungen===1?__T('Ladung'):__T('Ladungen'))+' · '+f(s.kwh,1)+' kWh · '+
-   (s.kosten!=null?f(s.kosten,2)+' €':'–')+(s.vollstaendig?'':' <span class=lkunv>('+s.ohne_preis+' '+__T('ohne Preis')+')</span>'):'')+'</td></tr>';}
-  const fehlt=e.quelle==='fehlt'||e.kosten==null,cur=e.waehrung==='EUR'?'€':esc(e.waehrung);
+   (s.kosten!=null?__G(s.kosten):'–')+(s.vollstaendig?'':' <span class=lkunv>('+s.ohne_preis+' '+__T('ohne Preis')+')</span>'):'')+'</td></tr>';}
+  const fehlt=e.quelle==='fehlt'||e.kosten==null;
   h+='<tr><td>'+esc(d.toLocaleDateString(l,{weekday:'short',day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString(l,{hour:'2-digit',minute:'2-digit'}))+'</td><td>'+(e.dc===true?'DC':e.dc===false?'AC':'–')+'</td><td>'+f(e.kwh,1)+'</td><td>'+
-   (fehlt?'<span class=lkunv>'+__T('fehlt')+'</span>':e.kosten===0?__T('gratis'):f(e.kosten,2)+' '+cur)+'</td><td>'+(e.rate!=null&&e.rate>0?f(e.rate*100,1):'–')+'</td><td title="'+esc(e.tarif)+'">'+esc(__T(LQ[e.quelle]||'–'))+'</td><td>'+esc(e.ort||'–')+'</td></tr>';});
+   (fehlt?'<span class=lkunv>'+__T('fehlt')+'</span>':e.kosten===0?__T('gratis'):esc(__G(e.kosten,e.waehrung)))+'</td><td>'+(e.rate!=null&&e.rate>0?f(e.rate*100,1):'–')+'</td><td title="'+esc(e.tarif)+'">'+esc(__T(LQ[e.quelle]||'–'))+'</td><td>'+esc(e.ort||'–')+'</td></tr>';});
  document.getElementById('ladtab').innerHTML=LAD.li.length?'<thead><tr><th>'+__T('Datum')+'</th><th>AC/DC</th><th>kWh</th><th>'+__T('Preis')+'</th><th>ct/kWh</th><th>'+__T('Quelle')+'</th><th>'+__T('Ort')+'</th></tr></thead><tbody>'+h+'</tbody>':'';
  document.getElementById('ladsum').textContent=LAD.li.length?LAD.li.length+(document.getElementById('ladmehr').style.display===''?'+':'')+' '+__T('Ladungen'):'';}
 let NF_AUF=false,NF_KEY='',NF_S=null;
@@ -1955,7 +1952,7 @@ async function kartenLaden(){const l=document.getElementById('kartenliste'),m=do
   const meine=new Set(d.meine||[]),aus=!(d.an&&d.meine!==null);
   l.innerHTML=d.tarife.map(t=>'<label style="display:flex;gap:8px;align-items:center;margin:3px 0"><input type=checkbox class=karte value="'+t.id+'"'+
    (meine.has(t.id)?' checked':'')+(aus?' disabled':'')+'> '+esc(t.msp)+' · '+esc(t.name)+'</label>').join('')+
-   (aus?'':'<button type=button onclick="kartenSpeichern()" style="margin-top:8px;background:#B5F23D;color:#1d2a00;font-weight:700;border:0;border-radius:10px;padding:8px 14px;cursor:pointer">'+esc(__T('Speichern'))+'</button>');
+   (aus?'':'<button type=button onclick="kartenSpeichern()" style="margin-top:8px;background:#B5F23D;color:#1D2A00;font-weight:700;border:0;border-radius:10px;padding:8px 14px;cursor:pointer">'+esc(__T('Speichern'))+'</button>');
   kartenSumme();
  }catch(e){m.textContent='⚠️ '+e;}}
 function kartenSumme(){const n=(KARTEN&&KARTEN.meine||[]).length;
@@ -2020,7 +2017,7 @@ function klickSaeule(e){
  const g=GL_KARTE.getMaplibreMap(), p=g.project([e.latlng.lng,e.latlng.lat]);
  const live=g.getLayer('chargers-live')?g.queryRenderedFeatures([[p.x-9,p.y-9],[p.x+9,p.y+9]],{layers:['chargers-live']})[0]:null;
  if(live){const q=live.properties||{},r=LIVE_ROH[q.id]||{},pm=r.preis_meine;
-  const preis=pm&&pm.preis_kwh!=null?(pm.karte||__T('Deine Karte'))+': '+__Z(Number(pm.preis_kwh),2)+' €/kWh':'';
+  const preis=pm&&pm.preis_kwh!=null?(pm.karte||__T('Deine Karte'))+': '+__G(pm.preis_kwh)+'/kWh':'';
   L.popup().setLatLng([e.latlng.lat,e.latlng.lng])
   .setContent('<b>'+esc(r.name||'Ladesäule')+'</b><br>'+esc(q.lbl||'')+(preis?'<br>💳 '+esc(preis):'')+
    (r.karte_hinweis?'<br><small>'+esc(r.karte_hinweis)+'</small>':'')+
@@ -2053,7 +2050,7 @@ function zeichneKarte(s){
   MAP._k=key; MK_CHG.forEach(m=>{if(MAP.hasLayer(m))MAP.removeLayer(m);}); MK_CHG=[];
   const ic2=L.divIcon({className:'',html:'<div class=mk-chg>⚡</div>',iconSize:[18,18],iconAnchor:[9,9]});
   (s.chargers||[]).forEach(c=>{
-   const d=[c.operator,c.sockets,(c.kw?c.kw+' kW':''),(c.eur_kwh?'€ '+__Z(Number(c.eur_kwh),2)+'/kWh':'')].filter(Boolean).join(' · ');
+   const d=[c.operator,c.sockets,(c.kw?c.kw+' kW':''),(c.eur_kwh?__G(c.eur_kwh)+'/kWh':'')].filter(Boolean).join(' · ');
    const mk=L.marker([c.lat,c.lon],{icon:ic2})
     .bindPopup('<b>'+esc(c.name)+'</b>'+(d?'<br>'+esc(d):'')+'<br>'+c.km+__T(' km entfernt'));
    if(!window.OSM_SAEULEN) mk.addTo(MAP);       // sonst zeigt die Karte die Saeulen selbst
@@ -2171,7 +2168,7 @@ function zeigeDaten(s,latenz){
  else if(s.reifen){tm.style.color='';tm.style.display='block';tm.textContent=s.reifen.text;
   tm.style.color = s.reifen.stufe==='rot' ? '#FF8A6B' : (s.reifen.stufe==='gelb' ? '#FFC266' : '#B5F23D');
   document.getElementById('tyrebox').style.borderColor =
-    s.reifen.stufe==='rot' ? 'rgba(255,120,90,.55)' : (s.reifen.stufe==='gelb' ? 'rgba(255,176,32,.45)' : 'var(--line)');
+    s.reifen.stufe==='rot' ? 'rgba(255,138,107,.55)' : (s.reifen.stufe==='gelb' ? 'rgba(255,194,102,.45)' : 'var(--line)');
  } else {tm.style.display='none';}
  // Laeuft die Klima? Das Auto meldet nur AN/AUS (kein "heizt gerade") -> beide Pills markieren
  const an=(s.klima_on==='ON');
@@ -2181,7 +2178,7 @@ function zeigeDaten(s,latenz){
  if(s._msg&&!document.getElementById('msg').dataset.hold)document.getElementById('msg').textContent=s._msg;
  if(s._msg&&!document.getElementById('msg').dataset.hold){const m2=document.getElementById('schnellmsg');if(m2){m2.textContent=s._msg;m2.style.display='';}}
  if(s.geheim_warnung&&!document.getElementById('geheimwarn')){const w=document.createElement('div');w.id='geheimwarn';
-  w.style.cssText='margin:10px 0;padding:10px 14px;border:1px solid #6b5a2a;border-radius:12px;font-size:13px;color:#ffdca8';
+  w.style.cssText='margin:10px 0;padding:10px 14px;border:1px solid rgba(255,194,102,.4);border-radius:12px;font-size:13px;color:#FFC266';
   w.textContent='🔐 '+__T(s.geheim_warnung);const z=document.getElementById('overview');if(z)z.parentNode.insertBefore(w,z);}
  // Fehlt ein Wert, ist er UNBEKANNT - nie "Nein" daraus machen (Alfred, 21.10.: "Verriegelt: Nein" bei verriegeltem Auto)
  const ynq=(id,v,an,ja,nein,warn)=>{if(v==null||v===''){const e=document.getElementById(id);if(e){e.textContent='–';e.className='no';
@@ -2191,7 +2188,7 @@ function zeigeDaten(s,latenz){
  const FEHLT=s.fehlt||[],FID={doors_open:'s_door',windows_open:'s_win',plugged:'s_plug'};
  FEHLT.forEach(k=>{const e=document.getElementById(FID[k]);if(e){e.textContent='–';e.className='no';e.title=__T('liefert Panoptes nicht');}});
  const fh=document.getElementById('fehlthint');fh.style.display=FEHLT.length?'block':'none';
- if(FEHLT.length){const N={doors_open:'Türen',windows_open:'Fenster',plugged:'Angesteckt',klima_on:'Klima',charge_remaining:'Restzeit',battery_heat:'Batterieheizung'};
+ if(FEHLT.length){const N={doors_open:'Türen',windows_open:'Fenster',plugged:'Angesteckt',klima_on:'Klima',charge_remaining:'Restzeit',battery_heat:'Akkuheizung'};
   fh.textContent=__T('Liefert Panoptes gerade nicht')+': '+FEHLT.filter(k=>N[k]).map(k=>__T(N[k])).join(', ');}
  document.getElementById('s_gear').textContent=nv(s.gear);document.getElementById('s_gear').className='cm';
  // Eigenes Foto? Sonst gezeichnete Silhouette + Hinweis, dass man sein Auto einsetzen kann.
@@ -2264,7 +2261,7 @@ function zeigeDaten(s,latenz){
   const k=JSON.stringify(s.chargers), box=document.getElementById('chglist');
   if(box.dataset.k!==k){box.dataset.k=k;
    box.innerHTML=s.chargers.map(c=>{
-    const d=[c.operator,c.sockets,(c.kw?c.kw+' kW':''),(c.n?c.n+'x':''),(c.eur_kwh?'€ '+__Z(Number(c.eur_kwh),2)+'/kWh':'')].filter(Boolean).join(' · ');
+    const d=[c.operator,c.sockets,(c.kw?c.kw+' kW':''),(c.n?c.n+'x':''),(c.eur_kwh?__G(c.eur_kwh)+'/kWh':'')].filter(Boolean).join(' · ');
     return '<div class=chg><div><div class=nm>'+
       '<a href="https://www.openstreetmap.org/?mlat='+c.lat+'&mlon='+c.lon+'#map=17/'+c.lat+'/'+c.lon+'" target="_blank" rel="noopener">'+
       esc(c.name)+'</a></div>'+(d?'<div class=sub>'+esc(d)+'</div>':'')+'</div><div class=km>'+c.km+' km</div></div>';
@@ -2315,8 +2312,8 @@ function zeigeDaten(s,latenz){
    box.innerHTML=s.price_bars.map(b=>{
     const h=Math.max(3,Math.round(Math.abs(b.ct)/mx*72));
     const cls='bar'+(b.now?' now':'')+(b.cheap&&!b.now?' cheap':'');
-    const tag=(b.now||b.cheap)?'<span class=t>'+b.ct.toFixed(0)+'</span>':'';
-    return '<div class="'+cls+'" title="'+b.h+__T(' Uhr: ')+b.ct.toFixed(2)+' ct/kWh">'+tag+
+    const tag=(b.now||b.cheap)?'<span class=t>'+__Z(b.ct)+'</span>':'';
+    return '<div class="'+cls+'" title="'+b.h+__T(' Uhr: ')+__Z(b.ct,2)+' ct/kWh">'+tag+
            '<i style="height:'+h+'px"></i><b>'+b.h+'</b></div>';}).join('');}
  }
  zeichneKarte(s);
@@ -2371,7 +2368,7 @@ async function wbZeile(){
  }catch(e){k.style.display='none';}}
 setInterval(wbZeile,20000);setTimeout(wbZeile,1500);
 setInterval(freshness,5000);glockeMalen();load();
-</script></body></html>""".replace("// @@ABFRAGE_JS@@\n", ABFRAGE_JS)
+</script></body></html>""".replace("// @@ABFRAGE_JS@@\n", ABFRAGE_JS).replace("@@FARBEN@@", gd.farb_variablen())
 
 
 ENERGY_PANEL = r'''<style>
@@ -2382,7 +2379,7 @@ ENERGY_PANEL = r'''<style>
 .energy-form button.primary,.energy-auto button{background:var(--lime);color:var(--lime-ink)}
 .energy-auto{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0 8px}.energy-auto button{min-height:60px;padding:0 24px;font-size:17px}.energy-auto span{color:var(--ink-2);font-size:14px}
 .energy-advanced{margin:10px 0;color:var(--ink-2)}
-.energy-placeholder{grid-column:1/-1;padding:18px;border:1px dashed var(--line);border-radius:16px;color:var(--ink-2);background:rgba(4,16,27,.35);font-size:15px}
+.energy-placeholder{grid-column:1/-1;padding:18px;border:1px dashed var(--line);border-radius:16px;color:var(--ink-2);background:rgba(7,26,43,.35);font-size:15px}
 .energy-message{margin:10px 0 14px;color:var(--ink-2);font-size:14px}
 .lp-ctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
 .lp-ctl button,.lp-ctl select{min-height:50px;border:1px solid var(--line);background:rgba(255,255,255,.085);color:var(--txt);border-radius:14px;padding:0 18px;font:700 15px 'Manrope',sans-serif;cursor:pointer;width:auto}
@@ -2393,7 +2390,7 @@ ENERGY_PANEL = r'''<style>
 .energy-card .es{color:var(--ink-2);font-size:14px;margin-top:5px}
 .vehicle-select{width:100%;display:grid;grid-template-columns:96px minmax(0,1fr) auto;grid-column:span 2;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.045);border:1px solid var(--line);color:var(--txt);border-radius:18px;padding:12px;cursor:pointer;min-height:76px;font-weight:500}
 .vehicle-select:hover{border-color:var(--aqua)}.vehicle-select.active{border-color:var(--lime)}
-.vehicle-art{height:52px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(4,16,27,.45)}.vehicle-art svg{width:88px;height:44px}
+.vehicle-art{height:52px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(7,26,43,.45)}.vehicle-art svg{width:88px;height:44px}
 .vehicle-copy{min-width:0;text-align:left}.vehicle-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}.vehicle-copy small{display:block;color:var(--ink-2);margin-top:3px}
 .vehicle-soc{font:700 22px 'Sora',sans-serif;color:var(--txt);white-space:nowrap}.vehicle-legal{color:var(--ink-3);font-size:12.5px;margin:10px 2px 0}
 .energy-sub{margin:26px 0 10px;font:700 13px 'Sora',sans-serif;letter-spacing:.08em;color:var(--ink-2)}
@@ -2482,7 +2479,7 @@ ENERGY_PANEL = r'''<style>
   kombi:'M7 34 10 24c2-5 7-8 15-9l16-2L50 4h43c7 0 11 4 15 11l9 2c7 2 9 7 9 17Z',
   suv:'M7 35 9 20c1-6 7-10 15-11l16-2 11-7h45c7 0 12 5 15 15l10 3c7 2 9 7 9 17Z',
   van:'M7 35 9 12C10 5 15 1 23 1h67c8 0 13 4 17 13l11 5c6 2 8 7 8 16Z'};
-  return'<svg viewBox="0 0 134 46" role="img" aria-label="'+escapeHtml(kind)+'"><path d="'+paths[kind]+'" fill="#5FD6E6"/><circle cx="31" cy="35" r="9" fill="#071a2b"/><circle cx="31" cy="35" r="5" fill="#A9C7CE"/><circle cx="104" cy="35" r="9" fill="#071a2b"/><circle cx="104" cy="35" r="5" fill="#A9C7CE"/></svg>';};
+  return'<svg viewBox="0 0 134 46" role="img" aria-label="'+escapeHtml(kind)+'"><path d="'+paths[kind]+'" fill="#5FD6E6"/><circle cx="31" cy="35" r="9" fill="#071A2B"/><circle cx="31" cy="35" r="5" fill="#A9C7CE"/><circle cx="104" cy="35" r="9" fill="#071A2B"/><circle cx="104" cy="35" r="5" fill="#A9C7CE"/></svg>';};
  const brandLabel=v=>escapeHtml(v.brand||([v.title,v.model].join(' ').match(/\b(BYD|Audi|VW|Volkswagen|Tesla|BMW|Mercedes|Skoda|Renault|Kia|Hyundai|Volvo|Cupra|Porsche)\b/i)||[])[0]||'EV');
  const kindLabel=k=>__T({klein:'Kompakt',limo:'Limousine',kombi:'Kombi',suv:'SUV',van:'Van'}[k]||'Kompakt');
  let busy=false,timer=null,last=null;
@@ -2497,11 +2494,11 @@ ENERGY_PANEL = r'''<style>
    const gridSub=typeof site.grid_w==='number'?(site.grid_w>30?'Netzbezug':site.grid_w < -30?'Einspeisung':'nahezu ausgeglichen'):'kein Messwert';
    const batterySub=typeof site.battery_w==='number'?(site.battery_w>30?'entlädt':site.battery_w < -30?'lädt':'bereit'):'kein Messwert';
    el('evcc-values').innerHTML=card('PV-Erzeugung',kw(site.pv_w),'aktuelle Leistung')+
-    card('Netz',kw(site.grid_w),gridSub)+card('Speicher',kw(site.battery_w),batterySub+(typeof site.battery_soc==='number'?' · '+site.battery_soc.toFixed(0)+' %':''))+
+    card('Netz',kw(site.grid_w),gridSub)+card('Speicher',kw(site.battery_w),batterySub+(typeof site.battery_soc==='number'?' · '+__Z(site.battery_soc)+' %':''))+
     card('Hausverbrauch',kw(site.home_w),'ohne Ladepunkte')+
-    (typeof site.tariff_grid==='number'?card('Netzpreis',(site.tariff_grid*100).toLocaleString('de-DE',{maximumFractionDigits:2})+' ct/kWh',
-     typeof site.tariff_feed_in==='number'?'Einspeisung '+(site.tariff_feed_in*100).toLocaleString('de-DE',{maximumFractionDigits:2})+' ct/kWh':'aktueller Tarif'):'')+
-    (typeof site.green_share_home==='number'?card('Grünstromanteil',(site.green_share_home*100).toFixed(0)+' %','aktueller Hausverbrauch'):'');
+    (typeof site.tariff_grid==='number'?card('Netzpreis',__Z(site.tariff_grid*100,2)+' ct/kWh',
+     typeof site.tariff_feed_in==='number'?'Einspeisung '+__Z(site.tariff_feed_in*100,2)+' ct/kWh':'aktueller Tarif'):'')+
+    (typeof site.green_share_home==='number'?card('Grünstromanteil',__Z(site.green_share_home*100)+' %','aktueller Hausverbrauch'):'');
    const vehicles=d.profiles||d.vehicles||[];
    const selected=localStorage.getItem('evc_selected_vehicle')||'';
    const vehicleCards=vehicles.map(v=>{const kind=vehicleKind(v);return'<button type="button" class="vehicle-select '+(selected===v.id?'active':'')+'" data-vehicle="'+escapeHtml(v.id)+'"><span class="vehicle-art">'+vehicleGlyph(v)+'</span><span class="vehicle-copy"><strong>'+escapeHtml(v.title)+'</strong><small>'+brandLabel(v)+' · '+escapeHtml(kindLabel(kind))+'</small></span><span class="vehicle-soc">'+(typeof v.soc==='number'?escapeHtml(Math.round(v.soc))+' %':'–')+'</span></button>';}).join('');
@@ -2516,8 +2513,8 @@ ENERGY_PANEL = r'''<style>
    const points=(d.loadpoints||[]).map((x,i)=>card('Ladepunkt · '+escapeHtml(x.title||x.name||i+1),kw(x.chargePower),
     (x.charging?'lädt':x.connected?'Fahrzeug verbunden':'frei')+(x.mode?' · Modus '+escapeHtml(x.mode):'')+
     (typeof x.phasesActive==='number'?' · '+x.phasesActive+' Phase(n)':'')+
-    (typeof x.sessionSolarPercentage==='number'?' · '+x.sessionSolarPercentage.toFixed(0)+' % Solar':'')+
-    (typeof x.chargedEnergy==='number'?' · '+(x.chargedEnergy/1000).toFixed(1)+' kWh':'')+
+    (typeof x.sessionSolarPercentage==='number'?' · '+__Z(x.sessionSolarPercentage)+' % Solar':'')+
+    (typeof x.chargedEnergy==='number'?' · '+__Z(x.chargedEnergy/1000,1)+' kWh':'')+
     (typeof x.effectiveLimitSoc==='number'&&x.art==='wallbox'?' · Ziel '+x.effectiveLimitSoc+' %':''))+steuerung(x,i,d.steuern_erlaubt||[])).join('');
    el('evcc-protdet').style.display=STEUERN_MOEGLICH?'':'none';
    el('evcc-points').innerHTML=vehicleCards+details+points||'Noch keine Fahrzeuge oder Ladepunkte in evcc konfiguriert';
