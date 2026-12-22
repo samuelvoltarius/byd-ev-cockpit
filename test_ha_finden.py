@@ -84,17 +84,6 @@ class TestAnmeldung(unittest.TestCase):
         self.assertNotEqual(hf.neuer_state(), hf.neuer_state())
 
 
-class TestSensoren(unittest.TestCase):
-    def test_pv_leistung_zuerst(self):
-        st = [{"entity_id": "sensor.hausverbrauch", "state": "800", "attributes": {"unit_of_measurement": "W", "friendly_name": "Hausverbrauch"}},
-              {"entity_id": "sensor.pv_energie_heute", "state": "12", "attributes": {"unit_of_measurement": "kWh", "device_class": "energy"}},
-              {"entity_id": "sensor.fronius_ac_power", "state": "3200", "attributes": {"unit_of_measurement": "W", "device_class": "power"}},
-              {"entity_id": "light.kueche", "state": "on", "attributes": {}},
-              {"entity_id": "sensor.temperatur", "state": "21", "attributes": {"unit_of_measurement": "°C"}}]
-        v = hf.sensoren_vorschlagen(st)
-        self.assertEqual([x["id"] for x in v], ["sensor.fronius_ac_power", "sensor.pv_energie_heute", "sensor.hausverbrauch"])
-
-
 class TestCockpitToken(unittest.TestCase):
     def test_token_wahl(self):
         import os, tempfile

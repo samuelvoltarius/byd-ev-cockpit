@@ -124,6 +124,12 @@ _I18N.update({    # 1.30
         "Really sign out? Credentials, pairings, vehicle data and images are deleted from this computer.",
     "Abgemeldet. Die Daten auf diesem Rechner sind gelöscht.": "Signed out. The data on this computer has been deleted.",
     "Abgemeldet, aber nicht alles ließ sich löschen:": "Signed out, but not everything could be deleted:",
+    "Steuern über Panoptes entfernen": "Remove control via Panoptes",
+    "Steuern über Panoptes entfernen? Zusperren, Klima und die Verbindung von unterwegs gehen dann in diesem Cockpit nicht mehr. Anzeigen im Heimnetz bleibt.":
+        "Remove control via Panoptes? Locking, climate and the connection on the go will no longer work in this Cockpit. Display in your home network stays.",
+    "Hier entfernt. Bitte auch in Panoptes unter „Gekoppelte Geräte“ entfernen.":
+        "Removed here. Please also remove it in Panoptes under “Paired devices”.",
+    "Hier gibt es nichts zu entfernen.": "There is nothing to remove here.",
     "Lösche …": "Deleting …", "Weiter": "Continue",
     "Das kann nur dort entfernt werden:": "This can only be removed there:",
     "Die Kopplung im Auto: bitte in Panoptes unter „Gekoppelte Geräte“ entfernen.":
@@ -183,24 +189,6 @@ I18N_BODY = r'''<script>
         Array.prototype.forEach.call(x.addedNodes,function(nd){swap(nd);});});});
       mo.observe(document.body,{childList:true,subtree:true});
     }
-    return;   // 1.21: keine schwebende Sprach-Pille mehr; Sprache wechseln unter Mehr -> Deutsch/English
-    var SPR=[['de','Deutsch'],['en','English']];
-    var b=document.createElement('button');
-    b.textContent='🌐 '+LANG.toUpperCase();
-    b.setAttribute('aria-label',LANG==='en'?'Language: English. Change language':'Sprache: Deutsch. Sprache ändern');
-    b.setAttribute('aria-haspopup','true');
-    b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:9999;padding:7px 12px;border-radius:20px;border:1px solid rgba(160,230,240,.35);background:rgba(12,20,34,.85);color:#E8FBFD;font:600 13px system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)';
-    var m=document.createElement('div');
-    m.style.cssText='position:fixed;right:12px;bottom:52px;z-index:9999;display:none;padding:6px;border-radius:14px;border:1px solid rgba(160,230,240,.35);background:rgba(12,20,34,.96);font:600 13px system-ui,sans-serif';
-    SPR.forEach(function(x){var o=document.createElement('button');o.textContent=(x[0]===LANG?'✓ ':'   ')+x[1];
-      o.style.cssText='display:block;width:100%;text-align:left;padding:8px 14px;border:0;border-radius:10px;background:'+(x[0]===LANG?'rgba(95,214,230,.18)':'transparent')+';color:#E8FBFD;font:inherit;cursor:pointer;white-space:pre';
-      o.onclick=function(){if(x[0]===LANG){m.style.display='none';return;}
-        try{localStorage.setItem('evc_lang',x[0]);}catch(e){}location.reload();};
-      m.appendChild(o);});
-    b.onclick=function(e){e.stopPropagation();m.style.display=m.style.display==='none'?'block':'none';};
-    document.addEventListener('click',function(){m.style.display='none';});
-    document.body.appendChild(m);
-    document.body.appendChild(b);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

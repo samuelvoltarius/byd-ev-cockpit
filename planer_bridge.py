@@ -50,12 +50,6 @@ def ist_geraet(token):
     return bool(token) and token.startswith(GERAET)
 
 
-def oeffnen_url(token):
-    if ist_geraet(token):
-        return BASIS                       # Geraete-Schluessel meldet keinen Browser an
-    return BASIS + ("#z=" + token if token else "")
-
-
 def _anfrage(pfad, token, daten=None, timeout=12):
     kopf = {"Content-Type": "application/json", "User-Agent": UA}
     if token:          # ohne Schluessel (offene Wege wie die Ortssuche, 1.27.0): gar kein Kopf statt eines leeren

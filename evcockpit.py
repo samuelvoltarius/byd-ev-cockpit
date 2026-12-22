@@ -176,7 +176,6 @@ _LOCK = threading.Lock()
 _HOLD_UNTIL = 0.0        # waehrend eines Befehls NICHT pollen (BYD erlaubt nur 1 Vorgang)
 _MSG = {"text": "", "ts": 0}
 
-POLL_AWAKE = 300         # 5 min wenn wach/geparkt
 POLL_DRIVE = 90          # 1,5 min waehrend der Fahrt
 POLL_IDLE = 900          # 15 min wenn das Auto schlaeft
 POLL_PANOPTES = 60       # 1 min, solange Panoptes im Auto antwortet (kein Cloud-Kontingent)
@@ -2499,6 +2498,27 @@ def _wb_nur_handy():
     return bool(_CFG.get("panoptes") and h) and (_CFG.get("panoptes_jwt") == h or not (_CFG.get("panoptes_jwt") or _CFG.get("panoptes_code")))
 
 
+def _handy_loesbar():
+    """Darf "Steuern" hier entfernt werden? Nur, wenn danach noch gelesen werden kann: eigene Cockpit-Kopplung und direkter Weg."""
+    import bruecke_client as bc
+    return bool(_CFG.get("panoptes_handy_jwt") and _panoptes_gekoppelt() and not _wb_nur_handy()
+                and _CFG.get("panoptes_url") != bc.NUR_BRUECKE)
+
+
+def _handy_loesen():
+    """Kopplung zum Steuern vergessen, samt dem Zugang ueber das Internet (der gehoert zu ihr). Lesen geht ueber die Cockpit-Kopplung weiter."""
+    if not _handy_loesbar():
+        return {"ok": False, "error": "Hier gibt es nichts zu entfernen."}
+    for k in ("panoptes_handy_jwt",) + _BRUECKE_FELDER:
+        _CFG.pop(k, None)
+    save_cfg(_CFG)
+    _PANOPTES.update(key=None, obj=None, aktiv=None, handy_kaputt="")
+    _BR.update(versuch=0.0, grund="")
+    _WB_VOM_AUTO.update(d=None, bis=0.0)
+    _weg_einrichten()
+    return {"ok": True}
+
+
 _WB_NUR_HANDY = {"ok": True, "gekoppelt": True, "moeglich": False, "grund": "keine_cockpit_kopplung"}
 
 
@@ -2759,20 +2779,6 @@ def _ha_test(cfg):
 
 
 # ---------------------------------------------------------------- Webserver
-
-def _same_origin_request(headers):
-    """Reject browser cross-origin POSTs while keeping local CLI clients usable."""
-    fetch_site = (headers.get("Sec-Fetch-Site") or "").lower()
-    if fetch_site and fetch_site not in ("same-origin", "none"):
-        return False
-    origin = headers.get("Origin")
-    if not origin:
-        return True
-    try:
-        parsed = urllib.parse.urlsplit(origin)
-    except ValueError:
-        return False
-    return parsed.scheme in ("http", "https") and parsed.netloc.lower() == (headers.get("Host") or "").lower()
 
 # ENERGY_PANEL (HTML-Baustein der Energie-Ansicht) steht in cockpit_seiten.py.
 
@@ -3036,6 +3042,7 @@ class H(BaseHTTPRequestHandler):
                                         "datenquelle", "ha_src_url", "ha_src_map")}
         vor["model"] = _variante_id() or None             # Auswahl zeigt Kennungen; alte Namen ueber die Aliase
         vor["pan_gekoppelt"] = bool(_panoptes_gekoppelt())
+        vor["handy_loesbar"] = _handy_loesbar()
         vor["has_pw"] = bool(_CFG.get("password"))
         vor["has_ha_src_token"] = bool(_CFG.get("ha_src_token"))
         vor["ha_angemeldet"] = bool(_CFG.get("ha_refresh"))
@@ -3435,13 +3442,6 @@ class H(BaseHTTPRequestHandler):
         elif p == "/ha/status":
             self._send(json.dumps({"angemeldet": bool(_CFG.get("ha_refresh")), "url": _CFG.get("ha_oauth_url") or ""}),
                        "application/json")
-        elif p == "/planer/oeffnen":
-            from planer_bridge import oeffnen_url
-            self.send_response(302)
-            self.send_header("Location", oeffnen_url(_CFG.get("planer_token") or ""))
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", "0")
-            self.end_headers()
         elif p == "/zugang/qr":
             # QR-Code mit dem Heimnetz-Link samt Zugangsschluessel (nur angemeldet, nur im Heimnetz-Modus)
             if not _CFG.get("lan"):
@@ -4228,9 +4228,7 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:
                 self._send(json.dumps({"ok": False, "status": "fehler", "error": str(e)[:220]}), "application/json")
         elif u.path == "/panoptes/handy/aus":
-            _CFG.pop("panoptes_handy_jwt", None)
-            save_cfg(_CFG)
-            self._send(json.dumps({"ok": True}), "application/json")
+            self._send(json.dumps(_handy_loesen()), "application/json")
         elif u.path == "/panoptes/anfrage/status":
             try:
                 import panoptes_source as ps

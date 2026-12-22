@@ -13,7 +13,6 @@ class TestToken(unittest.TestCase):
         self.assertEqual(pb.token_aus_link("  " + TOK.upper() + " "), TOK)
         self.assertEqual(pb.token_aus_link("https://byd.serveone.at/ev/"), "")
         self.assertEqual(pb.token_aus_link(""), "")
-        self.assertEqual(pb.oeffnen_url(TOK), "https://byd.serveone.at/ev/#z=" + TOK)
 
 
 class TestProfil(unittest.TestCase):

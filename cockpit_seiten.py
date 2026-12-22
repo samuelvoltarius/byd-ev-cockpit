@@ -311,6 +311,8 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
     <small style="display:block;margin-top:8px">Vergleiche die Prüfzahl und tippe auf „Erlauben“. Die Anfrage gilt 2 Minuten.</small>
    </div>
    <div class=msg id=panoptesmsg></div>
+   <div id=handyaus style="display:none;margin:10px 0"><button class=sec type=button onclick="handyAus()">Steuern über Panoptes entfernen</button>
+    <div class=msg id=handyausmsg></div></div>
    <details style="margin-top:10px"><summary style="cursor:pointer">Erweitert: mit Kopplungs-Code oder Link</summary>
     <label>Kopplungs-Code oder Link aus Panoptes („Neues Gerät koppeln“, 10 min gültig, einmal verwendbar)</label>
     <input id=panoptescode type=password placeholder="482913 oder den Kopplungslink aus Panoptes einfügen">
@@ -732,6 +734,7 @@ function vorfuellen(){
  if(q0==='ha'&&HA_OK) haSuchen();
  document.getElementById('panoptesurl').value=VOR.panoptes_url||'';
  if(VOR.has_panoptes_code) document.getElementById('panoptescode').placeholder='••••••• (gespeichert — leer lassen zum Behalten)';
+ if(VOR.handy_loesbar) document.getElementById('handyaus').style.display='';
  if(VOR.has_panoptes_jwt&&VOR.panoptes) document.getElementById('panoptesmsg').textContent='✅ '+__T('Schon gekoppelt. Nur neu verbinden, wenn die Kopplung in Panoptes entfernt wurde.');
  if(VOR.planer_geraet) document.getElementById('planermsg').textContent='✅ '+__T('Mit dem Routenplaner verbunden');
  if(VOR.disclaimer_ok){document.getElementById('disc').checked=true;}
@@ -912,6 +915,12 @@ function schritt1(){const ok=document.getElementById('disc').checked;
  document.getElementById('n1').disabled=!ok;
  document.getElementById('discmsg').textContent=document.getElementById('disc').checked?'':__T('Bitte bestätige die Hinweise, um fortzufahren.');}
 let PAN_POLL=null, PLANER_POLL=null;
+async function handyAus(){const m=document.getElementById('handyausmsg');
+ if(!confirm(__T('Steuern über Panoptes entfernen? Zusperren, Klima und die Verbindung von unterwegs gehen dann in diesem Cockpit nicht mehr. Anzeigen im Heimnetz bleibt.')))return;
+ try{const r=await (await fetch('/panoptes/handy/aus',{method:'POST',body:'{}'})).json();
+  m.textContent=r.ok?'✅ '+__T('Hier entfernt. Bitte auch in Panoptes unter „Gekoppelte Geräte“ entfernen.'):'⚠️ '+__T(r.error);
+  if(r.ok)document.querySelector('#handyaus button').style.display='none';
+ }catch(e){m.textContent='⚠️ '+e.message;}}
 async function panoptesAnfrage(){const m=document.getElementById('panoptesmsg'),b=document.getElementById('panoptesbest');
  clearTimeout(PAN_POLL); b.style.display='none'; m.textContent=__T('⏳ Frage das Auto …');
  try{const r=await (await fetch('/panoptes/anfrage',{method:'POST',body:JSON.stringify({

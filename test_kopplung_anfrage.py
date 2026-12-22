@@ -109,8 +109,6 @@ class TestPlanerGeraet(unittest.TestCase):
             pb._anfrage("meine-karten", "f" * 32)
             self.assertEqual(gesehen.get("x-member-token"), "f" * 32)
             self.assertNotIn("x-geraete-token", gesehen)
-        self.assertEqual(pb.oeffnen_url("g:" + "cd" * 32), pb.BASIS)          # Geraete-Schluessel nie in eine URL
-        self.assertEqual(pb.oeffnen_url("f" * 32), pb.BASIS + "#z=" + "f" * 32)
 
     def test_eine_quelle_pro_auto(self):
         # nach dem Koppeln ist der Code verbraucht, nur der JWT bleibt: Panoptes meldet trotzdem selbst

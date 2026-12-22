@@ -225,27 +225,3 @@ class Zugang:
             raise ValueError("Anmeldung bei Home Assistant abgelaufen – bitte neu anmelden")
         self.cache[k] = (d["access_token"], self.uhr() + int(d.get("expires_in") or 1800))
         return d["access_token"]
-
-
-# ---------------------------------------------------------------- Sensor-Vorschlag
-PV_WORT = re.compile(r"pv|solar|photovolt|wechselrichter|inverter|fronius|sma|huawei|growatt|enphase|hoymiles|kostal", re.I)
-
-
-def sensoren_vorschlagen(states):
-    """Nur Leistungs- bzw. Energiesensoren; PV-artige zuerst, Leistung (W/kW) vor Energie (kWh)."""
-    out = []
-    for e in states or []:
-        a = e.get("attributes") or {}
-        eid, unit, dc = e.get("entity_id") or "", a.get("unit_of_measurement") or "", a.get("device_class") or ""
-        if not eid.startswith("sensor."):
-            continue
-        leistung = dc == "power" or unit in ("W", "kW")
-        energie = dc == "energy" or unit in ("Wh", "kWh")
-        if not (leistung or energie):
-            continue
-        name = a.get("friendly_name") or eid
-        pv = bool(PV_WORT.search(eid) or PV_WORT.search(name))
-        out.append({"id": eid, "name": name, "state": e.get("state"), "unit": unit, "art": "leistung" if leistung else "energie",
-                    "pv": pv, "rang": (0 if pv else 2) + (0 if leistung else 1)})
-    out.sort(key=lambda x: (x["rang"], x["name"].lower()))
-    return out
