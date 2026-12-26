@@ -101,7 +101,7 @@ class Seiten(unittest.TestCase):
         return r.status, t
 
     def test_seiten(self):
-        for pfad in ("/", "/setup", "/mehr", "/routenplaner", "/panoptes", "/about", "/updates", "/handy"):
+        for pfad in ("/", "/setup", "/mehr", "/routenplaner", "/panoptes", "/about", "/updates", "/handy", "/clips"):
             s, h = self.hole(pfad)
             if s != 200 or "<html" not in h.lower():
                 continue

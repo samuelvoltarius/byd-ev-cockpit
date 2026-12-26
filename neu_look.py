@@ -157,6 +157,7 @@ ICONS = r"""<svg width="0" height="0" style="position:absolute">
  <symbol id="n-tacho" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 17l4-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
  <symbol id="n-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="n-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14.5 9a3 3 0 0 0-5 1.5c0 3 5 1.5 5 4.5a3 3 0 0 1-5 1.5M12 6.5v1.5M12 16v1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+ <symbol id="n-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9.2v5.6l4.8-2.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 </svg>"""
 
 
@@ -281,7 +282,8 @@ BEREICHE = (
     ("start", "home", "Start", (("/", "home", "Mein Auto", "Akku, Reichweite, Status", None),)),
     ("car", "car", "Steuerung", (("/#k-klima", "car", "Klima & Sitze", "Klima an, Sitzheizung, Zusperren", "steuern"),
                                   ("/#k-camping", "car", "Camping", "Über Nacht im Auto", "panoptes"))),
-    ("guard", "eye", "Kameras & Wächter", (("/aufnahmen", "eye", "Wächter", "Aufnahmen ansehen", None),)),
+    ("guard", "eye", "Kameras & Wächter", (("/aufnahmen", "eye", "Wächter", "Aufnahmen ansehen", None),
+                                              ("/clips", "film", "Clips am PC", "SD-Karte oder Ordner auswerten", None))),
     ("drive", "route", "Fahrten & Laden", (("/fahrten", "book", "Fahrtenbuch", "Fahrten ansehen, als CSV", None),
                                             ("/routenplaner", "route", "Route planen", "Mit Ladestopps, ins Auto schicken", None),
                                             ("/laden", "coin", "Laden & Kosten", "Kosten, Ladungen, Ladekarten", None),
@@ -321,6 +323,7 @@ def hub_html(version="", sicht=None):
 
 
 EN = {
+    "Clips am PC": "Clips on this PC", "SD-Karte oder Ordner auswerten": "Go through an SD card or folder",
     "Start": "Home", "Steuerung": "Controls", "Kameras & Wächter": "Cameras & guard", "Fahrten & Laden": "Trips & charging",
     "Regeln": "Rules", "Apps & Display": "Apps & display", "Einstellungen": "Settings",
     "Mein Auto": "My car", "Akku, Reichweite, Status": "Battery, range, status", "Klima & Sitze": "Climate & seats",

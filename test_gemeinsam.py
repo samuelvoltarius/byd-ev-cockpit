@@ -139,7 +139,7 @@ class Farben(unittest.TestCase):
             self.assertIn(f[rolle].lower(), (quelle + ev.COCKPIT).lower(), rolle)
 
     SEITEN = ("evcockpit.py", "cockpit_texte.py", "cockpit_seiten.py", "mein_auto_seite.py", "neu_look.py", "planer_ansicht.py",
-              "anpassen.py", "apps_display.py", "zugang.py", "handy_verbinden.py", "textschluessel.py", "abfrage_js.py")
+              "anpassen.py", "apps_display.py", "zugang.py", "handy_verbinden.py", "textschluessel.py", "abfrage_js.py", "clips_seite.py")
     KEINE_ROLLE = {"#FFFFFF", "#000000",     # Schleier, Schatten, QR-Code
                    "#E8E8EC"}                # Lack des 3D-Modells, wenn keine Farbe bekannt ist
 

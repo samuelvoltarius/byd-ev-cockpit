@@ -134,6 +134,17 @@ wie bisher die BYD-Cloud. **Steuern (Klima, Schloss, Laden) läuft weiterhin üb
 (über Panoptes bzw. die BYD-Cloud). Ist es an, steht nicht in P oder ist der Zustand unklar, wird der Befehl
 nicht gesendet. Grund: Ein Cloud-Befehl kann ein eingeschaltetes Auto komplett abschalten.
 
+## Clips von der SD-Karte am PC auswerten
+
+Unter **Mehr → Clips am PC** öffnest du die SD-Karte aus dem Auto oder einen Ordner mit Panoptes-Aufnahmen. Das geht auch ohne
+Kopplung. Du filterst nach Person, Auto, Stoß, Art, Ort, Tag und Uhrzeit, siehst wiederkehrende Parkplätze zusammengefasst,
+spielst Clips ab und kopierst eine Auswahl in einen anderen Ordner.
+
+- Gezeigt wird, was das Auto schon erkannt hat. Das Cockpit rechnet kein Bild nach und lädt nichts hoch.
+- Die Originale werden nur gelesen, nie geändert, verschoben oder gelöscht. Kopien überschreiben nichts.
+- Die Seite geht nur an dem Rechner auf, auf dem das Cockpit läuft, nicht auf anderen Geräten im Heimnetz.
+- H.265-Aufnahmen spielt nicht jeder Browser ab. Dann den Clip kopieren und mit VLC öffnen.
+
 ## Routenplaner der BYD-Community (optional)
 
 Mitglieder der [BYD-Community-Karte](https://byd.serveone.at) verbinden das Cockpit im Assistenten mit

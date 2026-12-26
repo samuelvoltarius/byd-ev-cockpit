@@ -3201,6 +3201,10 @@ class H(BaseHTTPRequestHandler):
             self._send(json.dumps(_local_capabilities()), "application/json")
         elif p == "/waechter/liste" or p.startswith("/waechter/clip/") or p.startswith("/waechter/bild/"):
             self._waechter(p)
+        elif p == "/clips" or p.startswith("/clips/"):
+            # Clips von SD-Karte oder Ordner: nur am Rechner selbst, nur lesen, nichts geht ins Netz
+            import clips_seite
+            clips_seite.holen(self, p, _i18n)
         elif p in ("/laden/kosten", "/laden/ladungen"):
             # Kosten und Ladungen rechnet das Auto (Panoptes >= 0.1.10.1); hier nur durchgereicht, keine Koordinaten
             import ladenachfrage as ln
@@ -3548,6 +3552,9 @@ class H(BaseHTTPRequestHandler):
                 return self._send(json.dumps({"ok": False, "error": str(e)[:160]}), "application/json")
             except Exception:
                 return self._send(json.dumps({"ok": False, "error": "Panoptes gerade nicht erreichbar"}), "application/json")
+        if u.path in ("/clips/oeffnen", "/clips/schliessen", "/clips/kopieren", "/clips/abbrechen"):
+            import clips_seite
+            return clips_seite.absenden(self, u.path, raw)
         if u.path in ("/camping/an", "/camping/rueckmeldung", "/camping/weiter", "/camping/einstellungen", "/camping/plan"):
             # Camping (Panoptes-Funktion im Auto): nur ueber die gekoppelte Panoptes-API, nur auf Klick. Keine eigene Heizlogik,
             # kein BYD-Cloud-Befehl. Ob wirklich geheizt wird (statt Probelauf), entscheidet der Heizweg in Panoptes.

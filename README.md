@@ -132,6 +132,17 @@ asks the BYD cloud as before. **Controls (climate, lock, charging) still go thro
 (via Panoptes or the BYD cloud) that the car is off. If it is on, not in P, or its state is unclear, the
 command is not sent. Reason: a cloud command can switch off a car that is running.
 
+## Going through clips from the SD card on your PC
+
+Under **More → Clips on this PC** you open the SD card from the car or a folder with Panoptes recordings. No pairing needed.
+You filter by person, car, impact, type, place, day and time, see recurring parking spots grouped together, play clips and copy
+a selection to another folder.
+
+- It shows what the car has already recognised. The Cockpit does not analyse any images and uploads nothing.
+- The originals are only read, never changed, moved or deleted. Copies never overwrite anything.
+- The page only opens on the computer the Cockpit runs on, not on other devices in your home network.
+- Not every browser plays H.265 recordings. In that case copy the clip and open it with VLC.
+
 ## BYD community route planner (optional)
 
 Members of the [BYD community map](https://byd.serveone.at) connect the cockpit in the wizard with

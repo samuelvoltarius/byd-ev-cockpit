@@ -49,7 +49,7 @@ class Geruest(unittest.TestCase):
 
     def test_jeder_benutzte_schluessel_existiert(self):
         benutzt = set()
-        for n in ("evcockpit.py", "cockpit_texte.py", "cockpit_seiten.py", "mein_auto_seite.py", "neu_look.py", "hell_look.py"):
+        for n in ("evcockpit.py", "cockpit_texte.py", "cockpit_seiten.py", "mein_auto_seite.py", "neu_look.py", "hell_look.py", "clips_seite.py"):
             q = open(os.path.join(HIER, n), encoding="utf-8").read()
             benutzt |= set(re.findall(r"data-t(?:-[a-z-]+)?=([a-z_]+(?:\.[a-z0-9_]+)+)", q))
             benutzt |= set(re.findall(r"__K\('([a-z_]+(?:\.[a-z0-9_]+)+)'", q))
