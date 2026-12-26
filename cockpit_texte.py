@@ -204,7 +204,7 @@ I18N_BODY = r'''<script>
 ICON_KOPF = '<link rel=icon href="/static/favicon.ico" sizes="any"><link rel=icon type="image/png" sizes="32x32" href="/static/favicon-32.png"><link rel=apple-touch-icon href="/static/apple-touch-icon.png"><meta name=theme-color content="#0A2238">'
 ICONS = {"logo-glyph.png": "image/png", "logo-glyph-hell.png": "image/png", "favicon-32.png": "image/png", "icon-192.png": "image/png",
          "apple-touch-icon.png": "image/png", "favicon.ico": "image/x-icon", "ev-cockpit.ico": "image/x-icon",
-         "panoptes-logo.svg": "image/svg+xml"}
+         "panoptes-logo.svg": "image/svg+xml", "e-control-logo.png": "image/png"}
 
 
 def _i18n(h):

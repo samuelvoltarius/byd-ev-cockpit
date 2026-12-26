@@ -4,6 +4,7 @@ Aus evcockpit.py herausgeloest (Q-5, Panoptes 0.1.43.41) - Inhalt byte-gleich ve
 Reine Text-Konstanten; Platzhalter wie __LANG__ ersetzt weiterhin evcockpit.py (_i18n, Klasse H).
 evcockpit.py importiert alle Namen von hier (ev.COCKPIT, ev.WIZARD ... bleiben gueltig).
 """
+import econtrol
 import gemeinsame_daten as gd
 from abfrage_js import ABFRAGE_JS
 
@@ -1457,12 +1458,14 @@ html{background:#071A2B}body{background:#071A2B!important}
  <div style="color:var(--mut);font-size:12px;margin:8px 2px 0">
   🔵 dein Auto · 🟢 Ladesäulen (anklickbar) — Karte © OpenStreetMap-Mitwirkende
  </div>
+ @@EC_KARTE@@
  <div id=chgbox style="display:none">
   <div class=sect>LADESÄULEN IN DER NÄHE</div>
   <div class=tile style="padding:6px 4px"><div id=chglist></div></div>
   <div style="color:var(--mut);font-size:12px;margin:8px 2px 0">
    Quelle: <b id=chgsrc>OpenStreetMap</b> · Angaben ohne Gewähr
   </div>
+  @@EC_LISTE@@
  </div>
  <div id=lanhint style="display:none;margin:16px 2px 0;color:var(--mut);font-size:13px;text-align:center">
   📱 Auf Tablet/Handy im selben WLAN öffnen: QR-Code scannen oder den Link abtippen.<br>Der Link enthält deinen Zugangsschlüssel – nicht weitergeben.<br>
@@ -1625,12 +1628,13 @@ function basiskarte(m){
 // https://byd.serveone.at/tiles/lib/README.md). Die Anfrage laeuft ueber den lokalen Server (/live/umkreis),
 // der die eigenen Ladekarten anhaengt; die Pflicht-Quellenangabe (z. B. EnBW CC BY 4.0) steht in der Kartenfusszeile.
 // Das "?" fuer OSM-Saeulen nur ab Zoom 11 (v2.1) erledigt das Modul selbst.
+// @@EC_JS@@
 let LIVE_ROH={};
 function liveSaeulen(m){
  const PK=window.PanoptesKarte,g=GL_KARTE.getMaplibreMap();if(!PK)return;
  PK.liveEbene(g,{umkreisUrl:'/live/umkreis',sprache:window.__LANG__==='en'?'en':'de',
   beiDaten:stand=>{LIVE_ROH={};(stand.liste||[]).forEach(x=>{if(x.id!=null)LIVE_ROH[x.id]=x;});},
-  quellen:t=>{if(t!==(window.LIVE_QUELLEN||'')){if(window.LIVE_QUELLEN)m.attributionControl.removeAttribution(esc(window.LIVE_QUELLEN));
+  quellen:t=>{t=ecText(t);ecKasten('ec_karte',ecHat(t));if(t!==(window.LIVE_QUELLEN||'')){if(window.LIVE_QUELLEN)m.attributionControl.removeAttribution(esc(window.LIVE_QUELLEN));
    if(t)m.attributionControl.addAttribution(esc(t));window.LIVE_QUELLEN=t;}}});
 }
 
@@ -2022,7 +2026,7 @@ function klickSaeule(e){
   L.popup().setLatLng([e.latlng.lat,e.latlng.lng])
   .setContent('<b>'+esc(r.name||'Ladesäule')+'</b><br>'+esc(q.lbl||'')+(preis?'<br>💳 '+esc(preis):'')+
    (r.karte_hinweis?'<br><small>'+esc(r.karte_hinweis)+'</small>':'')+
-   (q.zustand!=='unbekannt'&&r.live_quelle?'<br><small>Live · '+esc(r.live_quelle)+'</small>':'')).openOn(MAP);return;}
+   (q.zustand!=='unbekannt'&&r.live_quelle?'<br><small>Live · '+esc(ecText(r.live_quelle))+'</small>':'')).openOn(MAP);return;}
  let f=g.queryRenderedFeatures([[p.x-9,p.y-9],[p.x+9,p.y+9]],{layers:['chargers']})[0];
  if(!f){let d0=24*24;g.queryRenderedFeatures({layers:['chargers']}).forEach(x=>{const q=g.project(x.geometry.coordinates),
    d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<d0){d0=d;f=x;}});}
@@ -2258,11 +2262,12 @@ function zeigeDaten(s,latenz){
  // Ladesaeulen
  if(s.chargers&&s.chargers.length){
   document.getElementById('chgbox').style.display='block';
-  document.getElementById('chgsrc').textContent=s.charger_source||'OpenStreetMap';
+  document.getElementById('chgsrc').textContent=ecText(s.charger_source||'OpenStreetMap');
+  ecKasten('ec_liste',s.chargers.some(c=>ecHat(c.source)));
   const k=JSON.stringify(s.chargers), box=document.getElementById('chglist');
   if(box.dataset.k!==k){box.dataset.k=k;
    box.innerHTML=s.chargers.map(c=>{
-    const d=[c.operator,c.sockets,(c.kw?c.kw+' kW':''),(c.n?c.n+'x':''),(c.eur_kwh?__G(c.eur_kwh)+'/kWh':'')].filter(Boolean).join(' · ');
+    const d=[c.operator,c.sockets,(c.kw?c.kw+' kW':''),(c.n?c.n+'x':''),(c.eur_kwh?__G(c.eur_kwh)+'/kWh':''),(ecHat(c.source)?EC_QUELLE:'')].filter(Boolean).join(' · ');
     return '<div class=chg><div><div class=nm>'+
       '<a href="https://www.openstreetmap.org/?mlat='+c.lat+'&mlon='+c.lon+'#map=17/'+c.lat+'/'+c.lon+'" target="_blank" rel="noopener">'+
       esc(c.name)+'</a></div>'+(d?'<div class=sub>'+esc(d)+'</div>':'')+'</div><div class=km>'+c.km+' km</div></div>';
@@ -2369,7 +2374,8 @@ async function wbZeile(){
  }catch(e){k.style.display='none';}}
 setInterval(wbZeile,20000);setTimeout(wbZeile,1500);
 setInterval(freshness,5000);glockeMalen();load();
-</script></body></html>""".replace("// @@ABFRAGE_JS@@\n", ABFRAGE_JS).replace("@@FARBEN@@", gd.farb_variablen())
+</script></body></html>""".replace("// @@ABFRAGE_JS@@\n", ABFRAGE_JS).replace("// @@EC_JS@@\n", econtrol.JS)\
+    .replace("@@EC_KARTE@@", econtrol.kasten("ec_karte")).replace("@@EC_LISTE@@", econtrol.kasten("ec_liste")).replace("@@FARBEN@@", gd.farb_variablen())
 
 
 ENERGY_PANEL = r'''<style>

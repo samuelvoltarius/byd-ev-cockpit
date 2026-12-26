@@ -13,6 +13,8 @@ import re
 import threading
 import time
 
+import econtrol
+
 VERTRAG = "plan-ergebnis/1"
 
 
@@ -193,6 +195,7 @@ SEITE = """<!doctype html><html lang=de><head><meta charset=utf-8>
  <div class=card id=p_vk><h3>Verkehr<span class=abzustand id=p_vz></span></h3><div id=p_verkehr></div></div>
  <div class=card id=p_hk><h3>Hinweise<span class=abzustand id=p_hz></span></h3><div id=p_hinweise></div></div>
  <div class=sub id=p_quellen style="font-size:12.5px"></div>
+ @@EC_PLAN@@
 </div>
 </div>
 <style>
@@ -300,8 +303,9 @@ function zeige(p,rc){el('p_erg').style.display='';el('p_automsg').textContent=''
   +(vk.quelle?'<div class=sub style="font-size:12.5px">'+esc(vk.quelle)+'</div>':''):'<div class=sub>'+esc(__T('Zum Verkehr gibt es gerade keine Daten. Die Ankunft ist ohne Stau gerechnet.'))+'</div>';
  const hw=(p.warnungen||[]).map(x=>'ⓘ '+x).concat(p.hinweise||[]);if(p.routing_rueckfall&&!(p.warnungen||[]).length)hw.unshift('ⓘ '+__T('Das letzte Stück ist vereinfacht berechnet, zum Beispiel weil das Ziel in einer Fußgängerzone liegt.'));el('p_hz').textContent=hw.length?String(hw.length):'';
  el('p_hinweise').innerHTML=hw.length?hw.map(x=>'<div class=pet><div>'+esc(x)+'</div></div>').join(''):'<div class=sub>'+esc(__T('Keine.'))+'</div>';
- el('p_quellen').textContent=(p.quellen||[]).length?__T('Daten')+': '+p.quellen.join(' · '):'';
+ el('p_quellen').textContent=(p.quellen||[]).length?__T('Daten')+': '+[...new Set(p.quellen.map(ecText))].join(' · '):'';ecKasten('ec_plan',(p.quellen||[]).some(ecHat));
  karte(p);el('p_reicht').scrollIntoView({block:'start',behavior:'smooth'});}
+// @@EC_JS@@
 // Einfache Karte ohne Kartenkacheln (keine fremden Server): Strecke als Linie, Ladestopps nummeriert
 function karte(p){const g=(p.geometrie||[]).slice(),pk=[];(p.etappen||[]).forEach(e=>{if(e.lat!=null&&e.lon!=null)pk.push(e);});
  [p.start,p.ziel].forEach(o=>{if(o&&o.lat!=null)g.push([o.lat,o.lon]);});pk.forEach(e=>g.push([e.lat,e.lon]));
@@ -322,7 +326,7 @@ async function insAuto(){const m=el('p_automsg'),b=el('p_auto');b.disabled=true;
  b.disabled=false;}
 el('p_ziel').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();planen();}});
 vorgaben();
-</script></body></html>"""
+</script></body></html>""".replace("// @@EC_JS@@\n", econtrol.JS).replace("@@EC_PLAN@@", econtrol.kasten("ec_plan"))
 
 EN = {
     "Route planen": "Plan a route", "Ziel eingeben, planen lassen, ins Auto schicken. Ladestopps sucht der Routenplaner selbst.":
