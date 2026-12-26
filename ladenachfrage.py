@@ -48,7 +48,8 @@ def anzeige(d):
         for v in (e.get("vorschlaege") or [])[:8]:
             if isinstance(v, dict) and v.get("art") in ("ortskreis", "planer_stopp"):
                 vor.append({"art": v["art"], "name": _txt(v.get("name")), "tarifId": _txt(v.get("tarifId"), 40),
-                            "preisKwh": _preis(v.get("preisKwh")), "gratis": bool(v.get("gratis"))})
+                            "preisKwh": _preis(v.get("preisKwh")), "gratis": bool(v.get("gratis")),
+                            "eControl": v.get("eControl") is True})
         aus = []
         for a in (e.get("auswahl") or [])[:30]:
             if isinstance(a, dict) and a.get("art") in ARTEN:

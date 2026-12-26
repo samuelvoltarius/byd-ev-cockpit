@@ -1813,7 +1813,7 @@ function nfEintrag(e){const en=window.__LANG__==='en',z=v=>String(v).replace('.'
   else if(a.art==='zuhause')o.push(['zuhause','🏠 '+__T('Zuhause'),a.preisKwh]);
   else if(a.art==='zuhause_gratis')o.push(['zuhause_gratis','🏠 '+__T('Zuhause, gratis'),0]);});
  const st=e.vorschlaege.find(v=>v.art==='planer_stopp'),ort=e.ort||(st?st.name:'');
- return '<div class=nfe data-id="'+e.id+'"><div><b>'+esc(nfZeit(e.start))+'</b> · '+(e.kwh!=null?z(e.kwh)+' kWh':'–')+' · '+(e.dc===true?'DC':e.dc===false?'AC':'AC/DC ?')+(ort?' · '+esc(ort):'')+
+ return '<div class=nfe data-id="'+e.id+'"><div><b>'+esc(nfZeit(e.start))+'</b> · '+(e.kwh!=null?z(e.kwh)+' kWh':'–')+' · '+(e.dc===true?'DC':e.dc===false?'AC':'AC/DC ?')+(ort?' · '+esc(ort):'')+(st&&st.eControl&&ort===st.name?' <span class=rmut>'+EC_QUELLE+'</span>':'')+
   (e.spaeter?' <span class=rmut>'+__T('später')+'</span>':'')+'</div>'+
   '<div class=nfz><select onchange="nfWahl(this)"><option value="">'+__T('Wie bezahlt?')+'</option>'+o.map(x=>'<option value="'+esc(x[0])+'" data-p="'+(x[2]==null?'':x[2])+'">'+esc(x[1])+'</option>').join('')+'</select>'+
   '<input class=nfp type=number step=0.01 min=0 max=5 placeholder="0,00"> <span class=rmut>€/kWh</span></div>'+

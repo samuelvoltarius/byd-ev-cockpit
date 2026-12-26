@@ -39,7 +39,7 @@ class Pflichtangaben(unittest.TestCase):
         ein = ["E-Control (AT)", "E-Control (Österreich)", "E-Control (live)", "Datenquelle: E-Control",
                "Live-Belegung: DE: EnBW AG (CC BY 4.0) · AT: E-Control Ladestellenverzeichnis (live) (E-Control, Nutzung laut Schnittstellenbedingungen)"]
         aus = subprocess.run(["node", "-e", econtrol.JS + "console.log(JSON.stringify(%s.map(ecText)))" % json.dumps(ein)],
-                             capture_output=True, encoding="utf-8", check=True).stdout
+                             stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", check=True).stdout
         self.assertEqual(json.loads(aus), ["Datenquelle: E-Control"] * 4 +
                          ["Live-Belegung: DE: EnBW AG (CC BY 4.0) · AT: Datenquelle: E-Control"])
 

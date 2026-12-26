@@ -9,7 +9,7 @@ ROH = {"ok": True, "an": True, "anzahl": 2, "spaeter": 0, "jetztZeigen": False, 
     {"id": 7, "start": 1792600000000, "ende": 1792603600000, "kwh": 31.24, "dc": True, "quelle": "fehlt", "spaeter": False,
      "lat": 47.1, "lng": 15.4, "ort": {"bekannt": True, "name": "Lidl <b>Graz</b>"},
      "vorschlaege": [{"art": "ortskreis", "tarifId": "t1", "name": "Lidl Graz", "preisKwh": 0.35},
-                     {"art": "planer_stopp", "name": "IONITY", "cpo": "IONITY", "preisKwh": None}],
+                     {"art": "planer_stopp", "name": "IONITY", "cpo": "IONITY", "preisKwh": None, "eControl": True}],
      "auswahl": [{"art": "karte", "id": 4, "anzeige": "Fastned Gold", "preisKwh": None}, {"art": "adhoc", "preisKwh": None},
                  {"art": "zuhause", "preisKwh": 0.3}, {"art": "zuhause_gratis", "preisKwh": 0, "vorgeschlagen": True}]},
     {"id": 8, "start": 1792500000000, "kwh": 9.0, "dc": None, "ort": {"bekannt": False}, "vorschlaege": [], "auswahl": []}]}
@@ -24,6 +24,7 @@ class TestAnzeige(unittest.TestCase):
         self.assertNotIn("lat", str(a))
         self.assertEqual(e["ort"], "Lidl bGraz/b")
         self.assertEqual([x["art"] for x in e["auswahl"]], ["karte", "adhoc", "zuhause", "zuhause_gratis"])
+        self.assertEqual([x["eControl"] for x in e["vorschlaege"]], [False, True])   # Pflichtangabe E-Control
         self.assertEqual(a["offen"][1]["ort"], "")
         self.assertIsNone(a["offen"][1]["dc"])
 
