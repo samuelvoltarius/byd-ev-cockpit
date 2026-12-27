@@ -37,7 +37,10 @@ class TestEinwilligung(unittest.TestCase):
         self.assertNotIn('_CFG.get("karte") == "community"', QUELLE)
 
     def test_3d_nur_mit_zustimmung(self):
-        self.assertEqual(QUELLE.count('_CFG.get("modell3d") is not True'), 2)
+        # Paketmodelle brauchen keine Zustimmung; der Server wird nur in _modell3d_wahl und erst nach dieser Pruefung gefragt
+        w = QUELLE.split("def _modell3d_wahl(")[1].split("\ndef ")[0]
+        self.assertLess(w.index('_CFG.get("modell3d") is not True'), w.index("_MANIFEST.get("))
+        self.assertEqual(QUELLE.count("_MANIFEST.get("), 1)
         self.assertNotIn('_CFG.get("modell3d") is False', QUELLE)
         self.assertIn("document.getElementById('modell3d').checked=VOR.modell3d===true", QUELLE)
 

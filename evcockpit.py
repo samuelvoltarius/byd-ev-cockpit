@@ -1460,25 +1460,52 @@ def _modell3d_id(mani=None):
             or gd.modell_id(_variante_id()))
 
 
+def _modell3d_wahl(frisch=False):
+    """(Eintrag, Manifest, aus_paket) fuer das Auto; Eintrag None = kein eigenes Modell.
+    Was im Paket ist, kommt immer von dort: kein Netz, keine Zustimmung. Nur ein Auto, das das Paket nicht kennt, wird mit
+    Zustimmung (modell3d) auf dem Community-Server gesucht."""
+    import modell3d
+    p = modell3d.paket()
+    mid = _modell3d_id(p)
+    m = modell3d.eintrag(p, mid)
+    name = _STATE.get("pan_modell")
+    fremd = bool(name) and not _STATE.get("pan_modell_id") and not modell3d.modell_id(name, p)     # Auto nennt einen Namen, den das Paket nicht kennt
+    if (m and not fremd) or not (mid or name) or _CFG.get("modell3d") is not True:
+        return m, p, True
+    try:
+        mani = _MANIFEST.get(frisch)
+    except Exception:
+        if m:
+            return m, p, True
+        raise
+    sid = _modell3d_id(mani)
+    m = modell3d.eintrag(p, sid)
+    return (m, p, True) if m else (modell3d.eintrag(mani, sid), mani, False)
+
+
 def _modell3d_datei():
     """Bytes des 3D-Modells. Passt die Datei auf dem Server nicht zum gemerkten Manifest, einmal mit frischem Manifest."""
     import modell3d
     for frisch in (False, True):
-        mani = _MANIFEST.get(frisch)
-        m = modell3d.eintrag(mani, _modell3d_id(mani))
+        m, mani, aus_paket = _modell3d_wahl(frisch)
+        if m and aus_paket:
+            daten = modell3d.paket_datei(m)      # nie der Zwischenspeicher: dort koennen alte Modelle liegen
+            break
         try:
             if not m:
                 raise LookupError("kein eigenes Modell")
             daten = Path(modell3d.datei(m, str(MODELL_DIR))).read_bytes()
             break
         except Exception:
-            if frisch:
+            if frisch or aus_paket:
                 raise
     try:
         modell3d.aufraeumen(mani, str(MODELL_DIR))
     except OSError as e:
         print("3D-Modell: alte Dateien nicht gelöscht:", type(e).__name__, e)
     return daten
+
+
 _TARIFE = {"t": 0.0, "d": []}
 
 
@@ -3118,22 +3145,20 @@ class H(BaseHTTPRequestHandler):
             else:
                 self._send(b"", "text/plain", 404)
         elif p == "/modell3d/info":
-            # Gleiche 3D-Modelle wie Panoptes (Manifest auf byd.serveone.at/tiles/models/), nur unsere eigenen
+            # Gleiche 3D-Modelle wie Panoptes, nur unsere eigenen: aus dem Paket, neuere mit Zustimmung vom Community-Server
             try:
                 import modell3d
-                if _CFG.get("modell3d") is not True or not (_modell3d_id() or _STATE.get("pan_modell")):   # nur mit Einwilligung (Regel 2)
-                    return self._send(json.dumps({"verfuegbar": False, "still": True}), "application/json")
                 try:
-                    mani = _MANIFEST.get()
+                    m, mani, _ = _modell3d_wahl()
                 except Exception as e:
                     print("3D-Modell: Verzeichnis nicht erreichbar:", type(e).__name__, e)
                     return self._send(json.dumps({"verfuegbar": False, "grund": "Modell-Verzeichnis nicht erreichbar (%s)"
                                                   % type(e).__name__}), "application/json")
-                mid = _modell3d_id(mani)
-                m = modell3d.eintrag(mani, mid)
                 if not m:
-                    return self._send(json.dumps({"verfuegbar": False, "grund": "Modell „%s“ ist gerade nicht verfügbar"
-                                                  % (mid or _STATE.get("pan_modell"))}),
+                    name = _modell3d_id(mani) or _STATE.get("pan_modell")
+                    if _CFG.get("modell3d") is not True or not name:      # ohne Zustimmung nicht auf dem Server gesucht
+                        return self._send(json.dumps({"verfuegbar": False, "still": True}), "application/json")
+                    return self._send(json.dumps({"verfuegbar": False, "grund": "Modell „%s“ ist gerade nicht verfügbar" % name}),
                                       "application/json")
                 d = modell3d.info(m, mani.get("paintPresets") or [])
                 pl = _STATE.get("pan_lack")
@@ -3145,8 +3170,6 @@ class H(BaseHTTPRequestHandler):
                 self._send(json.dumps({"verfuegbar": False, "grund": type(e).__name__}), "application/json")
         elif p == "/modell3d/datei":
             try:
-                if _CFG.get("modell3d") is not True:
-                    raise LookupError
                 self._send(_modell3d_datei(), "model/gltf-binary")
             except Exception as e:
                 print("3D-Modell: Datei nicht geladen:", type(e).__name__, e)

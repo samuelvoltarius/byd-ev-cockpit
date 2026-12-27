@@ -71,7 +71,7 @@ small{color:var(--mut)}
  ausschließlich lokal gespeichert (<code>~/.evcockpit/</code>). Das Cockpit spricht mit der Quelle,
  die du wählst: Panoptes im Auto, dein Home Assistant oder die BYD-Cloud. Hast du Panoptes auch für unterwegs gekoppelt, läuft
  diese Verbindung verschlüsselt über unseren Server; mitlesen kann er nicht.<br><br>
- <b>Alles andere ist ab Werk aus</b> und hat ein eigenes Häkchen, zum Beispiel Karte, 3D-Modell, Ladesäulen in der Nähe, Routenplaner, „Echten Verbrauch lernen“ und Update-Prüfung. Was dabei gesendet wird, steht jeweils daneben. Zwei davon im Einzelnen:<br>1. <b>Strompreis</b> — dein Rechner fragt aWATTar bzw. energy-charts.info nach den Börsenpreisen deines Landes. Übertragen wird dabei nur die Anfrage selbst (die Gegenstelle sieht deine IP, wie bei jedem Webseitenbesuch) — <b>keine Fahrzeugdaten</b>.<br>2. <b>Nutzungszählung</b> —
+ <b>Alles andere ist ab Werk aus</b> und hat ein eigenes Häkchen, zum Beispiel Karte, neuere 3D-Modelle, Ladesäulen in der Nähe, Routenplaner, „Echten Verbrauch lernen“ und Update-Prüfung. Was dabei gesendet wird, steht jeweils daneben. Zwei davon im Einzelnen:<br>1. <b>Strompreis</b> — dein Rechner fragt aWATTar bzw. energy-charts.info nach den Börsenpreisen deines Landes. Übertragen wird dabei nur die Anfrage selbst (die Gegenstelle sieht deine IP, wie bei jedem Webseitenbesuch) — <b>keine Fahrzeugdaten</b>.<br>2. <b>Nutzungszählung</b> —
  Nur wenn du sie im Assistenten aktiv anhakst, sendet das Programm einmal am Tag genau das hier:
  <div style="background:rgba(0,0,0,.3);border-radius:9px;padding:11px;margin-top:9px;font-family:ui-monospace,monospace;font-size:12.5px">
  { "id": "<span>zufällige Installations-ID</span>", "version": "__VERSION__", "model": "<span>dein Automodell</span>" }
@@ -415,8 +415,8 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
  <div class=card>
   <div class=chk>
    <input type=checkbox id=modell3d>
-   <div><div class=h>🚗 Dein Auto in 3D</div>
-    <small>Lädt einmal das 3D-Modell deines Autos vom Server der BYD-Community (byd.serveone.at). Der Server sieht dabei deine IP-Adresse und welches Modell du fährst. Ohne Haken: das Bild von BYD, falls es eines gibt, sonst eine neutrale Silhouette.</small></div>
+   <div><div class=h>🚗 Neuere 3D-Modelle laden</div>
+    <small>Die bekannten Autos sind schon im Paket und werden ohne Internet angezeigt, auch ohne diesen Haken. Mit Haken darf das Cockpit das Modell eines neueren Autos, das noch nicht im Paket ist, vom Server der BYD-Community (byd.serveone.at) laden. Nur dann sieht der Server deine IP-Adresse und welches Modell du fährst.</small></div>
   </div>
   <div class=chk>
    <input type=checkbox id=bydbild>
@@ -1581,12 +1581,12 @@ function einwHinweis(){            // einmal nach dem Update: Karte und 3D sind 
  const d=document.createElement('div');d.id='einwhinweis';d.className='card';
  d.style.cssText='margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px';
  const q=EINW.kartenquelle;
- d.innerHTML='<div style="font-weight:700;margin-bottom:4px">'+__T('Neu: Karte und 3D-Modell sind freiwillig')+'</div>'+
-  '<div style="font-size:13px;color:var(--mut);margin-bottom:8px">'+__T('Beides lädt Daten von fremden Servern; die sehen dabei deine IP-Adresse (und bei der Karte die Gegend, beim 3D-Modell dein Automodell). Ohne deine Wahl bleibt beides aus.')+'</div>'+
+ d.innerHTML='<div style="font-weight:700;margin-bottom:4px">'+__T('Neu: Karte und neuere 3D-Modelle sind freiwillig')+'</div>'+
+  '<div style="font-size:13px;color:var(--mut);margin-bottom:8px">'+__T('Die bekannten Autos sind schon im Paket und brauchen kein Internet. Kartenbilder und die Modelle neuerer Autos kommen von fremden Servern; die sehen dabei deine IP-Adresse (und bei der Karte die Gegend, beim 3D-Modell dein Automodell). Ohne deine Wahl bleibt beides aus.')+'</div>'+
   '<div style="margin:4px 0"><b>'+__T('Karte')+':</b> '+
   ['keine','osm','community'].map(v=>'<label style="margin-right:12px"><input type=radio name=ewk value='+v+(q===v?' checked':'')+'> '+
    __T({keine:'Keine Karte',osm:'OpenStreetMap',community:'Community-Karte'}[v])+'</label>').join('')+'</div>'+
-  '<div style="margin:4px 0"><label><input type=checkbox id=ew3d'+(EINW.modell3d?' checked':'')+'> '+__T('Dein Auto in 3D (vom Community-Server)')+'</label></div>'+
+  '<div style="margin:4px 0"><label><input type=checkbox id=ew3d'+(EINW.modell3d?' checked':'')+'> '+__T('Modelle neuerer Autos vom Community-Server laden')+'</label></div>'+
   '<button type=button style="margin-top:8px" onclick="einwilligung({kartenquelle:(document.querySelector(\'input[name=ewk]:checked\')||{}).value||\'keine\',modell3d:document.getElementById(\'ew3d\').checked})">'+__T('Speichern')+'</button>';
  const ziel=document.getElementById('overview')||document.body.firstElementChild;
  ziel.parentNode.insertBefore(d,ziel);}

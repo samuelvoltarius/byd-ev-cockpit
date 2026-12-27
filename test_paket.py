@@ -37,6 +37,20 @@ class Inhalt(unittest.TestCase):
         for n in a:
             self.assertNotRegex(n, r"^(test_|conftest|cockpit_quelle|energy_hub|website/|tools/|paket/|pruefdaten/|README)", n)
 
+    def test_3d_modelle_sind_dabei_und_passen(self):
+        a = [n for n in pb.auswahl(repo_dateien()) if n.startswith("static/modelle/")]
+        programm = {}
+        for n in a:
+            with open(os.path.join(HIER, n), "rb") as f:
+                programm[n] = f.read()
+        self.assertEqual(sum(n.endswith(".glb") for n in a), 28)
+        pb.modelle_pruefen(programm)
+        glb = next(n for n in a if n.endswith(".glb"))
+        for kaputt in (dict(programm, **{glb: b"alt"}), {n: b for n, b in programm.items() if n != glb}, {},
+                       dict(programm, **{"static/modelle/fremd.glb": b"x"})):
+            with self.assertRaises(SystemExit):
+                pb.modelle_pruefen(kaputt)
+
     def test_jedes_gebrauchte_modul_ist_dabei(self):
         dabei = {n[:-3] for n in pb.auswahl(repo_dateien()) if n.endswith(".py") and "/" not in n}
         eigene = {n[:-3] for n in os.listdir(HIER) if n.endswith(".py")}

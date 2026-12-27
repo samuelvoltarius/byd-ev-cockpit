@@ -28,7 +28,7 @@ jemand, dem du vertraust) kann nachlesen, dass das Programm
 - nur mit Gegenstellen redet, die du selbst einrichtest: **Panoptes** im Auto, dein **Home Assistant** oder die **BYD-Cloud**,
   dazu auf Wunsch evcc und Geräte im privaten Netz.
 
-Alles andere ist **ab Werk aus** und hat im Assistenten ein eigenes Häkchen: Karte, 3D-Modell, Ladesäulen in der Nähe, Strompreis,
+Alles andere ist **ab Werk aus** und hat im Assistenten ein eigenes Häkchen: Karte, neuere 3D-Modelle, Ladesäulen in der Nähe, Strompreis,
 Routenplaner, „Echten Verbrauch lernen“, Update-Prüfung und die anonyme Nutzungszählung (einmal am Tag eine zufällige
 Installations-ID, die Version und das Automodell; kein Name, keine VIN, kein Standort). Koppelst du Panoptes auch für unterwegs,
 läuft die Verbindung verschlüsselt über den Community-Server, der sie nicht mitlesen kann. Jede angefragte Gegenstelle sieht dabei
@@ -68,9 +68,10 @@ Danach im Browser: <http://127.0.0.1:8099>
 ## Dein Auto in 3D
 
 Statt einer Silhouette zeigt das Cockpit dein Modell in 3D: dieselben Modelle wie in Panoptes, in deiner Lackfarbe
-(Farbknöpfe unter dem Auto). **Nur wenn du im Assistenten „Dein Auto in 3D“ anhakst** (Standard aus): Dann lädt das
+(Farbknöpfe unter dem Auto). Die Modelle der bekannten Autos liegen im Paket: Zum Anzeigen verlässt nichts deinen Rechner. Nur für ein
+neueres Auto, das noch nicht im Paket ist, gibt es im Assistenten den Haken „Neuere 3D-Modelle laden“ (Standard aus): Dann lädt das
 Cockpit das Modell (~0,3 MB) einmal vom Community-Server (der sieht dabei deine IP-Adresse und dein Automodell), prüft es
-per Prüfsumme und legt es auf deinem Rechner ab. Ohne Haken: neutrale Silhouette. Ein eigenes Foto hat Vorrang. Gibt es für dein Auto
+per Prüfsumme und legt es auf deinem Rechner ab. Ein eigenes Foto hat Vorrang. Gibt es für dein Auto
 kein Modell, bleibt die Silhouette; ein anderes Auto zeigt das Cockpit nie. Die Modelle sind eigene Modelle von Panoptes, an Fotos von
 Wikimedia Commons vermessen; die Fotos sind nicht enthalten. Marken gehören ihren Inhabern. Details unter „Über“.
 
@@ -220,7 +221,7 @@ EVCOCKPIT_CFGDIR=~/.evcockpit-zweitwagen EVCOCKPIT_PORT=8100 ./start.sh
 
 Alles, was Daten an einen anderen Server schickt, hat im Assistenten ein eigenes Häkchen und ist **standardmäßig aus**:
 Nutzungszählung (Zufalls-ID, Version, Automodell; Häkchen weg = Eintrag wird beim Server gelöscht), Update-Prüfung,
-Kartenquelle, 3D-Modell, Ladesäulen in der Nähe, Strompreis, Routenplaner und „Echten Verbrauch lernen“. Die Kopplung
+Kartenquelle, neuere 3D-Modelle, Ladesäulen in der Nähe, Strompreis, Routenplaner und „Echten Verbrauch lernen“. Die Kopplung
 mit Panoptes bleibt in deinem Heimnetz bzw. Tailscale.
 
 **Passwörter und Schlüssel auf deinem Rechner** kommen in den Schlüsselbund deines Betriebssystems: unter Windows

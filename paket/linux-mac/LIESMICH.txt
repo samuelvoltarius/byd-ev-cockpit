@@ -46,7 +46,7 @@ BYD-Cloud). Hast du Panoptes auch für unterwegs gekoppelt, läuft diese Verbind
 verschlüsselt über unseren Server; mitlesen kann er nicht.
 
 Alles andere ist ab Werk AUS und hat im Assistenten ein eigenes Häkchen: anonyme
-Nutzungszählung, Update-Prüfung, Karte, 3D-Modell, Ladesäulen in der Nähe,
+Nutzungszählung, Update-Prüfung, Karte, neuere 3D-Modelle, Ladesäulen in der Nähe,
 Strompreis, Routenplaner und "Echten Verbrauch lernen". Was dabei gesendet wird,
 steht jeweils daneben.
 

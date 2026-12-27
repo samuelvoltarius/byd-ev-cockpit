@@ -29,7 +29,7 @@ that the program
 - only talks to endpoints you set up yourself: **Panoptes** in the car, your **Home Assistant** or the **BYD cloud**, plus
   evcc and devices on your private network if you want.
 
-Everything else is **off by default** and has its own checkbox in the wizard: map, 3D model, nearby chargers, electricity price,
+Everything else is **off by default** and has its own checkbox in the wizard: map, newer 3D models, nearby chargers, electricity price,
 route planner, "learn real consumption", update check and the anonymous usage count (once a day a random installation ID, the
 version and the car model; no name, no VIN, no location). If you also pair Panoptes for use on the go, that connection runs
 encrypted through the community server, which cannot read it. As with any website visit, every endpoint you use sees your IP address.
@@ -68,9 +68,10 @@ Then open <http://127.0.0.1:8099> in your browser.
 ## Your car in 3D
 
 Instead of a silhouette the cockpit shows your model in 3D: the same models as in Panoptes, in your paint colour
-(colour buttons below the car). **Only if you tick "Your car in 3D" in the wizard** (off by default): the model
+(colour buttons below the car). The models of the known cars are in the package: showing them sends nothing from your computer. Only for
+a newer car that is not in the package yet, the wizard has the tick "Load newer 3D models" (off by default): the model
 (~0.3 MB) is then downloaded once from the community server (which sees your IP address and your car model), checked by
-checksum and stored on your computer. Without the tick: a neutral silhouette. Your own photo takes precedence. If there is no
+checksum and stored on your computer. Your own photo takes precedence. If there is no
 model for your car, the silhouette stays; the cockpit never shows a different car. The models are Panoptes' own, measured from photos on
 Wikimedia Commons; the photos are not included. Trademarks belong to their owners. Details under "About".
 
@@ -219,7 +220,7 @@ EVCOCKPIT_CFGDIR=~/.evcockpit-second EVCOCKPIT_PORT=8100 ./start.sh
 
 Everything that sends data to another server needs its own tick in the wizard and is **off by default**: usage
 count (random ID, version, car model; untick it and the entry is deleted on the server), update check, map source,
-3D model, chargers nearby, electricity price, route planner and "learn real consumption". Pairing with Panoptes
+newer 3D models, chargers nearby, electricity price, route planner and "learn real consumption". Pairing with Panoptes
 stays in your home network or Tailscale.
 
 **Passwords and keys on your computer** go into your operating system's keyring: on Windows encrypted with the

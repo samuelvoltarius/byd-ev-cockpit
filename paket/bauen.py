@@ -12,6 +12,7 @@ import argparse
 import gzip
 import hashlib
 import io
+import json
 import os
 import re
 import subprocess
@@ -28,10 +29,21 @@ LISTE = "paket/laufzeit.txt"
 
 
 def auswahl(dateien):
-    """Welche Dateien des Repos ins Paket gehoeren: Programm, static/, gemeinsam/. Nie Tests, website/, tools/, paket/, pruefdaten/."""
+    """Welche Dateien des Repos ins Paket gehoeren: Programm, static/ (mit den 3D-Modellen in static/modelle/), gemeinsam/. Nie Tests, website/, tools/, paket/, pruefdaten/."""
     return sorted(f for f in dateien
                   if (f.endswith(".py") and "/" not in f and not f.startswith("test_") and f not in NICHT)
                   or f.startswith(("static/", "gemeinsam/")) or f in EINZELN)
+
+
+def modelle_pruefen(programm):
+    """Abbruch, wenn ein 3D-Modell aus static/modelle/manifest.json fehlt oder nicht zur Pruefsumme passt."""
+    vorn = "static/modelle/"
+    if vorn + "manifest.json" not in programm:
+        raise SystemExit("3D-Modelle fehlen: " + vorn + "manifest.json")
+    soll = {vorn + m["file"]: m["sha256"] for m in json.loads(programm[vorn + "manifest.json"].decode("utf-8"))["models"] if m.get("verfuegbar")}
+    ist = {n: hashlib.sha256(d).hexdigest() for n, d in programm.items() if n.startswith(vorn) and n.endswith(".glb")}
+    if ist != soll:
+        raise SystemExit("3D-Modelle passen nicht zum Manifest: %s" % sorted(n for n, _ in set(ist.items()) ^ set(soll.items())))
 
 
 def crlf(b):
@@ -120,6 +132,7 @@ def bauen(ziel, laufzeit_quelle, commit="HEAD", repo=REPO):
     laufzeit = laufzeit_lesen(laufzeit_quelle)
     laufzeit_pruefen(laufzeit, datei(LISTE).decode("utf-8"))
     programm = {f: datei(f) for f in auswahl(alle)}
+    modelle_pruefen(programm)
     windows = {f: b for f, b in programm.items() if f != "start.sh"}
     windows["Start.bat"] = crlf(datei("paket/windows/Start.bat"))
     windows["LIESMICH.txt"] = crlf(datei("paket/windows/LIESMICH.txt"))

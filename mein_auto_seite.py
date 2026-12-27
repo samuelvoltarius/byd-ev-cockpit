@@ -388,7 +388,7 @@ function freshness(){
  const h=age>=7200?Math.round(age/3600)+' h':Math.round(age/60)+' min',uhr=new Date(DATA_TS).toLocaleTimeString(window.__LANG__==='en'?'en-GB':'de-AT',{hour:'2-digit',minute:'2-digit'});
  b.style.display='block';b.textContent='⚠️ '+__T('Die Werte sind veraltet')+' – '+__T('Stand')+' '+uhr+' ('+h+'). '+(S._err||__T('Das Auto meldet sich gerade nicht oder ist nicht erreichbar.'));}
 setInterval(freshness,5000);
-// Auto-Bild: Modell aus dem Panoptes-Katalog (3D, nur mit Einwilligung), sonst Name; keine frei waehlbare Farbe (Auto ist die Quelle)
+// Auto-Bild: Modell aus dem Panoptes-Katalog (3D, aus dem Paket; neuere nur mit Einwilligung vom Server), sonst Name; keine frei waehlbare Farbe (Auto ist die Quelle)
 let AUTO3D={ok:null};
 // @@AUTO3D_JS@@
 async function auto3d(s){

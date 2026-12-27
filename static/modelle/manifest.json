@@ -1,0 +1,1304 @@
+{
+  "version": 21,
+  "default": "seagull",
+  "baseUrl": "https://byd.serveone.at/tiles/models/",
+  "modellBitteUrl": "https://byd.serveone.at/panoptes/#installieren",
+  "batteryChemistryDefinitions": {
+    "blade": {
+      "chemistry": "lfp",
+      "authority": "BYD",
+      "sourceUrl": "https://media.byd.com/section/technology/blade-battery/?lang=eng",
+      "verifiedOn": "2026-08-02"
+    }
+  },
+  "paintPresets": [
+    {
+      "name": "Aurora White",
+      "hex": "#E8E8EC"
+    },
+    {
+      "name": "Cosmos Black",
+      "hex": "#1A1A1E"
+    },
+    {
+      "name": "Atlantic Blue",
+      "hex": "#1E3A5F"
+    },
+    {
+      "name": "Deepsea Green",
+      "hex": "#1B4D3E"
+    },
+    {
+      "name": "Cherry Red",
+      "hex": "#C8102E"
+    },
+    {
+      "name": "Storm Grey",
+      "hex": "#5C5C66"
+    }
+  ],
+  "models": [
+    {
+      "id": "seal",
+      "name": "BYD Seal",
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 82.5,
+        "configuration": "European Design and Excellence-AWD 82.5 kWh",
+        "sourceUrl": "https://media.byd.com/byd-seal-arrives-in-europe-setting-the-standard-in-breakthrough-technology-and-stunning-design/?lang=eng",
+        "verifiedOn": "2026-08-02"
+      },
+      "nominalKwh": 82.5,
+      "paints": [
+        {
+          "id": "atlantis-grey",
+          "name": "Atlantis Grey",
+          "hex": "#53617A"
+        },
+        {
+          "id": "indigo-grey",
+          "name": "Indigo Grey",
+          "hex": "#7C818D"
+        },
+        {
+          "id": "lavender-grey",
+          "name": "Lavender Grey",
+          "hex": "#6A697B"
+        },
+        {
+          "id": "obsidian-black",
+          "name": "Obsidian Black",
+          "hex": "#10151C"
+        },
+        {
+          "id": "polar-white",
+          "name": "Polar White",
+          "hex": "#B1B8C1"
+        },
+        {
+          "id": "ruby-red",
+          "name": "Ruby Red",
+          "hex": "#8C0D1F"
+        }
+      ],
+      "paintsQuelle": "https://www.byd.com/de/e-fahrzeuge/seal",
+      "paintsStand": "2026-10",
+      "varianten": [
+        {
+          "id": "design_rwd",
+          "label": "Design RWD / Excellence AWD",
+          "nominalKwh": 82.5,
+          "quelle": "BYD Austria, Preisliste Seal MY26, S. 5-6 (abgerufen 20.10.2026)",
+          "datum": "2026-10-20"
+        },
+        {
+          "id": "comfort_rwd",
+          "label": "Comfort RWD (61,4 kWh)",
+          "nominalKwh": 61.4,
+          "quelle": "BYD (DE), BYD SEAL: 61,4 kWh, Seite 7 – https://www.byd.com/material/byd-site/de/preview/SEAL_2026_Brochure_DE.pdf",
+          "datum": "2026-12-26"
+        }
+      ],
+      "top": true,
+      "file": "eigen-seal.glb",
+      "sizeBytes": 227392,
+      "sha256": "cfd11d70bdcce0a0166fbe1cc78198cc0c68370f48e92e0cd6902b01389e1b75",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Seal",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "sealion7",
+      "name": "BYD Sealion 7",
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 91.3,
+        "configuration": "UK Excellence AWD 91.3 kWh",
+        "sourceUrl": "https://www.byd.com/uk/electric-cars/sealion-7",
+        "verifiedOn": "2026-09-01"
+      },
+      "nominalKwh": 91.3,
+      "stil": "eigenbau-stilisiert",
+      "paints": [
+        {
+          "id": "atlantis-grey",
+          "name": "Atlantis Grey",
+          "hex": "#2C3A4A"
+        },
+        {
+          "id": "indigo-grey",
+          "name": "Indigo Grey",
+          "hex": "#777D82"
+        },
+        {
+          "id": "obsidian-black",
+          "name": "Obsidian Black",
+          "hex": "#1A1D22"
+        },
+        {
+          "id": "polar-white",
+          "name": "Polar White",
+          "hex": "#C9CDD1"
+        }
+      ],
+      "paintsQuelle": "https://www.byd.com/de/e-fahrzeuge/sealion-7",
+      "paintsStand": "2026-10",
+      "varianten": [
+        {
+          "id": "comfort_rwd",
+          "label": "Comfort RWD",
+          "nominalKwh": 82.5,
+          "quelle": "BYD Austria, Preisliste Sealion 7, S. 5-6 (abgerufen 20.10.2026)",
+          "datum": "2026-10-20"
+        },
+        {
+          "id": "excellence_awd",
+          "label": "Excellence AWD",
+          "nominalKwh": 91.3,
+          "quelle": "BYD: UK Excellence AWD 91.3 kWh – https://www.byd.com/uk/electric-cars/sealion-7",
+          "datum": "2026-09-01"
+        }
+      ],
+      "top": true,
+      "file": "eigen-sealion7.glb",
+      "sizeBytes": 273732,
+      "sha256": "25809ebc58b54c44bfb29fe952c9a467ed6782a2adce29ef43bdf457371833f4",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Sealion 7",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "shark",
+      "name": "BYD Shark",
+      "phev": true,
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 32.2,
+        "configuration": "SHARK DMO Super Hybrid Off-road Platform 32.2 kWh Blade Battery",
+        "sourceUrl": "https://media.byd.com/section/byd-shark/?lang=eng",
+        "verifiedOn": "2026-11-01"
+      },
+      "nominalKwh": 32.2,
+      "hinweis": "Eigener Shark-Kandidat vorhanden, aber visuell verworfen; Veröffentlichung wartet auf vollständige Ersatzgeometrie und neue Vier-Ansichten-Qualitätsfreigabe.",
+      "stil": "eigenbau-stilisiert",
+      "paints": [
+        {
+          "id": "polar-white",
+          "name": "Polar White",
+          "hex": "#BDC3C8"
+        },
+        {
+          "id": "grey-green",
+          "name": "Grey Green",
+          "hex": "#A1A09A"
+        },
+        {
+          "id": "atlantis-blue",
+          "name": "Atlantis Blue",
+          "hex": "#223954"
+        },
+        {
+          "id": "obsidian-black",
+          "name": "Obsidian Black",
+          "hex": "#171B21"
+        },
+        {
+          "id": "sunrise-orange",
+          "name": "Sunrise Orange",
+          "hex": "#E5392B"
+        }
+      ],
+      "paintsQuelle": "https://www.byd.com/de/hybrid-fahrzeuge/shark",
+      "paintsStand": "2026-10",
+      "varianten": [
+        {
+          "id": "basis",
+          "label": "Basis",
+          "nominalKwh": 32.2,
+          "quelle": "BYD: SHARK DMO Super Hybrid Off-road Platform 32.2 kWh Blade Battery – https://media.byd.com/section/byd-shark/?lang=eng",
+          "datum": "2026-11-01"
+        },
+        {
+          "id": "br",
+          "label": "Shark (Brasilien)",
+          "nominalKwh": 29.6,
+          "quelle": "BYD (BR), BYD Shark: 29,6 kWh, Seite 3 – https://www.byd.com/material/__CN/byd-site/br/fichas-tecnicas-2026/update-13-07-2026/07-13-2026---ficha-txiunica/BYD_Shark_V2.pdf",
+          "datum": "2026-12-26"
+        }
+      ],
+      "top": true,
+      "file": "eigen-shark.glb",
+      "sizeBytes": 295624,
+      "sha256": "28e3d51e3f3a57d497ea2337d51401c1caf6b3a9e59e06c4f671e2ede482ac4f",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Shark",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "seal-u",
+      "name": "BYD Seal U",
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 71.8,
+        "configuration": "European Comfort 71.8 kWh",
+        "sourceUrl": "https://www.byd.com/content/dam/byd-site/hu/pdfs/seal-u/BYD_SEAL_U_arlista_20250101.pdf",
+        "verifiedOn": "2026-08-02"
+      },
+      "nominalKwh": 71.8,
+      "varianten": [
+        {
+          "id": "comfort",
+          "label": "Comfort / Song Plus EV (Kolumbien)",
+          "nominalKwh": 71.8,
+          "quelle": "BYD Austria, Preisliste Seal U MY27, S. 5-6 (abgerufen 20.10.2026)",
+          "datum": "2026-10-20"
+        },
+        {
+          "id": "design",
+          "label": "Design",
+          "nominalKwh": 87.0,
+          "quelle": "BYD Austria, Preisliste Seal U MY27, S. 5-6 (abgerufen 20.10.2026)",
+          "datum": "2026-10-20"
+        }
+      ],
+      "top": true,
+      "file": "eigen-seal-u.glb",
+      "sizeBytes": 263856,
+      "sha256": "64a1db47b23ade126e27f68d99a75fc7e09d21028c5d3022ac836faa52cde654",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Seal U",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "seal-u-dmi",
+      "name": "BYD Seal U DM-i",
+      "aliases": [
+        "Seal U DM-i",
+        "Seal U DMi",
+        "Seal U DMI",
+        "BYD Seal U DM-i",
+        "Song Plus DM-i",
+        "BYD Song Plus DM-i"
+      ],
+      "phev": true,
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 18.3,
+        "configuration": "European Boost and Design 18.3 kWh",
+        "sourceUrl": "https://www.byd.com/material/byd-site/si/pdfs/2026-04/Seal_U_Dmi-0226-BPS-SLO.pdf",
+        "verifiedOn": "2026-08-02"
+      },
+      "nominalKwh": 18.3,
+      "stil": "eigenbau-stilisiert",
+      "paints": [
+        {
+          "id": "time-grey",
+          "name": "Time Grey",
+          "hex": "#484E59"
+        },
+        {
+          "id": "snow-white",
+          "name": "Snow White",
+          "hex": "#D0D4D5"
+        },
+        {
+          "id": "boundless-cloud",
+          "name": "Boundless Cloud",
+          "hex": "#7C7C7A"
+        },
+        {
+          "id": "obsidian-black",
+          "name": "Obsidian Black",
+          "hex": "#1C1D1E"
+        },
+        {
+          "id": "tian-qing",
+          "name": "Tian Qing",
+          "hex": "#6B7D91"
+        }
+      ],
+      "paintsQuelle": "https://www.byd.com/de/hybrid-fahrzeuge/seal-u-dm-i",
+      "paintsStand": "2026-10",
+      "varianten": [
+        {
+          "id": "boost",
+          "label": "Boost / Design",
+          "nominalKwh": 18.3,
+          "quelle": "BYD: European Boost and Design 18.3 kWh – https://www.byd.com/material/byd-site/si/pdfs/2026-04/Seal_U_Dmi-0226-BPS-SLO.pdf",
+          "datum": "2026-08-02"
+        },
+        {
+          "id": "comfort_2027",
+          "label": "Comfort (Modelljahr 2027) / Design AWD (Modelljahr 2027) / Song Plus 1.5T DM-i (Brasilien) / Song Premium DM-i (Brasilien)",
+          "nominalKwh": 26.6,
+          "quelle": "BYD (DE), BYD SEAL U DM-i: 26,6 kWh, Seite 2 – https://www.byd.com/material/__EU/byd-site/de/preview/SEAL-U-DM-i_Facelift-2027_Brochure_DE.pdf",
+          "datum": "2026-12-26"
+        }
+      ],
+      "top": true,
+      "file": "eigen-seal-u-dmi.glb",
+      "sizeBytes": 270284,
+      "sha256": "d12d3f6dd6f65e72615de885f6bf0c1a6a959febe13326bc1a9877ea52ce8b7b",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Seal U DM-i",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "dolphin",
+      "name": "BYD Dolphin",
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 44.9,
+        "configuration": "European Active and Boost 44.9 kWh",
+        "sourceUrl": "https://www.byd.com/content/dam/byd-site/pl/pdfs/dolphin/Dolphin-0524-BPS-PL-V1-web.pdf",
+        "verifiedOn": "2026-08-02"
+      },
+      "nominalKwh": 44.9,
+      "paints": [
+        {
+          "id": "skiing-white",
+          "name": "Skiing White",
+          "hex": "#F0F5FB"
+        },
+        {
+          "id": "atlantis-grey",
+          "name": "Atlantis Grey",
+          "hex": "#4E6178"
+        },
+        {
+          "id": "time-grey",
+          "name": "Time Grey",
+          "hex": "#7A828D"
+        },
+        {
+          "id": "obsidian-black",
+          "name": "Obsidian Black",
+          "hex": "#141516"
+        }
+      ],
+      "paintsQuelle": "https://www.byd.com/de/e-fahrzeuge/dolphin",
+      "paintsStand": "2026-10",
+      "varianten": [
+        {
+          "id": "active",
+          "label": "Active / Boost / Special Edition (Brasilien)",
+          "nominalKwh": 44.9,
+          "quelle": "BYD: European Active and Boost 44.9 kWh – https://www.byd.com/content/dam/byd-site/pl/pdfs/dolphin/Dolphin-0524-BPS-PL-V1-web.pdf",
+          "datum": "2026-08-02"
+        },
+        {
+          "id": "comfort",
+          "label": "Comfort / Design / Dolphin Plus (Brasilien)",
+          "nominalKwh": 60.4,
+          "quelle": "BYD Austria, Preisliste Dolphin MY2025, S. 4-5 (abgerufen 20.10.2026)",
+          "datum": "2026-10-20"
+        }
+      ],
+      "top": true,
+      "file": "eigen-dolphin.glb",
+      "sizeBytes": 270348,
+      "sha256": "1c51c3b83b61935647d688df2a06b4b6eeca0affd79ac8dffd7722a3f816c755",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Dolphin",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "atto3",
+      "name": "BYD Atto 3",
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 60.48,
+        "configuration": "European 60.48 kWh",
+        "sourceUrl": "https://www.byd.com/content/dam/byd-site/eu/product/atto3/BYD%20ATTO%203%20Leaflet.pdf",
+        "verifiedOn": "2026-08-02"
+      },
+      "nominalKwh": 60.48,
+      "top": true,
+      "file": "eigen-atto3.glb",
+      "sizeBytes": 306520,
+      "sha256": "ee23c9559f64c569b6eb061ba3a01127468b9e15879ec9c676d802fcb8a60e84",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Atto 3",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "atto3-evo",
+      "name": "BYD Atto 3 Evo",
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 74.8,
+        "configuration": "European Comfort and Design 74.8 kWh Blade Battery",
+        "sourceUrl": "https://media.byd.com/byd-launches-the-new-atto-3-evo-in-europe-more-range-more-power-and-more-technology/?lang=eng",
+        "verifiedOn": "2026-09-15"
+      },
+      "nominalKwh": 74.8,
+      "stil": "eigenbau-stilisiert",
+      "paints": [
+        {
+          "id": "iris-blue",
+          "name": "Iris Blue",
+          "hex": "#1B3463"
+        },
+        {
+          "id": "skiing-white",
+          "name": "Skiing White",
+          "hex": null
+        },
+        {
+          "id": "time-grey",
+          "name": "Time Grey",
+          "hex": "#444E58"
+        },
+        {
+          "id": "obsidian-black",
+          "name": "Obsidian Black",
+          "hex": "#171D20"
+        },
+        {
+          "id": "ruby-red",
+          "name": "Ruby Red",
+          "hex": "#830E1E"
+        },
+        {
+          "id": "atlantis-blue",
+          "name": "Atlantis Blue",
+          "hex": "#3C4D67"
+        }
+      ],
+      "paintsQuelle": "https://www.byd.com/de/e-fahrzeuge/atto-3-evo",
+      "paintsStand": "2026-10",
+      "top": true,
+      "file": "eigen-atto3-evo.glb",
+      "sizeBytes": 269960,
+      "sha256": "244d94795828d9cac6e1cb73529f9f63732c4d1742366809cc6c52b7402d60fa",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Atto 3 Evo",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "atto2",
+      "name": "BYD Atto 2",
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 45.1,
+        "configuration": "European 45.1 kWh Blade Battery",
+        "sourceUrl": "https://www.byd.com/es-es/vehiculos-electricos/atto-2.html",
+        "verifiedOn": "2026-09-04"
+      },
+      "nominalKwh": 45.1,
+      "stil": "eigenbau-stilisiert",
+      "varianten": [
+        {
+          "id": "basis",
+          "label": "Basis (45,1 kWh)",
+          "nominalKwh": 45.1,
+          "quelle": "BYD: European 45.1 kWh Blade Battery – https://www.byd.com/es-es/vehiculos-electricos/atto-2.html",
+          "datum": "2026-09-04"
+        },
+        {
+          "id": "comfort",
+          "label": "Comfort",
+          "nominalKwh": 64.8,
+          "quelle": "BYD Austria, Preisliste Atto 2, S. 5-6 (abgerufen 20.10.2026)",
+          "datum": "2026-10-20"
+        }
+      ],
+      "top": true,
+      "file": "eigen-atto2.glb",
+      "sizeBytes": 288328,
+      "sha256": "b7e1801e7ca4663ab4c6cdccf5a90e7fe996330424516b711df4c2163370a13e",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Atto 2",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "han",
+      "name": "BYD Han",
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 85.4,
+        "configuration": "European AWD 85.4 kWh (85.44 kWh nominal metadata)",
+        "sourceUrl": "https://www.byd.com/content/dam/byd-site/de/product/han/BYD%20HAN%20.pdf",
+        "verifiedOn": "2026-08-02"
+      },
+      "nominalKwh": 85.4,
+      "stil": "eigenbau-stilisiert",
+      "top": true,
+      "file": "eigen-han.glb",
+      "sizeBytes": 278416,
+      "sha256": "f0e7aed2c2e6d31dc7c57ba34977ca7d9fbae950e1a3c1b5e1530b71e7821d2d",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Han",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "tang",
+      "name": "BYD Tang",
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 108.8,
+        "configuration": "European Flagship AWD 108.8 kWh",
+        "sourceUrl": "https://media.byd.com/all-new-pure-electric-suv-byd-tang-advances-sustainable-goals-at-uefa-euro-2024tm/?lang=eng",
+        "verifiedOn": "2026-08-02"
+      },
+      "nominalKwh": 108.8,
+      "stil": "eigenbau-stilisiert",
+      "paints": [
+        {
+          "id": "snow-white",
+          "name": "Snow White",
+          "hex": "#F4F4F2"
+        },
+        {
+          "id": "mountain-grey",
+          "name": "Mountain Grey",
+          "hex": "#7D8286"
+        },
+        {
+          "id": "silver-sand-black",
+          "name": "Silver Sand Black",
+          "hex": "#25272A"
+        }
+      ],
+      "paintsQuelle": "https://www.byd.com/de/material/byd-site/de/preview/TANG_Brochure_DE.pdf",
+      "paintsStand": "2026-10",
+      "top": true,
+      "file": "eigen-tang.glb",
+      "sizeBytes": 321368,
+      "sha256": "bb246374063fd403e8cb1dd532711c8b69ffcf3b293ffd1d90c9e6611d5370eb",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Tang",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "m6",
+      "name": "BYD M6",
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 71.8,
+        "configuration": "Singapore 71.8 kWh",
+        "sourceUrl": "https://www.byd.com/material/byd-site/sg/2025-m6/BYD-M6-SPEC-SHEET.pdf",
+        "verifiedOn": "2026-08-02"
+      },
+      "nominalKwh": 71.8,
+      "stil": "eigenbau-stilisiert",
+      "top": true,
+      "file": "eigen-m6.glb",
+      "sizeBytes": 259704,
+      "sha256": "816d0f705739d87ecae642a053f9d435e847e27e4b485289562103e62e676fa6",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD M6",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "seagull",
+      "aliases": [
+        "dolphin-surf",
+        "dolphin surf"
+      ],
+      "name": "BYD Seagull",
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 30.08,
+        "configuration": "DOLPHIN SURF / SEAGULL Active 30.08 kWh",
+        "sourceUrl": "https://www.byd.com/content/dam/byd-site/za/product/dolphin-surf/Dolphin%20Surf%20Spec.pdf",
+        "verifiedOn": "2026-08-02"
+      },
+      "nominalKwh": 30.08,
+      "varianten": [
+        {
+          "id": "active",
+          "label": "Active",
+          "nominalKwh": 30.08,
+          "quelle": "BYD, DOLPHIN SURF / SEAGULL Active 30.08 kWh (Spec-PDF, siehe batteryChemistryEvidence)",
+          "datum": "2026-08-02"
+        },
+        {
+          "id": "comfort_boost",
+          "label": "Comfort / Boost",
+          "nominalKwh": 43.2,
+          "quelle": "Herstellerangabe Dolphin Surf Comfort/Boost, von Alfred bestätigt",
+          "datum": "2026-10-22"
+        }
+      ],
+      "paints": [
+        {
+          "id": "lime-green",
+          "name": "Lime Green",
+          "hex": "#A7AE3F"
+        },
+        {
+          "id": "polar-night-black",
+          "name": "Polar Night Black",
+          "hex": "#282E37"
+        },
+        {
+          "id": "apricity-white",
+          "name": "Apricity White",
+          "hex": "#BCB7AB"
+        },
+        {
+          "id": "ice-blue",
+          "name": "Ice Blue",
+          "hex": "#7C98B9"
+        }
+      ],
+      "paintsQuelle": "https://www.byd.com/de/e-fahrzeuge/dolphin-surf",
+      "paintsStand": "2026-10",
+      "nameEu": "BYD Dolphin Surf",
+      "nameEuQuelle": "https://www.byd.com/de/e-fahrzeuge/dolphin-surf",
+      "top": true,
+      "file": "seagull.glb",
+      "sizeBytes": 280364,
+      "sha256": "d07592692d79fe1bfb9ce6fe97da0b908708e361ea3f4996908dc367bbb340eb",
+      "bundled": true,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Dolphin Surf",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "seal6-gt",
+      "name": "BYD Seal 6 GT",
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 59.52,
+        "configuration": "SEAL 06 GT 505 km configuration 59.52 kWh Blade Battery",
+        "sourceUrl": "https://prod.byd.com/cn/ocean-home/models/haibao/26-haibao-06-GT",
+        "verifiedOn": "2026-11-01"
+      },
+      "nominalKwh": 59.52,
+      "hinweis": "Noch nicht freigegeben: Die Modell-Silhouette muss vor der Veröffentlichung fahrzeugspezifisch überarbeitet werden.",
+      "stil": "eigenbau-stilisiert",
+      "top": true,
+      "file": "eigen-seal6-gt.glb",
+      "sizeBytes": 222804,
+      "sha256": "14883981ca78456fe27bd6fbab39d3a32c0bcfb826cff82919c5c1a3202723a7",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Seal 6 GT",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "seal6-dmi-touring",
+      "name": "BYD Seal 6 DM-i Touring",
+      "phev": true,
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 19.0,
+        "configuration": "SEAL 6 DM-i Touring Comfort 19 kWh Blade Battery",
+        "sourceUrl": "https://media.byd.com/byd-launches-seal-6-dm-i-sedan-and-wagon-bringing-the-freedom-of-super-hybrid-technology/?lang=eng",
+        "verifiedOn": "2026-11-01"
+      },
+      "nominalKwh": 19.0,
+      "hinweis": "Noch nicht freigegeben: Die Kombi-Silhouette muss vor der Veröffentlichung fahrzeugspezifisch überarbeitet werden.",
+      "stil": "eigenbau-stilisiert",
+      "varianten": [
+        {
+          "id": "boost",
+          "label": "Boost",
+          "nominalKwh": 10.08,
+          "quelle": "BYD SEAL 6 DM-i Touring specification",
+          "datum": "2026-11-01"
+        },
+        {
+          "id": "comfort",
+          "label": "Comfort / Comfort Lite",
+          "nominalKwh": 19.0,
+          "quelle": "BYD SEAL 6 DM-i Touring specification",
+          "datum": "2026-11-01"
+        }
+      ],
+      "top": true,
+      "file": "eigen-seal6-touring.glb",
+      "sizeBytes": 258900,
+      "sha256": "3de34f05fc12874613b89473ba722bb890f59a202b8fa36a77b3214d2ea4f6e8",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Seal 6 DM-i Touring",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "destroyer",
+      "name": "BYD Destroyer 05",
+      "phev": true,
+      "batteryChemistry": "lfp",
+      "batteryChemistryEvidence": {
+        "authority": "BYD",
+        "technology": "blade",
+        "nominalKwh": 18.3,
+        "configuration": "SEAL 5 DM-i / Destroyer 05 export configuration 18.3 kWh",
+        "sourceUrl": "https://media.byd.com/byd-launches-seal-5-dm-i-offering-long-range-super-dm-hybrid-tech-and-low-running-costs/?lang=eng",
+        "verifiedOn": "2026-08-02"
+      },
+      "nominalKwh": 18.3,
+      "stil": "eigenbau-stilisiert",
+      "varianten": [
+        {
+          "id": "basis",
+          "label": "Basis / King DM-i GS (Brasilien)",
+          "nominalKwh": 18.3,
+          "quelle": "BYD: SEAL 5 DM-i / Destroyer 05 export configuration 18.3 kWh – https://media.byd.com/byd-launches-seal-5-dm-i-offering-long-range-super-dm-hybrid-tech-and-low-running-costs/?lang=eng",
+          "datum": "2026-08-02"
+        },
+        {
+          "id": "king_gl_br",
+          "label": "King DM-i GL (Brasilien)",
+          "nominalKwh": 8.3,
+          "quelle": "BYD (BR), BYD King DM-i: 8,3 kWh, Seite 3 – https://www.byd.com/material/__CN/byd-site/br/fichas-tecnicas-2026/update-02-07-2026/BYD_King_FichaTecnica_2026.pdf",
+          "datum": "2026-12-26"
+        },
+        {
+          "id": "seal5_ar",
+          "label": "Seal 5 DM-i (Argentinien)",
+          "nominalKwh": 7.68,
+          "quelle": "BYD (AR), BYD SEAL 5 DM-i: 7,68 kWh, Seite 2 – https://www.byd.com/material/__CN/byd-site/ar/flyers_argentina/Ficha_Tecnica-SEAL_5_DM-i%20ARG.pdf",
+          "datum": "2026-12-26"
+        }
+      ],
+      "top": true,
+      "file": "eigen-destroyer.glb",
+      "sizeBytes": 294228,
+      "sha256": "355fe8f37243d3660e324e739e1e8e8c22408ca3a64ae8fc45ac0f312afd3707",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Destroyer 05",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "atto2-dmi",
+      "name": "BYD Atto 2 DM-i",
+      "aliases": [
+        "Atto 2 DM-i"
+      ],
+      "phev": true,
+      "varianten": [
+        {
+          "id": "active",
+          "label": "Active / GL (Brasilien)",
+          "nominalKwh": 7.8,
+          "quelle": "BYD (DE), BYD ATTO 2 DM-i: 7,8 kWh, Seite 2 – https://www.byd.com/material/byd-site/de/pdfs/atto-2-dm-i/BYD_Broschure_Atto_2_DMi-v1_2026-b.pdf",
+          "datum": "2026-12-26"
+        },
+        {
+          "id": "boost",
+          "label": "Boost",
+          "nominalKwh": 18.3,
+          "quelle": "BYD (DE), BYD ATTO 2 DM-i: 18,3 kWh, Seite 2 – https://www.byd.com/material/byd-site/de/pdfs/atto-2-dm-i/BYD_Broschure_Atto_2_DMi-v1_2026-b.pdf",
+          "datum": "2026-12-26"
+        },
+        {
+          "id": "gs_br",
+          "label": "GS (Brasilien)",
+          "nominalKwh": 18.03,
+          "quelle": "BYD (BR), Atto 2 DM-i: 18,03 kWh, Seite 3 – https://www.byd.com/material/__CN/byd-site/br/fichas-tecnicas-2026/update-13-07-2026/07-13-2026---ficha-txiunica/BYD_Atto2_V2.pdf",
+          "datum": "2026-12-26"
+        }
+      ],
+      "top": true,
+      "file": "eigen-atto2-dmi.glb",
+      "sizeBytes": 287660,
+      "sha256": "3fb04235d21e41524e44ed1401c5d922cde7830f1bfc217cb07e6bb1cfdce78b",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Atto 2 DM-i",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "seal6-dmi",
+      "name": "BYD Seal 6 DM-i",
+      "aliases": [
+        "Seal 6 DM-i"
+      ],
+      "phev": true,
+      "varianten": [
+        {
+          "id": "boost",
+          "label": "Boost",
+          "nominalKwh": 10.08,
+          "quelle": "BYD (EU (Artikel FR)), SEAL 6 DM-i / TOURING: 10,08 kWh – https://media.byd.com/byd-launches-seal-6-dm-i-sedan-and-wagon-bringing-the-freedom-of-super-hybrid-technology/?lang=eng",
+          "datum": "2026-12-26"
+        },
+        {
+          "id": "comfort",
+          "label": "Comfort / Comfort Lite",
+          "nominalKwh": 19,
+          "quelle": "BYD (EU (Artikel FR)), SEAL 6 DM-i / TOURING: 19 kWh – https://media.byd.com/byd-launches-seal-6-dm-i-sedan-and-wagon-bringing-the-freedom-of-super-hybrid-technology/?lang=eng",
+          "datum": "2026-12-26"
+        }
+      ],
+      "top": true,
+      "file": "eigen-seal6-dmi.glb",
+      "sizeBytes": 252768,
+      "sha256": "43f1e704005abc49eb1392214fe115e1eabacf6e10356f6a302891d93e56183f",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Seal 6 DM-i",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "dolphin-g-dmi",
+      "name": "BYD Dolphin G DM-i",
+      "aliases": [
+        "Dolphin G DM-i",
+        "Dolphin G"
+      ],
+      "phev": true,
+      "varianten": [
+        {
+          "id": "active",
+          "label": "Active",
+          "nominalKwh": 7.4,
+          "quelle": "BYD (DE), BYD Dolphin G DM-i: 7,4 kWh, Seite 7 – https://www.byd.com/material/byd-site/de/preview/Dolphin_G_DM-i_Brochure_DE.pdf",
+          "datum": "2026-12-26"
+        },
+        {
+          "id": "boost",
+          "label": "Boost / Comfort / Sport",
+          "nominalKwh": 18.3,
+          "quelle": "BYD (DE), BYD Dolphin G DM-i: 18,3 kWh, Seite 7 – https://www.byd.com/material/byd-site/de/preview/Dolphin_G_DM-i_Brochure_DE.pdf",
+          "datum": "2026-12-26"
+        }
+      ],
+      "top": true,
+      "file": "eigen-dolphin-g.glb",
+      "sizeBytes": 219680,
+      "sha256": "70c528f9d72becc0eb5fbe4155a634f508ccf0251c3bdf91eccd9ae20903d1e6",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Dolphin G DM-i",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "sealion5-dmi",
+      "name": "BYD Sealion 5 DM-i",
+      "aliases": [
+        "Sealion 5 DM-i",
+        "Sealion 5"
+      ],
+      "phev": true,
+      "varianten": [
+        {
+          "id": "comfort",
+          "label": "Comfort",
+          "nominalKwh": 12.96,
+          "quelle": "BYD (EU (Artikel FR)), SEALION 5 DM-i: 12,96 kWh – https://media.byd.com/byd-launches-sealion-5-dm-i-the-family-suv-with-super-hybrid-real-world-flexibility/?lang=eng",
+          "datum": "2026-12-26"
+        },
+        {
+          "id": "design",
+          "label": "Design",
+          "nominalKwh": 18.3,
+          "quelle": "BYD (PL), BYD SEALION 5 DM-i: 18,3 kWh, Seite 7 – https://www.byd.com/material/__EU/byd-site/pl/news-details/broszury_06_2026/01_07/SEALION%205_1906_2026_BPS_PL_V4%20web.pdf",
+          "datum": "2026-12-26"
+        }
+      ],
+      "top": true,
+      "file": "eigen-song-pro.glb",
+      "sizeBytes": 351620,
+      "sha256": "402268aecbb5c81a87fdbe0e851c5ef0d9a643f840ac695255bce28cd4cadfe1",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Sealion 5 DM-i",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "atto8-ev",
+      "name": "BYD Atto 8 EV",
+      "aliases": [
+        "Atto 8 EV"
+      ],
+      "nominalKwh": 115,
+      "top": true,
+      "file": "eigen-atto8.glb",
+      "sizeBytes": 218096,
+      "sha256": "2401586454bd00fd41000f14c19eda4cc0f79c6edb2bdd6ab529baa76846186d",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Atto 8 EV",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "atto8-dmp",
+      "name": "BYD Atto 8 DM-p",
+      "aliases": [
+        "Atto 8 DM-p"
+      ],
+      "phev": true,
+      "nominalKwh": 35.6,
+      "top": true,
+      "file": "eigen-atto8.glb",
+      "sizeBytes": 218096,
+      "sha256": "2401586454bd00fd41000f14c19eda4cc0f79c6edb2bdd6ab529baa76846186d",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Atto 8 DM-p",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "song-pro-dmi",
+      "name": "BYD Song Pro DM-i",
+      "aliases": [
+        "Song Pro DM-i",
+        "Song Pro",
+        "BYD Song Pro"
+      ],
+      "phev": true,
+      "varianten": [
+        {
+          "id": "gl_br",
+          "label": "GL (Brasilien)",
+          "nominalKwh": 13.1,
+          "quelle": "BYD (BR), Novo Song Pro (DM-i Flex): 13,1 kWh, Seite 3 – https://www.byd.com/material/__CN/byd-site/br/product/songpro-flex/BYD_SongProFlex_Rev3_05_08_2026.pdf",
+          "datum": "2026-12-26"
+        },
+        {
+          "id": "gs_br",
+          "label": "GS (Brasilien) / GS (Chile)",
+          "nominalKwh": 18.3,
+          "quelle": "BYD (BR), Novo Song Pro (DM-i Flex): 18,3 kWh, Seite 3 – https://www.byd.com/material/__CN/byd-site/br/product/songpro-flex/BYD_SongProFlex_Rev3_05_08_2026.pdf",
+          "datum": "2026-12-26"
+        },
+        {
+          "id": "gl_cl",
+          "label": "GL (Chile)",
+          "nominalKwh": 12.9,
+          "quelle": "BYD (CL), BYD Song Pro: 12,9 kWh, Seite 2 – https://www.byd.com/material/byd-site/cl/product-detail/BYD-SONG-PRO-CHILE.pdf",
+          "datum": "2026-12-26"
+        }
+      ],
+      "top": true,
+      "file": "eigen-song-pro.glb",
+      "sizeBytes": 351620,
+      "sha256": "402268aecbb5c81a87fdbe0e851c5ef0d9a643f840ac695255bce28cd4cadfe1",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Song Pro DM-i",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "m9",
+      "name": "BYD M9",
+      "aliases": [
+        "M9 DM-i"
+      ],
+      "phev": true,
+      "nominalKwh": 20.39,
+      "top": true,
+      "file": "eigen-m9.glb",
+      "sizeBytes": 252500,
+      "sha256": "25016dda9eebe16227c6b7801edb6b2c10e3ac20d38faf7c3b068bef5f993fc5",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD M9",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "ti7",
+      "name": "BYD Ti7",
+      "aliases": [
+        "BYD Ti 7",
+        "Ti 7"
+      ],
+      "phev": true,
+      "nominalKwh": 26.6,
+      "top": true,
+      "file": "eigen-ti7.glb",
+      "sizeBytes": 254124,
+      "sha256": "015907e7974ff0eb8f95a7245c25abe8438a0e46bf56d1d170ba1f955ee66f06",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "BYD Ti7",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "denza-z9gt-ev",
+      "name": "Denza Z9GT EV",
+      "top": true,
+      "file": "eigen-denza-z9gt.glb",
+      "sizeBytes": 258520,
+      "sha256": "64c93014236655c3eb13e52cc7a5b7dbc749d9ced16be1527ee52c84f4377774",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "Denza Z9GT EV",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "denza-z9gt-dm",
+      "name": "Denza Z9GT DM",
+      "aliases": [
+        "Denza Z9GT DM-i"
+      ],
+      "phev": true,
+      "nominalKwh": 63.82,
+      "top": true,
+      "file": "eigen-denza-z9gt.glb",
+      "sizeBytes": 258520,
+      "sha256": "64c93014236655c3eb13e52cc7a5b7dbc749d9ced16be1527ee52c84f4377774",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "Denza Z9GT DM",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "denza-d9-dmi",
+      "name": "Denza D9 DM-i",
+      "aliases": [
+        "Denza D9"
+      ],
+      "phev": true,
+      "nominalKwh": 58.5,
+      "top": true,
+      "file": "eigen-denza-d9.glb",
+      "sizeBytes": 262460,
+      "sha256": "aa6ee0e563783adeac726a644ad6c637e51452ce817d9bc46548cbe4f7a72c17",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "Denza D9 DM-i",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "denza-b5",
+      "name": "Denza B5",
+      "phev": true,
+      "nominalKwh": 31.8,
+      "top": true,
+      "file": "eigen-denza-b5.glb",
+      "sizeBytes": 313860,
+      "sha256": "c74661399aea3243f63f0b22467390678de7a0b3699d8fe067760cd6e5e1e661",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "Denza B5",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "denza-b8",
+      "name": "Denza B8",
+      "phev": true,
+      "nominalKwh": 36.8,
+      "top": true,
+      "file": "eigen-denza-b8.glb",
+      "sizeBytes": 256772,
+      "sha256": "ff0537588fa4d1618230b54ba85072b092e99d6a29608d6db4aa58271a20fab4",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "Denza B8",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    },
+    {
+      "id": "denza-bao3",
+      "name": "Denza Bao 3",
+      "aliases": [
+        "Bao 3"
+      ],
+      "nominalKwh": 86.3,
+      "top": true,
+      "file": "eigen-denza-bao3.glb",
+      "sizeBytes": 234860,
+      "sha256": "dbd0b1fe561e12740e418d363858f1728933dbc8b58651361210bb819eca7b59",
+      "bundled": false,
+      "verfuegbar": true,
+      "paintMeshHint": "bodypaint",
+      "license": "eigenes Modell",
+      "licenseUrl": null,
+      "author": "Panoptes (Eigenbau)",
+      "source": "Eigenbau, an Fotos vermessen",
+      "title": "Denza Bao 3",
+      "attribution": "Eigenes 3D-Modell für Panoptes, an Fotos von Wikimedia Commons vermessen. Fotos nicht enthalten. Marken gehören ihren Inhabern."
+    }
+  ],
+  "hinweis": "Gemeinsames Modell-Manifest für Panoptes und EV-Cockpit (byd.serveone.at/tiles/models/). Lizenzen je Modell in license/author/source; Namensnennung in der App unter „Über / Lizenzen“.",
+  "paintsHinweis": "paints je Modell: offizielle Lacknamen laut byd.com/de (Modellseite bzw. offizielle Broschüre; Stand paintsStand, Quelle paintsQuelle). hex ist eine Näherung („Farbton ähnlich“), null = nicht verlässlich bestimmbar. Modelle ohne bzw. nur teilweise belegte Liste haben kein paints; dort gelten paintPresets nur als Beispiel. Abgleich mit LACKE_BYD.json (Koordination).",
+  "waehlbarHinweis": "waehlbar true bei verfuegbar false: Modell lässt sich auswählen, hat aber noch kein freigegebenes 3D-Modell; gezeigt wird das Foto oder die neutrale Silhouette, nie ein fremdes Auto. Werte aus gemeinsam/fahrzeuge.json."
+}

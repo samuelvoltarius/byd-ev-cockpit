@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import socket
 import tempfile
 import threading
 import unittest
@@ -143,7 +144,7 @@ class TestServer(unittest.TestCase):
             return self.dateien[n]
         self.cfg, self.state = dict(ev._CFG), dict(ev._STATE)
         for p in (mock.patch.object(ev, "MODELL_DIR", Path(self.dir)), mock.patch.object(ev._MANIFEST, "m", m3.Manifest(hole=hole)),
-                  mock.patch.object(m3.datei, "__defaults__", (hole,))):
+                  mock.patch.object(m3.datei, "__defaults__", (hole,)), mock.patch.dict(m3._PAKET, d={"models": []})):   # hier: nichts im Paket
             p.start()
             self.addCleanup(p.stop)
         ev._CFG.update(modell3d=True, variante="seal/design-rwd")
@@ -186,6 +187,103 @@ class TestServer(unittest.TestCase):
         self.assertEqual(self.hole("/modell3d/datei"), GLB)
         self.assertEqual(os.listdir(self.dir), ["seagull.glb"])
         self.assertTrue(self.info()["verfuegbar"])
+
+
+class TestPaket(TestServer):
+    """Mitgelieferte Modelle: ohne Netz und ohne Zustimmung."""
+
+    def setUp(self):
+        super().setUp()
+        self.anfragen = []
+
+        def netz(url, timeout=30):
+            self.anfragen.append(url)
+            raise OSError("kein Netz")
+        echt = socket.socket.connect
+
+        def verbinden(s, ziel):
+            if ziel[0] != "127.0.0.1":
+                self.anfragen.append(ziel)
+                raise OSError("kein Netz")
+            return echt(s, ziel)
+        for p in (mock.patch.dict(m3._PAKET, d=None), mock.patch.object(ev._MANIFEST, "m", m3.Manifest(hole=netz)),
+                  mock.patch.object(m3.datei, "__defaults__", (netz,)), mock.patch.object(socket.socket, "connect", verbinden)):
+            p.start()
+            self.addCleanup(p.stop)
+        ev._CFG.pop("modell3d", None)
+
+    def soll(self, mid):
+        m = m3.eintrag(m3.paket(), mid)
+        return Path(m3.PAKET_ORDNER, m["file"]).read_bytes()
+
+    def test_eigenes_modell(self):
+        """Startseite ohne Netz und ohne Erlaubnis: eigenes Auto da, keine Anfrage nach aussen."""
+        ev._CFG.update(vin="lokal-demo", configured=True)
+        self.assertTrue(b"async function evcAuto3d(" in self.hole("/"))
+        self.assertIs(json.loads(self.hole("/data")).get("byd_bild"), False)
+        i = self.info()
+        self.assertEqual((i["verfuegbar"], i["id"], i["license"]), (True, "seal", "eigenes Modell"))
+        self.assertEqual(self.hole("/modell3d/datei"), self.soll("seal"))
+        self.assertEqual(self.anfragen, [])
+
+    def test_alle_autos_im_paket_ohne_netz(self):
+        for zustimmung in (None, False, True):                           # auch mit Haken: Bekanntes nie vom Server
+            ev._CFG["modell3d"] = zustimmung
+            for m in m3.paket()["models"]:
+                ev._STATE["pan_modell_id"] = m["id"]
+                self.assertEqual(self.info()["id"], m["id"])
+                self.assertEqual(self.hole("/modell3d/datei"), self.soll(m["id"]))
+        self.assertEqual(len(m3.paket()["models"]), 31)
+        self.assertEqual(self.anfragen, [])
+
+    def test_auto_geht_vor_wahl(self):
+        ev._STATE["pan_modell"] = "BYD Sealion 5 DM-i"
+        self.assertEqual(self.info()["id"], "sealion5-dmi")
+        self.assertEqual(self.anfragen, [])
+
+    def test_servertausch_waehrend_das_cockpit_laeuft(self):
+        """Alte Dateien im Zwischenspeicher verdraengen das Paketmodell nicht und werden geloescht."""
+        for n in ("seagull.glb", "eigen-seal.glb", "seal.glb"):
+            Path(self.dir, n).write_bytes(GLB_ALT)
+        for variante, mid in (("seagull/active", "seagull"), ("seal/design-rwd", "seal")):
+            ev._CFG["variante"] = variante
+            self.assertEqual(self.hole("/modell3d/datei"), self.soll(mid))
+        self.assertEqual(os.listdir(self.dir), [])
+
+    def test_neueres_auto_nur_mit_zustimmung_vom_server(self):
+        neu = {"version": 30, "models": [eigen("neu9", "BYD Neu 9", "eigen-neu9.glb"), eigen("seal", "BYD Seal", "eigen-seal.glb")]}
+
+        def netz(url, timeout=30):
+            self.anfragen.append(url)
+            return json.dumps(neu).encode() if url.endswith("manifest.json") else GLB
+        with mock.patch.object(ev._MANIFEST, "m", m3.Manifest(hole=netz)), mock.patch.object(m3.datei, "__defaults__", (netz,)):
+            ev._STATE["pan_modell_id"] = "neu9"
+            self.assertEqual(self.info(), {"verfuegbar": False, "still": True})
+            with self.assertRaises(urllib.error.HTTPError):
+                self.hole("/modell3d/datei")
+            self.assertEqual(self.anfragen, [])
+            ev._CFG["modell3d"] = True
+            for wer in ({"pan_modell_id": "neu9"}, {"pan_modell_id": "", "pan_modell": "BYD Neu 9"}):      # Kennung oder nur Name
+                ev._STATE.update(wer)
+                self.assertEqual(self.info()["id"], "neu9")
+                self.assertEqual(self.hole("/modell3d/datei"), GLB)
+            self.assertEqual(self.anfragen, [m3.MANIFEST_URL, m3.BASIS_URL + "eigen-neu9.glb"])
+
+    def test_server_weg_bei_neuerem_auto(self):
+        ev._CFG["modell3d"] = True
+        ev._STATE["pan_modell_id"] = "neu9"
+        self.assertIn("nicht erreichbar", self.info()["grund"])
+
+    def test_beschaedigtes_paketmodell_wird_nicht_gezeigt(self):
+        m = dict(m3.eintrag(m3.paket(), "seal"), sha256="0" * 64)
+        with self.assertRaises(ValueError):
+            m3.paket_datei(m)
+
+    def test_texte_ehrlich(self):
+        self.assertIn("ohne Internet angezeigt, auch ohne diesen Haken", ev.WIZARD)
+        self.assertNotIn("Lädt einmal das 3D-Modell deines Autos", ev.WIZARD)
+        for t in ("🚗 Neuere 3D-Modelle laden", "Modelle neuerer Autos vom Community-Server laden"):
+            self.assertIn(t, ev._I18N)
 
 
 class TestLizenztexte(unittest.TestCase):

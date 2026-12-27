@@ -1,10 +1,12 @@
-"""3D-Automodelle wie in Panoptes (gemeinsames Manifest auf byd.serveone.at/tiles/models/).
+"""3D-Automodelle wie in Panoptes (gemeinsames Manifest).
 
+- Bekannte Autos liegen im Paket (static/modelle/: manifest.json und .glb). Dafuer gibt es keinen Netzabruf und keine Zustimmung.
+- Nur neuere Modelle, die noch nicht im Paket sind, kommen mit Zustimmung von byd.serveone.at/tiles/models/.
 - Welches Modell: Modell-Kennung aus Panoptes, sonst der Modellname (nur genaue Namen, nie Teiltreffer: ein Sealion 5
   ist kein Sealion 7). Kennt das Manifest das Auto nicht, bleibt es bei Foto/Silhouette - nie ein fremdes Auto.
 - Gezeigt werden nur unsere eigenen Modelle (license "eigenes Modell", ab Manifest 21). Aeltere Eintraege anderer
   Urheber werden nicht geladen; darum braucht die Oberflaeche auch keine fremde Namensnennung.
-- Das Modell wird EINMAL vom Community-Server geladen, gegen die sha256 aus dem Manifest geprueft und lokal abgelegt.
+- Ein Server-Modell wird EINMAL geladen, gegen die sha256 aus dem Manifest geprueft und lokal abgelegt.
   Passt eine abgelegte Datei nicht mehr zum Manifest, wird sie neu geladen bzw. geloescht (alte Modelle).
 """
 import hashlib
@@ -18,6 +20,31 @@ MANIFEST_URL = "https://byd.serveone.at/tiles/models/manifest.json"
 BASIS_URL = "https://byd.serveone.at/tiles/models/"
 MAX_BYTES = 8 * 1024 * 1024
 EIGEN = "eigenes Modell"            # Wert von "license" im Manifest ab Version 21
+
+
+PAKET_ORDNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "modelle")
+_PAKET = {"d": None}
+
+
+def paket():
+    """Manifest der mitgelieferten Modelle (einmal gelesen). Fehlt es, ist einfach kein Modell im Paket."""
+    if _PAKET["d"] is None:
+        try:
+            with open(os.path.join(PAKET_ORDNER, "manifest.json"), encoding="utf-8") as f:
+                _PAKET["d"] = json.load(f)
+        except (OSError, ValueError) as e:
+            print("3D-Modell: Modelle im Paket nicht lesbar:", type(e).__name__, e)
+            _PAKET["d"] = {"models": []}
+    return _PAKET["d"]
+
+
+def paket_datei(m):
+    """Bytes eines mitgelieferten Modells, geprueft wie ein geladenes."""
+    with open(os.path.join(PAKET_ORDNER, m["file"]), "rb") as f:
+        daten = f.read()
+    if hashlib.sha256(daten).hexdigest() != m["sha256"]:
+        raise ValueError("Modell im Paket ist beschädigt (sha256)")
+    return daten
 
 
 def _schluessel(text):

@@ -39,9 +39,12 @@ Im Ordner static/
   Schriften Sora, Manrope       SIL Open Font License 1.1  static/fonts/OFL-*.txt
   Logo der E-Control            Marke der E-Control, gezeigt nach deren Nutzungsbedingungen bei Daten der E-Control; keine freie Lizenz
 
+Eigene Teile im Paket
+  3D-Automodelle                eigene Modelle von Panoptes (eigenes Modell), an Fotos von Wikimedia Commons vermessen.
+                                Die Fotos sind nicht enthalten. Marken gehören ihren Inhabern.  static/modelle/
+
 Nicht im Paket, sondern erst mit deinem Häkchen geladen
-  3D-Automodelle                eigene Modelle von Panoptes, an Fotos von Wikimedia Commons vermessen. Die Fotos sind nicht enthalten.
-                                Marken gehören ihren Inhabern.
+  Neuere 3D-Automodelle         eigene Modelle von Panoptes, wie oben
   Karten                        © OpenStreetMap-Mitwirkende (ODbL); Community-Karte dazu Protomaps, Höhen von Mapterhorn
   Ladesäulen, Strompreise       Quelle und Lizenz stehen im Cockpit bei den Daten
 
