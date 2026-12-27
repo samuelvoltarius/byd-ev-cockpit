@@ -388,7 +388,7 @@ T = {
         "links": [("/ev/", "🧭 Routenplaner"), ("/ev-cockpit/", "🖥️ EV-Cockpit"), ("/app/", "📱 Handy-App (BETA)"), ("/app/#iphone", "🍏 iPhone: Web-App (BETA)"), ("/", "🗺️ Community-Karte")],
         "footer": "Privates Freizeitprojekt, ohne Gewähr, nicht mit BYD verbunden. Nutzung auf eigenes Risiko.",
         "f_hinweise": "Hinweise", "f_impressum": "Impressum", "f_datenschutz": "Datenschutz",
-        "lizenz": "Kartendaten © OpenStreetMap-Mitwirkende (ODbL). 3D-Automodelle teils von Nazh (CC BY 4.0), teils selbst erstellt (CC0).",
+        "lizenz": "Kartendaten © OpenStreetMap-Mitwirkende (ODbL). 3D-Automodelle: eigene Modelle von Panoptes, an Fotos von Wikimedia Commons vermessen",
         # Hinweis-Seite (DISCLAIMER.md Fassung 1, Grundtext)
         "hw_title": "Wichtige Hinweise – Panoptes, EV-Cockpit, Routenplaner",
         "hw_h1": "Wichtige Hinweise",
@@ -762,7 +762,7 @@ T = {
         "links": [("/ev/", "🧭 Route planner"), ("/ev-cockpit/", "🖥️ EV Cockpit"), ("/app/en/", "📱 Phone app (BETA)"), ("/app/en/#iphone", "🍏 iPhone: web app (BETA)"), ("/", "🗺️ Community map")],
         "footer": "Private hobby project, no warranty, not affiliated with BYD. Use at your own risk.",
         "f_hinweise": "Notes", "f_impressum": "Imprint (German)", "f_datenschutz": "Privacy (German)",
-        "lizenz": "Map data © OpenStreetMap contributors (ODbL). 3D car models partly by Nazh (CC BY 4.0), partly own work (CC0).",
+        "lizenz": "Map data © OpenStreetMap contributors (ODbL). 3D car models: our own Panoptes models, measured from photos on Wikimedia Commons",
         "hw_title": "Important notes – Panoptes, EV Cockpit, route planner",
         "hw_h1": "Important notes",
         "hw_stand": "Applies to Panoptes, the EV Cockpit and the route planner. As of 21 Oct 2026.",
@@ -1167,6 +1167,11 @@ def kopf(t, titel, desc, alt_de, alt_en, kanon, aktiv_pfad, andere_url, zaehler=
        html.escape(titel), html.escape(desc), CSS_V, CSS, UMAMI if zaehler else "", m["start"], m["menue"], "\n".join(links))
 
 
+# Herkunft der 3D-Autos (eigene Modelle seit 0.1.43.60); die Datei liegt neben den Modellen auf dem Server
+LIZENZ_LINK = {"de": ' (<a href="/tiles/models/MODELLE_LIZENZEN.md">Lizenzen</a>)',
+               "en": ' (<a href="/tiles/models/MODELLE_LIZENZEN.md">licences, in German</a>)'}
+
+
 def fuss(t, andere_url):
     m = MENUE[t["lang"]]
     links = '<a href="%shinweise.html">%s</a>' % ("/panoptes/" if t["lang"] == "de" else "/panoptes/en/", t["f_hinweise"])
@@ -1183,7 +1188,7 @@ def fuss(t, andere_url):
 <script src="/assets/byd-seite.js?v=%s" defer></script>
 </body>
 </html>
-""" % (links, html.escape(t["footer"]), html.escape(t["lizenz"]), JS_V)
+""" % (links, html.escape(t["footer"]), html.escape(t["lizenz"]) + LIZENZ_LINK[t["lang"]] + ".", JS_V)
 
 
 BASIS = "https://byd.serveone.at/panoptes/"
@@ -1272,7 +1277,7 @@ KOPF2 = {
               (KB + "h051-verbinden-app-dunkel.webp", "2. Mit diesem Handy verbinden", "Fertig: Panoptes und Launcher 0.1.43.9 sind im Auto, darunter Mit diesem Handy verbinden und der Knopf Verbinden"),
               (KB + "h051-verbunden-app-dunkel.webp", "3. Verbunden", "Mein Auto: Verbunden direkt, Dolphin Surf als 3D-Bild, Knöpfe Vorheizen und Zusperren. Im Emulator, darum noch ohne Akkuwert")]),
         ],
-        "bildquelle": 'Alle Bilder: echte Bildschirmfotos aus dem Emulator, teils mit Musterdaten. Autobild: Dolphin Surf nach einem Modell von Nazh Design, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="noopener">CC BY 4.0</a>, verändert.',
+        "bildquelle": 'Alle Bilder: echte Bildschirmfotos aus dem Emulator, teils mit Musterdaten. Automodell: eigenes Modell von Panoptes, an Fotos von Wikimedia Commons vermessen (<a href="/tiles/models/MODELLE_LIZENZEN.md">Lizenzen</a>).',
         "netz_h": "Probieren ohne Risiko.",
         "netz": "Gefällt dir der Launcher nicht, tippst du auf „Alles zurück auf BYD“. Dann ist der BYD-Startbildschirm wieder da. Und jede Verbindung von Panoptes nach außen schaltest du selbst ein und jederzeit wieder aus.",
         "start_h": "In 3 Schritten im Auto.",
@@ -1329,7 +1334,7 @@ KOPF2 = {
               (KB + "h051-verbinden-app-dunkel.webp", "2. Connect this phone", "Done: Panoptes and launcher 0.1.43.9 are in the car, below Connect this phone and the button Connect (shown in German)"),
               (KB + "h051-verbunden-app-dunkel.webp", "3. Connected", "My car: connected directly, Dolphin Surf as a 3D picture, buttons Pre-heat and Lock. In the emulator, so no battery value yet (shown in German)")]),
         ],
-        "bildquelle": 'All pictures: real screenshots from the emulator, partly with sample data. Car image: Dolphin Surf based on a model by Nazh Design, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, modified.',
+        "bildquelle": 'All pictures: real screenshots from the emulator, partly with sample data. Car model: our own Panoptes model, measured from photos on Wikimedia Commons (<a href="/tiles/models/MODELLE_LIZENZEN.md">licences, in German</a>).',
         "netz_h": "Try it without risk.",
         "netz": "If you do not like the launcher, tap “Everything back to BYD”. The BYD home screen is back. And you switch every outside connection of Panoptes on yourself and off again at any time.",
         "start_h": "In your car in 3 steps.",
@@ -1992,11 +1997,11 @@ WUNSCH = {
         "h": "Wunschliste Launcher",
         "lead": "Was sich die Community für den Panoptes Launcher wünscht und wie es darum steht. Ehrlich und ohne Datum: Ein Wunsch auf dieser Liste ist kein Versprechen.",
         "auf": "Alle Wünsche und ihr Stand",
-        "status": {"neu": "Neu in 0.1.43.29 (am Auto noch nicht ausprobiert)", "arbeit": "In Arbeit", "geplant": "Geplant", "pruefen": "Wird geprüft", "offen": "Offen",
+        "status": {"fertig": "Neu in 0.1.43.60", "neu": "Neu in 0.1.43.29 (am Auto noch nicht ausprobiert)", "arbeit": "In Arbeit", "geplant": "Geplant", "pruefen": "Wird geprüft", "offen": "Offen",
                    "nein": "Geht nicht", "bewusst": "Bewusst nicht"},
         "liste": [
             ("neu", "Fenster auf und zu im Launcher", "Mit dem Knopf „Alle“ bei den Fenstern gehen alle Seitenfenster auf, zu oder einen Spalt auf zum Lüften, nur im Stand und nach einer Rückfrage."),
-            ("offen", "3D-Modell auch für weitere Modelle", "Heute zeigt der Launcher für einige Modelle ein 3D-Modell, für die anderen ein Foto. Gewünscht ist ein 3D-Modell auch für diese Modelle."),
+            ("fertig", "3D-Modell auch für weitere Modelle", "Ab 0.1.43.60 zeigt der Launcher alle 31 Autos von BYD und Denza mit einem eigenen 3D-Modell, nicht mehr als Foto."),
             ("offen", "3D-Modell mit Live-Zustand", "Das 3D-Modell zeigt live, was am Auto los ist: Türen, Fenster, Licht und Laden."),
         ],
         "einreichen": "<b>Dein Wunsch fehlt?</b> Schreib ihn in die <a href=\"/#wunsch\">Wunsch-Box</a>, ganz ohne Name und E-Mail, oder in die <a href=\"%s\" target=\"_blank\" rel=\"noopener\">WhatsApp-Gruppe</a>. Wir lesen jeden Wunsch und tragen ihn hier ein, wenn wir wissen, wie es darum steht.",
@@ -2005,11 +2010,11 @@ WUNSCH = {
         "h": "Launcher wish list",
         "lead": "What the community wishes for in the Panoptes launcher and where it stands. Honest and without dates: a wish on this list is not a promise.",
         "auf": "All wishes and their status",
-        "status": {"neu": "New in 0.1.43.29 (not yet tried in a car)", "arbeit": "In progress", "geplant": "Planned", "pruefen": "Being checked", "offen": "Open",
+        "status": {"fertig": "New in 0.1.43.60", "neu": "New in 0.1.43.29 (not yet tried in a car)", "arbeit": "In progress", "geplant": "Planned", "pruefen": "Being checked", "offen": "Open",
                    "nein": "Not possible", "bewusst": "Deliberately not"},
         "liste": [
             ("neu", "Open and close windows in the launcher", "With the “All” button for the windows, all side windows open, close or open a small gap to vent, only while parked and after a confirmation."),
-            ("offen", "3D model for more models", "Today the launcher shows a 3D model for some models and a photo for the others. The wish is a 3D model for those models too."),
+            ("fertig", "3D model for more models", "From 0.1.43.60 the launcher shows all 31 cars by BYD and Denza with our own 3D model, no longer as a photo."),
             ("offen", "3D model with live status", "The 3D model shows live what is going on with the car: doors, windows, lights and charging."),
         ],
         "einreichen": "<b>Your wish is missing?</b> Write it in the <a href=\"/#wunsch\">wish box</a>, without name or e-mail, or in the <a href=\"%s\" target=\"_blank\" rel=\"noopener\">WhatsApp group</a>. We read every wish and add it here once we know where it stands.",
@@ -2018,7 +2023,7 @@ WUNSCH = {
 WUNSCH_CSS = ('<style>.wl{display:grid;gap:10px;margin:14px 0}.wl .wk{border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;padding:12px 14px}'
               '.wl .wk h3{margin:0 0 4px;font-size:1.02rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}'
               '.wl .wk p{margin:0}.wl .st{font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid currentColor;opacity:.9}'
-              '.wl .st-neu{color:#c6f24e}.wl .st-arbeit{color:#c6f24e}.wl .st-geplant{color:#7cc4ff}.wl .st-pruefen{color:#ffd166}.wl .st-offen{color:#b9c1cf}'
+              '.wl .st-neu,.wl .st-fertig{color:#c6f24e}.wl .st-arbeit{color:#c6f24e}.wl .st-geplant{color:#7cc4ff}.wl .st-pruefen{color:#ffd166}.wl .st-offen{color:#b9c1cf}'
               '.wl .st-nein{color:#ff8a8a}.wl .st-bewusst{color:#ff8a8a}</style>')
 
 
@@ -2438,7 +2443,7 @@ LNC = {
             ("Einfacher Start", "Ab 0.1.43.2: keine Layout-Frage mehr beim ersten Start. Einmal kommt das Angebot „Als Startbildschirm einrichten?“, nur im Stand und mit „Später“. In den Einstellungen stehen oben fünf Zeilen, der Rest unter „Mehr“. Neue Kacheln wählst du zuerst aus einer Grundauswahl, der Rest steht unter „Weitere Kacheln …“."),
             ("Dock und Leiste", "Ab 0.1.43.3: Unter jedem Dock-Symbol steht sein Name, die Symbole haben einen einheitlichen Stil. In der festen Leiste neben dem Klima gibt es Sitzheizung (Fahrer) und Umluft, wenn das Auto die Werte liefert und Platz ist."),
             ("Assistent", "Ab 0.1.43.3, wenn die Sprachbefehle eingeschaltet sind: ein Assistent-Knopf und die Seite „Was kann ich sagen?“. Dort kannst du einen Satz auch antippen."),
-            ("Neues Design und Fahrzeugbild", "Ab 0.1.43.4: ruhige Plaketten für Schloss, Fenster und Laden. Das Auto ist für fünf Modelle ein 3D-Bild, für sieben weitere ein frei lizenziertes Foto; die Namensnennung steht unter dem Bild. Ein Fenster antippen öffnet die Rückfrage, nur im Stand. Türen, Kofferraum und Haube zeigen nur ihren Zustand. Warnplaketten für Gurt, Kofferraum, Haube und Reifendruck."),
+            ("Neues Design und Fahrzeugbild", "Ab 0.1.43.4: ruhige Plaketten für Schloss, Fenster und Laden. Ab 0.1.43.60 sind alle 31 Autos eigene 3D-Modelle. Ein Fenster antippen öffnet die Rückfrage, nur im Stand. Türen, Kofferraum und Haube zeigen nur ihren Zustand. Warnplaketten für Gurt, Kofferraum, Haube und Reifendruck."),
             ("Kamera und Aufnahmen", "Ab 0.1.43.4: eine Kamera-Kachel mit Vorwahl der Kamera und die Liste „Aufnahmen“. Eine Aufnahme lädst du per QR aufs Handy, eine Datei vom Handy schickst du per QR ins Auto. Beides nur im selben WLAN."),
             ("Ohne Panoptes", "Ab 0.1.43.4 startet der Launcher auch allein. Kacheln, die Panoptes brauchen, zeigen einen ruhigen Hinweis. Updates kommen dann aus dem Panoptes-Release, du bestätigst jedes im Android-Installer. Dafür fragt er nach „Unbekannte Apps installieren“, nach dem Standort nur, wenn du es erlaubst."),
             ("Mehr Sprachen", "Ab 0.1.43.4 auch auf Spanisch, Portugiesisch und Türkisch."),
@@ -2447,10 +2452,10 @@ LNC = {
         ],
         "bilder": [("launcher434", "display", "Panoptes Launcher 0.1.43.4 im Stand: Dolphin Surf als 3D-Bild, Plakette Verriegelt, Fenster-Knöpfe, unten die Leiste"),
                    ("launcher434-plaketten", "display", "Panoptes Launcher 0.1.43.4 in Fahrt: Plaketten Fahrer nicht angeschnallt, Kofferraum offen, Reifendruck prüfen")],
-        "bilder_cap": "Der Launcher 0.1.43.4 im Emulator, Vorlage „Fahrzeug“: links im Stand, rechts in Fahrt mit Warnplaketten. Kein echtes Auto. 3D-Modell: Nazh Design, CC BY 4.0, verändert.",
+        "bilder_cap": "Der Launcher 0.1.43.4 im Emulator, Vorlage „Fahrzeug“: links im Stand, rechts in Fahrt mit Warnplaketten. Kein echtes Auto. 3D-Modell: eigenes Modell von Panoptes, an Fotos von Wikimedia Commons vermessen (<a href=\"/tiles/models/MODELLE_LIZENZEN.md\">Lizenzen</a>).",
         "mehr": [([[("launcher40", "display", "Panoptes Launcher 0.1.40 mit Musterdaten: Status mit Fahrzeug, 86 Prozent, Reifendruck, Musik, Reiter Status, Karte, Steuerung, Apps, Einstellungen, unten die Leiste mit Haus-Knopf und Klima 21 Grad"),
                    ("launcher40-3d", "display", "Panoptes Launcher 0.1.40 mit 3D-Fahrzeug, ohne Fahrzeugdaten")]],
-                  "Der frühere Launcher 0.1.40 im Emulator: links mit Musterdaten, rechts mit 3D-Fahrzeug ohne Fahrzeugdaten. Kein echtes Auto. 3D-Modell: Nazh Design, CC BY 4.0."),
+                  "Der frühere Launcher 0.1.40 im Emulator: links mit Musterdaten, rechts mit 3D-Fahrzeug ohne Fahrzeugdaten. Kein echtes Auto. 3D-Modell: eigenes Modell von Panoptes, an Fotos von Wikimedia Commons vermessen (<a href=\"/tiles/models/MODELLE_LIZENZEN.md\">Lizenzen</a>)."),
                  ([[("design40-dunkel", "display", "Design Dunkel"), ("design40-hell", "display", "Design Hell")],
                    [("design40-kontrast", "display", "Design Kontrast, schwarz mit gelben Akzenten"), ("design40-nacht", "display", "Design Nacht, dunkel mit orangen Akzenten")]],
                   "Die vier Designs ab 0.1.40: Dunkel, Hell, Kontrast und Nacht (Emulator, ohne Fahrzeugdaten)."),
@@ -2523,7 +2528,7 @@ LNC = {
             ("Simpler start", "From 0.1.43.2: no layout question on first start any more. You are offered \u201cSet up as home screen?\u201d once, only when parked and with \u201cLater\u201d. Settings show five rows at the top, the rest under \u201cMore\u201d. New tiles come from a basic selection first, the rest is under \u201cMore tiles …\u201d."),
             ("Dock and bar", "From 0.1.43.3: every dock icon has its name underneath, the icons share one style. The fixed bar next to the climate control has seat heating (driver) and recirculation, if the car provides the values and there is room."),
             ("Assistant", "From 0.1.43.3, if voice commands are switched on: an assistant button and the page \u201cWhat can I say?\u201d. You can also tap a sentence there."),
-            ("New design and vehicle picture", "From 0.1.43.4: calm badges for lock, windows and charging. The car is a 3D picture for five models and a freely licensed photo for seven more; the credit is shown under the picture. Tapping a window opens the confirmation, only when parked. Doors, boot and bonnet only show their state. Warning badges for seat belt, boot, bonnet and tyre pressure."),
+            ("New design and vehicle picture", "From 0.1.43.4: calm badges for lock, windows and charging. From 0.1.43.60 all 31 cars are our own 3D models. Tapping a window opens the confirmation, only when parked. Doors, boot and bonnet only show their state. Warning badges for seat belt, boot, bonnet and tyre pressure."),
             ("Camera and recordings", "From 0.1.43.4: a camera tile with camera preselection and the list \u201cRecordings\u201d. You load a recording onto your phone via QR and send a file from your phone to the car via QR. Both only on the same Wi-Fi."),
             ("Without Panoptes", "From 0.1.43.4 the launcher also starts on its own. Tiles that need Panoptes show a calm hint. Updates then come from the Panoptes release and you confirm each one in the Android installer. For this it asks for \u201cInstall unknown apps\u201d, and for location only if you allow it."),
             ("More languages", "From 0.1.43.4 also in Spanish, Portuguese and Turkish."),
@@ -2532,10 +2537,10 @@ LNC = {
         ],
         "bilder": [("launcher434", "display", "Panoptes Launcher 0.1.43.4 when parked: Dolphin Surf as a 3D picture, badge Locked, window buttons, bar at the bottom"),
                    ("launcher434-plaketten", "display", "Panoptes Launcher 0.1.43.4 while driving: badges driver not buckled up, boot open, check tyre pressure")],
-        "bilder_cap": "The launcher 0.1.43.4 in the emulator, \u201cVehicle\u201d template, shown in German: left when parked, right while driving with warning badges. Not a real car. 3D model: Nazh Design, CC BY 4.0, modified.",
+        "bilder_cap": "The launcher 0.1.43.4 in the emulator, \u201cVehicle\u201d template, shown in German: left when parked, right while driving with warning badges. Not a real car. 3D model: our own Panoptes model, measured from photos on Wikimedia Commons (<a href=\"/tiles/models/MODELLE_LIZENZEN.md\">licences, in German</a>).",
         "mehr": [([[("launcher40", "display", "Panoptes Launcher 0.1.40 with sample data: status with car, 86 percent, tyre pressure, music, tabs status, map, controls, apps, settings, bottom bar with home button and climate 21 degrees"),
                    ("launcher40-3d", "display", "Panoptes Launcher 0.1.40 with 3D car, without vehicle data")]],
-                  "The earlier launcher 0.1.40 in the emulator, shown in German: left with sample data, right with the 3D car and no vehicle data. Not a real car. 3D model: Nazh Design, CC BY 4.0."),
+                  "The earlier launcher 0.1.40 in the emulator, shown in German: left with sample data, right with the 3D car and no vehicle data. Not a real car. 3D model: our own Panoptes model, measured from photos on Wikimedia Commons (<a href=\"/tiles/models/MODELLE_LIZENZEN.md\">licences, in German</a>)."),
                  ([[("design40-dunkel", "display", "Theme Dark"), ("design40-hell", "display", "Theme Light")],
                    [("design40-kontrast", "display", "Theme High contrast, black with yellow accents"), ("design40-nacht", "display", "Theme Night, dark with orange accents")]],
                   "The four themes from 0.1.40: Dark, Light, High contrast and Night (emulator, no vehicle data, shown in German)."),
