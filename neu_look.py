@@ -260,7 +260,8 @@ def sektion_html(cockpit, pfad):
     if "taktseite" in sicht:
         regeln += ("#taktbox{display:block!important;position:static!important;max-width:none!important;margin:0 0 14px!important}"
                    ".top{display:block!important;margin:0}.top>div:first-child,.top .on>*:not(#glocke){display:none!important}"
-                   "#glocke::after{content:' Meldung, wenn das Laden fertig ist';font-size:16px;font-weight:700}")
+                   "#glocke::after{content:' Meldung, wenn das Laden fertig ist';font-size:16px;font-weight:700}"
+                   "html[lang=en] #glocke::after{content:' Notify me when charging is finished'}")
     else:
         regeln += "#taktbox{display:none!important}"
     leer = ""
