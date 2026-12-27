@@ -376,7 +376,7 @@ class Image{set src(v){setTimeout(()=>%s?this.onload():this.onerror(),0);}}
         for t in ("Die Startseite zeigt dein Auto als 3D-Modell. Mit Haken zeigt sie stattdessen das Bild von BYD, falls es eines gibt.",):
             self.assertIn(t, ev.WIZARD)
             self.assertIn(t, cockpit_texte._I18N)
-        self.assertEqual(ev.VERSION, "1.31.0")                 # Pin: bei jedem Release mitziehen
+        self.assertEqual(ev.VERSION, "1.32.0")                 # Pin: bei jedem Release mitziehen
 
     def test_gemeinsame_3d_ansicht(self):
         import auto3d_js
