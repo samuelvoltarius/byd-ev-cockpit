@@ -1538,6 +1538,32 @@ def kurz_bereich(t):
     return o
 
 
+FILM = {
+    "de": dict(h="Panoptes in 25 Sekunden", p="Navigation im Auto, Ladestand am Handy und eine Meldung, wenn jemand dein geparktes Auto anstößt.",
+               a="Film mit Ton, 25 Sekunden: Navigation am Bildschirm im Auto, Ladestand am Handy, Wächter-Meldung nach einem Stoß mit einem Einkaufswagen",
+               n="Der Film ist am Computer in 3D gebaut. Die Bildschirme zeigen Beispieldaten.", l="Zum Speichern und Teilen:", q="Querformat", k="Hochformat", s="Bild- und Kartenquellen",
+               c="Umgebung: „Hansaplatz“ von Greg Zaal und „Asphalt 02“, beide Poly Haven, CC0, bearbeitet. Karte im Film: © OpenStreetMap-Mitwirkende, Protomaps. Automodelle, Musik und Ton: selbst gemacht."),
+    "en": dict(h="Panoptes in 25 seconds", p="Navigation in the car, battery level on your phone and a message when someone bumps into your parked car.",
+               a="Film with sound, 25 seconds, text in German: navigation on the car screen, battery level on the phone, guard message after a bump by a shopping trolley",
+               n="The film was made on a computer in 3D. The screens show sample data, and the text in the film is German.", l="To save and share:", q="Landscape", k="Portrait", s="Picture and map sources",
+               c="Surroundings: “Hansaplatz” by Greg Zaal and “Asphalt 02”, both Poly Haven, CC0, edited. Map in the film: © OpenStreetMap contributors, Protomaps. Car models, music and sound: made by us."),
+}
+
+
+def film_bereich(lang):
+    """Film (27.12.2026, Alfred: „film ja“): am PC quer, am Handy hoch; lädt erst beim Abspielen."""
+    f = FILM[lang]
+    v = "".join('<video class="film-%s" controls playsinline preload="none" poster="/panoptes/film/panoptes-film-%s.webp" width="%d" height="%d" aria-label="%s">'
+                '<source src="/panoptes/film/panoptes-film-%s-web.mp4" type="video/mp4"></video>' % (x, x, w, h, html.escape(f["a"]), x)
+                for x, w, h in (("quer", 1280, 720), ("hoch", 720, 1280)))
+    return ('  <style>.film{padding:36px 0 8px}.film video{display:block;width:100%%;height:auto;border-radius:18px;background:#05080c}.film .film-hoch{display:none;max-width:420px;margin:0 auto}'
+            '.film .fussnote{font-size:.9rem;margin:.8rem 0 0}.film details{font-size:.9rem;margin-top:.4rem}@media(max-width:640px){.film .film-quer{display:none}.film .film-hoch{display:block}}</style>\n'
+            '  <section class="film" id="film"><div class="huelle"><div class="abschnitt-kopf"><h2>%s</h2><p>%s</p></div>%s'
+            '<p class="fussnote">%s %s <a href="/panoptes/film/panoptes-film-quer.mp4" download>%s</a> (19 MB) · <a href="/panoptes/film/panoptes-film-hoch.mp4" download>%s</a> (18 MB)</p>'
+            '<details><summary>%s</summary><p>%s</p></details></div></section>\n'
+            % (f["h"], f["p"], v, f["n"], f["l"], f["q"], f["k"], f["s"], f["c"]))
+
+
 def kopf2(t):
     """Neuer Kopf der Produktseite (Entwurf 2). Läuft über die volle Breite und öffnet danach das .wrap für die bisherige Seite."""
     de = t["lang"] == "de"
@@ -1568,6 +1594,7 @@ def kopf2(t):
     for sym, b, s in k["vertrauen"]:
         o.append('    <li>%s<div><b>%s</b><span>%s</span></div></li>' % (svg % SYM[sym], b, s))
     o.append('  </ul></div></section>')
+    o.append(film_bereich(t["lang"]))
     # 3 Nutzen
     o.append('  <section class="nutzen" id="nutzen"><div class="huelle">')
     o.append('    <div class="abschnitt-kopf"><h2>%s</h2><p>%s</p></div>' % (k["nutzen_h"], k["nutzen_lead"]))
