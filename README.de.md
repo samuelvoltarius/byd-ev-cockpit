@@ -138,7 +138,7 @@ nicht gesendet. Grund: Ein Cloud-Befehl kann ein eingeschaltetes Auto komplett a
 
 ## Clips von der SD-Karte am PC auswerten
 
-Unter **Mehr → Clips am PC** öffnest du die SD-Karte aus dem Auto oder einen Ordner mit Panoptes-Aufnahmen. Das geht auch ohne
+Unter **Mehr → Aufnahmen am PC** öffnest du die SD-Karte aus dem Auto oder einen Ordner mit Panoptes-Aufnahmen. Das geht auch ohne
 Kopplung. Du filterst nach Person, Auto, Stoß, Art, Ort, Tag und Uhrzeit, siehst wiederkehrende Parkplätze zusammengefasst,
 spielst Clips ab und kopierst eine Auswahl in einen anderen Ordner.
 

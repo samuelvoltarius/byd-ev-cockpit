@@ -121,7 +121,7 @@ def _video(h, pfad):
 
 
 _KOPF = """<!doctype html><html lang=de><head><meta charset=utf-8>
-<meta name=viewport content="width=device-width,initial-scale=1"><title>EV-Cockpit — Clips am PC</title>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>EV-Cockpit — Aufnahmen am PC</title>
 <meta name=evc-neu content=1>
 <style>x</style>"""
 

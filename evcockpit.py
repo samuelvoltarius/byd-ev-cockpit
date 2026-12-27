@@ -1794,7 +1794,7 @@ async def _battery(on):
 # unser Knopf  ->  (Feld in get_vehicle_capabilities, Beschriftung, Standard angehakt?)
 FEATURES = [
     ("klima",     "climate",                   "🌡️ Klima — Heizen, Kühlen, Aus", True),
-    ("batt",      "battery_heat",              "🔋 Akku vorheizen — im Winter vor dem Schnellladen", True),
+    ("batt",      "battery_heat",              "🔋 Akku heizen — im Winter vor dem Schnellladen", True),
     ("seat",      "driver_seat_heat",          "💺 Sitzheizung — Fahrer und Beifahrer", True),
     ("seatvent",  "driver_seat_ventilation",   "💨 Sitzbelüftung — Fahrer und Beifahrer", False),
     ("lock",      "lock",                      "🔒 Zusperren — falls du es mal vergessen hast", False),
@@ -1955,7 +1955,7 @@ def _run_cmd(action, temp=None):
     weil BYD nur EINEN Vorgang gleichzeitig erlaubt (sonst 6024)."""
     labels = {"heat": "🔥 Heizen", "cool": "❄️ Kühlen", "off": "⏹️ Klima aus", "heat_stop": "⏹️ Heizen stoppen",
               "heat_defrost": "❄️ Vorheizen + Entfrosten", "defrost_off": "⏹️ Vorheizen + Entfrosten aus",
-              "batt_on": "🔋 Akku vorheizen", "batt_off": "🔋 Akku-Heizung aus",
+              "batt_on": "🔋 Akku heizen", "batt_off": "🔋 Akku heizen aus",
               "lock": "🔒 Zusperren",
               "seat_off": "💺 Sitzheizung aus", "seat_lo": "💺 Sitzheizung Stufe 1",
               "seat_hi": "💺 Sitzheizung Stufe 2",
@@ -2007,6 +2007,13 @@ def _run_cmd(action, temp=None):
             else:
                 t = ps.antwort_satz(name, r)
             _MSG.update({"text": t, "ts": time.time()})
+            return
+        if action in ("batt_on", "batt_off") and _CFG.get("panoptes_handy_jwt") and _panoptes_gekoppelt():
+            # Akku heizen ueber Panoptes (ab 0.1.26, Aktion "akku_heizen", Recht "klima"): Panoptes prueft Recht, Gate und Ratenlimit.
+            import panoptes_source as ps
+            r = ps.handy_aktion(_CFG["panoptes_url"], _CFG["panoptes_handy_jwt"], "akku_heizen", {"an": action == "batt_on"})
+            gruende = dict(ps.HANDY_GRUENDE, aktion="Dein Panoptes kann das noch nicht (ab 0.1.26).")
+            _MSG.update({"text": ps.antwort_satz(labels[action], r, gruende), "ts": time.time()})
             return
         if action == "heat_stop":
             # Stoppen ist sicher (Panoptes 0.1.26, Aktion "heizen_stoppen"): Klima UND Akku-Heizen, ohne Rueckfrage. Nur ueber Panoptes.
@@ -2677,7 +2684,7 @@ def _pv_loop():
             if "401" in m or "403" in m:
                 m = "Token abgelehnt — in HA neu erzeugen (Profil → Sicherheit)."
             elif "404" in m:
-                m = "Sensor nicht gefunden — im Assistenten neu auswählen."
+                m = "Sensor nicht gefunden — bitte in den Einstellungen neu auswählen."
             _STATE["pv_err"] = m[:110]
         time.sleep(60)
 

@@ -564,7 +564,7 @@ def kopplung_status(url, aid, roh=_roh):
 
 
 HANDY_AKTIONEN = ("klima_an", "klima_aus", "zusperren", "sitzheizung", "heizen_stoppen", "update_starten",
-                  "vorheizen_entfrosten")        # NIE "aufsperren": das gibt es im Cockpit nicht (Regel)
+                  "vorheizen_entfrosten", "akku_heizen")        # NIE "aufsperren": das gibt es im Cockpit nicht (Regel)
 UNKLAR = "Gesendet, aber ohne Antwort. Vielleicht ist es angekommen – bitte am Auto prüfen, bevor du es noch einmal versuchst."
 AKTION_TIMEOUT = 15        # ein Befehl wird nie wiederholt -> dem Auto Zeit fuer die Antwort lassen
 HANDY_GRUENDE = {

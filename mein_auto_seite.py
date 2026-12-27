@@ -53,7 +53,7 @@ body{margin:0;color:var(--ink);min-height:100vh}
 .woche i{flex:1;display:block;border-radius:3px 3px 0 0;min-height:2px}.woche i.s{background:var(--lime,#B5F23D)}.woche i.m{background:var(--ink-3,#6E8E97);opacity:.55}
 .woche i.leer{background:transparent;border-bottom:2px dotted var(--ink-3,#6E8E97)}.wleg{display:flex;gap:14px;font-size:14px;color:var(--ink-3,#6E8E97)}.wleg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .cname{text-align:center;font-size:14px;color:var(--ink-3);margin-bottom:8px;min-height:15px}
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.acts.vier{grid-template-columns:1fr 1fr}
 .act{border:1px solid var(--line);background:rgba(255,255,255,.075);color:var(--ink);border-radius:16px;padding:9px 8px;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:8px;font:600 13px 'Manrope',system-ui,sans-serif;cursor:pointer}
 .act svg{width:20px;height:20px;color:var(--aqua)}
 .act.primary{background:var(--lime);color:var(--lime-ink);border-color:transparent}.act.primary svg{color:var(--lime-ink)}
@@ -85,7 +85,7 @@ a.pill{text-decoration:none}a.pill:hover{border-color:var(--aqua);color:var(--in
 .hinweis.info{border-color:rgba(95,214,230,.35);background:rgba(95,214,230,.06);color:var(--ink-2);font-weight:500;align-items:center;gap:14px;flex-wrap:wrap}
 .hinweis.info .btn.big{min-height:40px;font-size:14px;padding:0 16px}
 #alle{display:none!important}
-.bl{white-space:nowrap}
+.bl{white-space:nowrap}.hl{display:none;font-size:12px;font-weight:600;white-space:nowrap}
 .t.open#t_route,.t.open#t_camping{grid-column:span 10}
 #routetile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 26px;align-items:start}
 #routetile>*{grid-column:1}#routetile>#rerg{grid-column:2;grid-row:1/span 14}
@@ -121,6 +121,7 @@ input[type=range]{width:100%;accent-color:#B5F23D;padding:0}
 .wmth{border:2px solid transparent;border-radius:16px;overflow:hidden;background:#0A2238;cursor:pointer;padding:0;color:var(--ink);text-align:left}
 .wmth.on{border-color:var(--lime)}.wmth img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.wmth div{padding:6px 9px;font-weight:700;font-size:14px}.wmth small{display:block;color:var(--ink-2);font-weight:600}
 @media(max-width:620px){.wmnav{grid-template-columns:1fr 1fr}.wmnav .lime{grid-column:1/3;order:-1}}
+#t_pos .aufkarte{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 16px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:700;text-decoration:none}
 #t_pos{min-height:0}#t_pos .minimap{height:150px;border-radius:14px}#t_pos h2 .more{background:none;border:0;cursor:pointer;font:600 13px 'Manrope',system-ui,sans-serif}
 .pmg{height:62vh;border-radius:20px;overflow:hidden;background:#0A2238;display:grid;place-items:center;color:var(--ink-2);font-size:18px;text-align:center;padding:10px}
 .kquelle{position:absolute;right:0;bottom:0;max-width:100%;z-index:2;padding:2px 7px;border-radius:8px 0 0 0;background:rgba(10,34,56,.8);color:#A9C7CE;font-size:12px;line-height:1.3;pointer-events:none}
@@ -142,7 +143,7 @@ body.datenalt .c-hero,body.datenalt .t{opacity:.55}
 @@ALT_CSS@@
 @@ANP_CSS@@
 @media(max-width:1000px){.c-hero,.c-4{grid-column:span 10}.t,.t.open,.t.open#t_route,.t.open#t_camping{grid-column:span 5}.zwei{grid-template-columns:1fr}#routetile{display:block}#t_camping .auf{column-count:1}}
-@media(max-width:620px){.top{gap:8px}.top>div:nth-child(2){flex:1 1 60%}.top .grow{display:none}.bl{display:none}.top .btn{padding:9px 11px}.gk{margin-top:6px}.wrap{padding:12px 14px 40px}.c-hero{grid-template-columns:1fr;justify-items:center;text-align:center}.hero-txt .chips{justify-content:center}.t,.t.open,.t.open#t_route,.t.open#t_camping{grid-column:span 10}.top h1{font-size:20px}.act{padding:10px 4px;font-size:13px}}
+@media(max-width:620px){.top{gap:8px}.top>div:nth-child(2){flex:1 1 150px}.top .grow{display:block;order:2;flex:0 0 100%;height:0;margin:0}.top .pill:not(.btn){order:1}.top .btn{order:3}.bl{display:none}.top>div:nth-child(2){min-width:0}.top .btn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px}.top .hl{display:block}.gk{margin-top:6px}.wrap{padding:12px 14px 40px}.c-hero{grid-template-columns:1fr;justify-items:center;text-align:center}.hero-txt .chips{justify-content:center}.t,.t.open,.t.open#t_route,.t.open#t_camping{grid-column:span 10}.top h1{font-size:20px}.act{padding:10px 4px;font-size:13px}}
 """.replace("@@FARBEN@@", gd.farb_variablen())
 
 ICONS = r"""<svg width="0" height="0" style="position:absolute">
@@ -177,9 +178,9 @@ BODY_TEIL1 = r"""<body class=mein-auto>
   <div class=grow></div>
   <span class=pill id=pw style="display:none"><i class="dot"></i><span id=pwt>–</span></span>
   <a class=pill id=pq href="__PANOPTES_WEB__/" target="_blank" rel="noopener" title="Alle Funktionen in Panoptes: Fahrten, Ladeplan, Aufnahmen, Einstellungen"><i class="dot aq"></i><span id=pqt>–</span></a>
-  <button type=button class=btn id=refreshbtn onclick="manualRefresh()" data-t-title=rahmen.aktualisieren data-t-aria-label=rahmen.aktualisieren>↻<span class=bl> <span data-t=rahmen.aktualisieren></span></span></button>
-  @@ANP_KNOPF@@<button type=button class="btn evc-thema-knopf" onclick="return evcThemaWeiter()" data-t-title=rahmen.darstellung.titel data-t-aria-label=rahmen.darstellung><span aria-hidden=true>◐</span><span class=bl> <span class=evc-thema-wert></span></span></button>
-  <button type=button class=btn onclick="location.href='/mehr'" data-t-aria-label=rahmen.mehr><svg width=18 height=18><use href="#i-more"/></svg><span class=bl> <span data-t=rahmen.mehr></span></span></button>
+  <button type=button class=btn id=refreshbtn onclick="manualRefresh()" data-t-title=rahmen.aktualisieren data-t-aria-label=rahmen.aktualisieren>↻<span class=bl> <span data-t=rahmen.aktualisieren></span></span><span class=hl data-t=rahmen.aktualisieren></span></button>
+  @@ANP_KNOPF@@<button type=button class="btn evc-thema-knopf" onclick="return evcThemaWeiter()" data-t-title=rahmen.darstellung.titel data-t-aria-label=rahmen.darstellung><span aria-hidden=true>◐</span><span class=bl> <span class=evc-thema-wert></span></span><span class=hl data-t=rahmen.ansicht></span></button>
+  <button type=button class=btn onclick="location.href='/mehr'" data-t-aria-label=rahmen.mehr><svg width=18 height=18><use href="#i-more"/></svg><span class=bl> <span data-t=rahmen.mehr></span></span><span class=hl data-t=rahmen.mehr></span></button>
  </header>
 
  <div id=altband class=hinweis role=alert></div>
@@ -201,6 +202,7 @@ BODY_TEIL1 = r"""<body class=mein-auto>
     <button type=button class="act primary" id=a_heat onclick="cmd('heat',Math.max(26,TEMP))" style="display:none"><svg><use href="#i-snow"/></svg>Klima an</button>
     <button type=button class=act id=a_lock onclick="zusperren()" style="display:none"><svg><use href="#i-lock"/></svg>Zusperren</button>
     <button type=button class=act id=a_off onclick="cmd('off')" style="display:none"><svg><use href="#i-snow"/></svg>Klima aus</button>
+    <button type=button class=act id=a_batt onclick="akkuHeizen()" style="display:none"><svg><use href="#i-flash"/></svg>Akku heizen</button>
     <button type=button class="act" id=a_stop onclick="cmd('heat_stop')" style="display:none;background:#FF8A6B;color:#071A2B"><svg><use href="#i-snow"/></svg>Heizen stoppen</button>
    </div>
    <div style="margin-top:8px"><button type=button class=btn id=a_setup onclick="handyKoppeln()" style="display:none" disabled>🔗 Steuern einrichten</button></div>
@@ -231,7 +233,7 @@ KLIMA_AUF = r"""<div class=zwei><div>
   <div class=row2><button type=button class="btn big rot" id=k_stop onclick="cmd('heat_stop')" style="display:none;width:100%">⏹ Heizen stoppen</button></div>
   <div class=hint id=k_hint>Nur bei ausgeschaltetem Auto.</div>
   <div id=k_batt style="display:none"><div class=lab>Akku</div>
-   <div class=row2><button type=button class="btn big" onclick="cmd('batt_on')">🔋 Vorheizen</button><button type=button class="btn big" onclick="cmd('batt_off')">Aus</button></div>
+   <div class=row2><button type=button class="btn big" onclick="akkuHeizen()">🔋 Akku heizen</button><button type=button class="btn big" onclick="cmd('batt_off')">Akku heizen aus</button></div>
    <div class=hint>Im Winter vor dem Schnellladen: ein warmer Akku lädt schneller.</div></div></div>
   <div>
    <div id=seatP style="display:none"><div class=lab>💺 Sitzheizung</div>
@@ -345,7 +347,7 @@ function zeichne(s){
  el('t_waech_v').textContent=wz?__T(wz[0]):(s.panoptes_an?'–':__T('nicht verbunden'));el('t_waech_v').className='v '+(wz&&wz[1]||'');
  const w=s.waechter_letzt;el('t_waech2').textContent=w&&w.timestamp?__T('Letztes Ereignis')+' '+rel(w.timestamp):__T('noch kein Ereignis');
  const wi=el('t_waech_img');if(s.weg==='bruecke')wi.style.display='none';else if(w&&w.id&&w.available){wi.style.display='block';if(wi.dataset.id!==w.id){wi.dataset.id=w.id;wi.innerHTML='<img alt="" loading=lazy src="/waechter/bild/'+esc(w.id)+'" onerror="this.remove()"><span>'+esc(rel(w.timestamp))+'</span>';}else{const sp=wi.querySelector('span');if(sp)sp.textContent=rel(w.timestamp);}}else wi.style.display='none';
- el('t_pos2').textContent=s.latitude!=null?z(s.latitude,4)+', '+z(s.longitude,4):__T('Standort unbekannt');
+ if(s.latitude!=null){if(!el('t_pos2').querySelector('a'))el('t_pos2').innerHTML='<a class=aufkarte href="/karte">'+esc(__T('Auf der Karte'))+'</a>';}else el('t_pos2').textContent=__T('Standort unbekannt');
  karte(s);
  const W=[];
  if(s.reifen&&s.reifen.stufe&&s.reifen.stufe!=='gruen')W.push(__T('Reifendruck prüfen'));
@@ -357,7 +359,7 @@ function zeichne(s){
  // Schnellknoepfe + Klima-Details
  const F=s.features||{},hy=!!s.handy_an,sicht=(id,an)=>{el(id).style.display=an?'':'none';};
  sicht('a_heat',F.klima||hy);sicht('a_off',F.klima||hy);sicht('a_lock',F.lock||hy);sicht('a_setup',!!s.panoptes_an&&!hy);
- sicht('seatP',hy);sicht('seatC',!hy&&!!F.seat);sicht('ventC',!hy&&!!F.seatvent);sicht('seatN',!hy&&!F.seat);sicht('k_cool',!hy&&!!F.klima);sicht('k_batt',!hy&&!!F.batt);
+ sicht('seatP',hy);sicht('seatC',!hy&&!!F.seat);sicht('ventC',!hy&&!!F.seatvent);sicht('seatN',!hy&&!F.seat);sicht('k_cool',!hy&&!!F.klima);sicht('k_batt',hy||!!F.batt);sicht('a_batt',hy||!!F.batt);el('acts').classList.toggle('vier',['a_heat','a_lock','a_off','a_batt'].every(i=>el(i).style.display!=='none'));
  el('k_hint').textContent=hy?__T('10 Minuten, nur bei ausgeschaltetem Auto. Läuft über Panoptes.'):(F.klima?__T('Über die BYD-Cloud fest höchstens 31 °C, nur bei ausgeschaltetem Auto.'):__T('Zum Vorheizen erst „Steuern einrichten“ (oben).'));
  el('k_heat').disabled=!(F.klima||hy);const heizt=hy&&(s.klima_on==='ON'||s.battery_heat==='ON');sicht('k_stop',heizt);sicht('a_stop',heizt);sicht('k_defrost',hy);sicht('k_defrost_h',hy);vorheizZeigen(s);tempZeigen();
  if(s.panoptes_an&&!hy&&HANDY_OK===undefined){HANDY_OK=null;fetch('/panoptes/handy/pruefen',{method:'POST',body:'{}'}).then(r=>r.json()).then(r=>{HANDY_OK=r.vorhanden;handyKnopf();}).catch(()=>{HANDY_OK=undefined;});}
@@ -436,6 +438,7 @@ async function karte(s){
  }catch(e){MAPOBJ=0;m.textContent='📍';}}
 // Schnellknoepfe: gleiche geprueften Wege wie bisher (/cmd), Panoptes-Weg wenn mit "Steuern einrichten" gekoppelt
 function zusperren(){if(confirm(__T('Auto wirklich zusperren?')))cmd('lock');}
+function akkuHeizen(){if(confirm(__T('Akku jetzt heizen? Das braucht Strom.')))cmd('batt_on');}
 // Vorheizen + Entfrosten (Panoptes 0.1.43.26): heizt mindestens auf Stufe 1 (26), sonst entfrostet nichts warm
 // Start mit Rueckfrage, Stufe 12 (= 28) wie die Handy-Apps, oder waermer, wenn oben waermer gewaehlt ist; Stopp ohne Rueckfrage
 function entfrosten(){const v=S&&S.vorheiz;if(v&&v.aktiv){cmd('defrost_off');return;}

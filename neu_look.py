@@ -172,7 +172,7 @@ SEITEN = {
     # pfad: (titel, sichtbare Bereiche, aufzuklappende Bereiche)
     "/laden":      ("Laden & Kosten", ("kt_laden", "kt_wb", "d_ladungen"), ("d_ladungen",)),
     "/fahrten":    ("Fahrtenbuch", ("fbbox",), ("fbdet",)),
-    "/aufnahmen":  ("Wächter-Aufnahmen", ("kt_waechter", "aufnbox"), ("aufndet",)),
+    "/aufnahmen":  ("Aufnahmen", ("kt_waechter", "aufnbox"), ("aufndet",)),
     "/karte":      ("Karte & Ladesäulen", ("d_karte",), ("d_karte",)),
     "/energie":    ("Wallbox & Energie", ("d_energie", "kt_wb"), ("d_energie",)),
     "/takt":       ("Abfrage & Meldungen", ("taktseite",), ()),
@@ -200,6 +200,11 @@ SEK_CSS = r"""<style id=sek>
 #taktbox{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:20px;padding:18px 20px;font-size:16px}#taktbox b{font:700 18px 'Sora',sans-serif}#taktbox p{color:var(--ink-2)}
 .top .on{padding:0}
 .fbtab{min-width:560px;font-size:15px}.fbtab tfoot td{font-weight:700;border-top:2px solid var(--line)}.fbtab tr.ladmon td{text-align:left;font-weight:700;padding-top:16px;white-space:normal}
+@media(max-width:620px){.fbtab{display:block;min-width:0!important}.fbtab thead{display:none}.fbtab tbody,.fbtab tfoot{display:block}
+.fbtab tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.fbtab th,.fbtab td{border:0!important;padding:0!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere}
+.fbtab td[data-l]::before{content:attr(data-l);display:block;font-size:12px;font-weight:500;opacity:.75}
+.fbtab td:first-child{grid-column:1/-1;font-weight:700}.fbtab td:empty{display:none}.fbtab tr.ladmon{display:block}}
 .aufnfilter{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}.aufnfilter select{width:auto;flex:1 1 170px}
 .aufngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:12px}
 .aufn{border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;background:var(--soft);font-size:14px}
@@ -242,7 +247,7 @@ LEER_TEXT = {
     "/laden": ("🔌", "Hier erscheinen Kosten, Ladungen und Ladekarten, sobald dein Auto Daten liefert.",
                "Dafür braucht es Panoptes im Auto (Einstellungen → Panoptes verbinden)."),
     "/fahrten": ("📖", "Das Fahrtenbuch kommt direkt von Panoptes im Auto.", "Verbinde das Cockpit zuerst mit Panoptes (Einstellungen)."),
-    "/aufnahmen": ("👁️", "Die Wächter-Aufnahmen kommen von Panoptes im Auto.", "Verbinde das Cockpit zuerst mit Panoptes (Einstellungen)."),
+    "/aufnahmen": ("👁️", "Die Aufnahmen kommen von Panoptes im Auto.", "Verbinde das Cockpit zuerst mit Panoptes (Einstellungen)."),
     "/karte": ("🗺️", "Die Karte mit Ladesäulen braucht einen Standort deines Autos.", "Sobald das Auto Daten liefert, erscheint sie hier."),
 }
 
@@ -282,8 +287,8 @@ BEREICHE = (
     ("start", "home", "Start", (("/", "home", "Mein Auto", "Akku, Reichweite, Status", None),)),
     ("car", "car", "Steuerung", (("/#k-klima", "car", "Klima & Sitze", "Klima an, Sitzheizung, Zusperren", "steuern"),
                                   ("/#k-camping", "car", "Camping", "Über Nacht im Auto", "panoptes"))),
-    ("guard", "eye", "Kameras & Wächter", (("/aufnahmen", "eye", "Wächter", "Aufnahmen ansehen", None),
-                                              ("/clips", "film", "Clips am PC", "SD-Karte oder Ordner auswerten", None))),
+    ("guard", "eye", "Kameras & Wächter", (("/aufnahmen", "eye", "Aufnahmen", "Vom Wächter aufgenommen", None),
+                                              ("/clips", "film", "Aufnahmen am PC", "SD-Karte oder Ordner auswerten", None))),
     ("drive", "route", "Fahrten & Laden", (("/fahrten", "book", "Fahrtenbuch", "Fahrten ansehen, als CSV", None),
                                             ("/routenplaner", "route", "Route planen", "Mit Ladestopps, ins Auto schicken", None),
                                             ("/laden", "coin", "Laden & Kosten", "Kosten, Ladungen, Ladekarten", None),
@@ -314,7 +319,7 @@ def hub_html(version="", sicht=None):
             k += ('<a href="#" class=evc-thema-knopf onclick="return evcThemaWeiter()"><svg><use href="#n-gear"/></svg><b data-t=rahmen.thema.kachel></b>'
                   '<small><span data-t=rahmen.darstellung></span>: <span class=evc-thema-wert></span></small></a>')
         if k:
-            teile.append('<div class="card bereichkarte" id="b_%s"><h2 class=bereich><svg><use href="#n-%s"/></svg>%s</h2><div class=hub>%s</div></div>' % (bid, ico, name.replace("&", "&amp;"), k))
+            teile.append('<div class="card bereichkarte" id="b_%s" data-collapse=off><h2 class=bereich><svg><use href="#n-%s"/></svg>%s</h2><div class=hub>%s</div></div>' % (bid, ico, name.replace("&", "&amp;"), k))
     import textschluessel
     return textschluessel.fuellen(nl.join(["<!doctype html><html lang=de><head><meta charset=utf-8>",
                     '<meta name=viewport content="width=device-width,initial-scale=1">',
@@ -323,7 +328,7 @@ def hub_html(version="", sicht=None):
 
 
 EN = {
-    "Clips am PC": "Clips on this PC", "SD-Karte oder Ordner auswerten": "Go through an SD card or folder",
+    "Aufnahmen am PC": "Recordings on this PC", "Aufnahmen": "Recordings", "Vom Wächter aufgenommen": "Recorded by the guard", "SD-Karte oder Ordner auswerten": "Go through an SD card or folder",
     "Start": "Home", "Steuerung": "Controls", "Kameras & Wächter": "Cameras & guard", "Fahrten & Laden": "Trips & charging",
     "Regeln": "Rules", "Apps & Display": "Apps & display", "Einstellungen": "Settings",
     "Mein Auto": "My car", "Akku, Reichweite, Status": "Battery, range, status", "Klima & Sitze": "Climate & seats",

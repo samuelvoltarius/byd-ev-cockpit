@@ -33,21 +33,26 @@ small{color:var(--mut)}
 
 <div class=card>
  <h2 style="margin-top:0">Was das ist</h2>
+ <div class=inhalt>
  Ein <b>freies Werkzeug für die BYD-Community</b>. Es zeigt dir die Daten deines eigenen Autos
  auf deinem eigenen Rechner — ohne Umweg über fremde Server. Gebaut aus Freude an der Sache
  und im Sinne des Rechts auf Reparatur. Kostenlos, für niemanden ein Geschäft.
+ </div>
 </div>
 
 <div class=card>
  <h2 style="margin-top:0">Projekt &amp; Kontakt</h2>
+ <div class=inhalt>
  Freies, nicht-kommerzielles Community-Projekt, quelloffen auf GitHub:<br>
  <a href="https://github.com/samuelvoltarius/byd-ev-cockpit" target="_blank" rel="noopener">github.com/samuelvoltarius/byd-ev-cockpit</a><br>
  <small>Fragen oder Fehler? Bitte als Issue melden:</small><br>
  <a href="https://github.com/samuelvoltarius/byd-ev-cockpit/issues" target="_blank" rel="noopener">github.com/samuelvoltarius/byd-ev-cockpit/issues</a>
+ </div>
 </div>
 
-<div class="card warn">
+<div class="card warn" data-collapse=off>
  <h2 style="margin-top:0">⚠️ Haftungsausschluss — bitte lesen</h2>
+ <div class=inhalt>
  <b>Keine Verbindung zu BYD.</b> Dies ist <b>kein offizielles Produkt</b> der BYD Auto Co. Ltd.
  und steht in keinerlei Verbindung zu BYD. „BYD" ist eine Marke ihrer jeweiligen Inhaber und wird
  hier nur genannt, um die Kompatibilität zu beschreiben.<br><br>
@@ -63,30 +68,36 @@ small{color:var(--mut)}
 
  <b>Zweiter Account.</b> Die BYD-Cloud erlaubt pro Account nur eine aktive Sitzung. Nutze einen
  zweiten Account als Zusatznutzer — sonst stört dieses Werkzeug deine eigene BYD-App.
+ </div>
 </div>
 
 <div class=card>
  <h2 style="margin-top:0">🔒 Datenschutz</h2>
+ <div class=inhalt>
  <b>Deine Daten bleiben auf diesem Rechner.</b> Zugangsdaten und Fahrzeugdaten werden
  ausschließlich lokal gespeichert (<code>~/.evcockpit/</code>). Das Cockpit spricht mit der Quelle,
  die du wählst: Panoptes im Auto, dein Home Assistant oder die BYD-Cloud. Hast du Panoptes auch für unterwegs gekoppelt, läuft
  diese Verbindung verschlüsselt über unseren Server; mitlesen kann er nicht.<br><br>
  <b>Alles andere ist ab Werk aus</b> und hat ein eigenes Häkchen, zum Beispiel Karte, neuere 3D-Modelle, Ladesäulen in der Nähe, Routenplaner, „Echten Verbrauch lernen“ und Update-Prüfung. Was dabei gesendet wird, steht jeweils daneben. Zwei davon im Einzelnen:<br>1. <b>Strompreis</b> — dein Rechner fragt aWATTar bzw. energy-charts.info nach den Börsenpreisen deines Landes. Übertragen wird dabei nur die Anfrage selbst (die Gegenstelle sieht deine IP, wie bei jedem Webseitenbesuch) — <b>keine Fahrzeugdaten</b>.<br>2. <b>Nutzungszählung</b> —
- Nur wenn du sie im Assistenten aktiv anhakst, sendet das Programm einmal am Tag genau das hier:
+ Nur wenn du sie bei der Einrichtung aktiv anhakst, sendet das Programm einmal am Tag genau das hier:
  <div style="background:rgba(0,0,0,.3);border-radius:9px;padding:11px;margin-top:9px;font-family:ui-monospace,monospace;font-size:12.5px">
  { "id": "<span>zufällige Installations-ID</span>", "version": "__VERSION__", "model": "<span>dein Automodell</span>" }
  </div>
  <small style="display:block;margin-top:8px">Kein Name, keine E-Mail, keine VIN, kein Standort, keine Fahrdaten.
- Die ID ist eine Zufallszahl ohne Personenbezug. Häkchen jederzeit im Assistenten abschaltbar.</small>
+ Die ID ist eine Zufallszahl ohne Personenbezug. Häkchen jederzeit in den Einstellungen abschaltbar.</small>
+ </div>
 </div>
 
 <div class=card>
  <h2 style="margin-top:0">Quelloffen</h2>
+ <div class=inhalt>
  Du sollst uns nicht glauben müssen — <b>schau nach</b>. Der gesamte Quelltext liegt offen;
  die Datei, die du gestartet hast, ist lesbarer Python-Code.
+ </div>
 </div>
 <div class=card id=lizenzen>
  <h2 style="margin-top:0">Lizenzen</h2>
+ <div class=inhalt>
  <p><b>3D-Automodelle:</b> <span>eigene Modelle von Panoptes, an Fotos von Wikimedia Commons vermessen. Die Fotos sind nicht enthalten. Marken gehören ihren Inhabern.</span></p>
  <p><b>Offizielles Fahrzeugbild</b> <span>(falls angezeigt): Bild von BYD, aus deinem Auto oder deinem BYD-Konto geladen, nicht im Paket.</span></p>
  <p><b>three.js</b> <span>(3D-Darstellung): MIT-Lizenz, © three.js authors.</span> <b>Draco</b> <span>(Entpacker für 3D-Modelle): Apache-Lizenz 2.0, © The Draco Authors.</span></p>
@@ -96,6 +107,7 @@ small{color:var(--mut)}
  <p><b>Ladesäulen:</b> <span>OpenStreetMap oder die Quelle, die direkt bei der Karte steht. Österreich:</span> <a href="https://www.e-control.at" target=_blank rel=noopener lang=de>Datenquelle: E-Control</a>.</p>
  <p><b>Strompreise:</b> <span>aWATTar oder energy-charts.info. Die Lizenz der Preisdaten steht beim Preis.</span></p>
  <p>Alle mitgelieferten Teile mit Lizenztext stehen in der Datei <code>DRITTANBIETER.txt</code> im Programmordner.</p>
+ </div>
 </div>
 </div></body></html>""".replace("@@FARBEN@@", gd.farb_variablen())
 
@@ -589,7 +601,7 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
 
 
   <div id=sentrypan class=chk style="display:none"><span style="font-size:20px">🎥</span>
-   <div><div class=h>Wächter-Aufnahmen</div><small>Wächter-Aufnahmen kommen direkt von Panoptes (ab Panoptes 0.1.9).</small></div></div>
+   <div><div class=h>Aufnahmen</div><small>Die Aufnahmen des Wächters kommen direkt von Panoptes (ab Panoptes 0.1.9).</small></div></div>
   <details id=sentrywrap style="margin:6px 0 10px"><summary style="cursor:pointer">Erweitert: Wächter-Kamera ohne Panoptes (Overdrive-Altweg, für Fortgeschrittene)</summary>
   <div class=chk>
    <input type=checkbox id=sentry onchange="document.getElementById('adbrow').style.display=this.checked?'block':'none'">
@@ -1154,6 +1166,11 @@ button,input{font:inherit}button:focus-visible,a:focus-visible,input:focus-visib
 .fbtab th,.fbtab td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .fbtab th:first-child,.fbtab td:first-child{text-align:left}.fbtab th{color:var(--mut);font-weight:600;font-size:12px}
 .fbtab tfoot td{font-weight:700;border-top:2px solid var(--line)}
+@media(max-width:620px){.fbtab{display:block;min-width:0!important}.fbtab thead{display:none}.fbtab tbody,.fbtab tfoot{display:block}
+.fbtab tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.fbtab th,.fbtab td{border:0!important;padding:0!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere}
+.fbtab td[data-l]::before{content:attr(data-l);display:block;font-size:12px;font-weight:500;opacity:.75}
+.fbtab td:first-child{grid-column:1/-1;font-weight:700}.fbtab td:empty{display:none}.fbtab tr.ladmon{display:block}}
 .rmsg{font-size:13px;margin-top:8px}
 .rsum{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px}.rsum b{font-size:20px;color:var(--txt)}
 .rstopp{border-top:1px solid var(--line);padding:10px 2px;font-size:13.5px}.rstopp .sub{color:var(--mut);font-size:12.5px;margin-top:3px}
@@ -1423,12 +1440,12 @@ html{background:#071A2B}body{background:#071A2B!important}
  <section class="ktile wbzeile" id=kt_wb style="display:none"><div class=khead><span>🔌 WALLBOX</span><a href="#d_energie" onclick="return akkAuf('d_energie')">Steuern ›</a></div>
   <div class=wbk id=wbk></div></section>
  <div class=akk>
-  <details class=akkd id=d_klima><summary>🌡️ Klima &amp; Komfort <span>Heizen · Kühlen · Akku vorheizen · Zusperren</span></summary>
+  <details class=akkd id=d_klima><summary>🌡️ Klima &amp; Komfort <span>Heizen · Kühlen · Akku heizen · Zusperren</span></summary>
  <div class=klima>
   <div class="pill heat" onclick="cmd('heat')">🔥&nbsp; Heizen</div>
   <div class="pill cool" onclick="cmd('cool')">❄&nbsp; Kühlen</div>
   <div class="pill" onclick="cmd('off')">◼&nbsp; Aus</div>
-  <div class="pill batt" id=p_batt onclick="battUm()">🔋&nbsp; Akku vorheizen</div>
+  <div class="pill batt" id=p_batt onclick="battUm()">🔋&nbsp; Akku heizen</div>
  </div>
  <div style="color:var(--mut);font-size:12px;margin-top:8px">🛡️ Aus Sicherheitsgründen nur bei ausgeschaltetem Auto.</div>
  <div class=klima id=extras style="margin-top:10px">
@@ -1451,7 +1468,7 @@ html{background:#071A2B}body{background:#071A2B!important}
  </div>
  <div class=msg id=msg></div>
  <div style="color:var(--mut);font-size:12px;text-align:center;margin-top:2px">
-  Heizen zielt auf 26 °C, Kühlen auf 19 °C. <b>Akku vorheizen</b> hilft im Winter vor dem Schnellladen — ein warmer Akku lädt deutlich schneller. Das geht auch bei geparktem Auto.
+  Heizen zielt auf 26 °C, Kühlen auf 19 °C. <b>Akku heizen</b> hilft im Winter vor dem Schnellladen — ein warmer Akku lädt deutlich schneller. Das geht auch bei geparktem Auto.
  </div>
   </details>
   <details class=akkd id=d_karte ontoggle="if(this.open)karteAuf()"><summary>🗺️ Karte &amp; Ladesäulen in der Nähe <span id=d_karte_sub></span></summary>
@@ -1646,7 +1663,7 @@ let ROUTE_T=0;
 
 // --- Waechter-Aufnahmen (1.11): nur beim Oeffnen bzw. auf Klick; kein Live, kein Dauerabruf
 const AUFN={seite:1,tage:false};
-const AUFN_ART={sentry:'Wächter',proximity:'Annäherung',normal:'Fahrtaufnahme',replay:'Rückblick',oemDashcam:'Dashcam'};
+const AUFN_ART={sentry:'Wächter',proximity:'Annäherung',normal:'Fahrtaufnahme',ereignis:'Ereignis',replay:'Rückblick',oemDashcam:'Dashcam'};
 async function aufnLaden(seite){const m=document.getElementById('aufnmsg'),l=document.getElementById('aufnliste');
  m.textContent=__T('⏳ Frage Panoptes …');
  const q='seite='+seite+'&datum='+encodeURIComponent(document.getElementById('aufntag').value)+'&art='+encodeURIComponent(document.getElementById('aufnart').value)+(AUFN.tage?'':'&tage=1');
@@ -1694,6 +1711,8 @@ function fbMonate(){const s=document.getElementById('fbmonat');if(s.options.leng
  for(let i=0;i<12;i++){const x=new Date(d.getFullYear(),d.getMonth()-i,1),v=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');
   const o=document.createElement('option');o.value=v;o.textContent=x.toLocaleDateString(window.__LANG__==='en'?'en-GB':'de-AT',{month:'long',year:'numeric'});s.appendChild(o);}}
 function fbZ(v,n){return v==null?'–':__Z(v,n);}
+function rDauer(m){m=Math.round(m||0);return m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min':m+' min';}
+function fbL(t){return ' data-l="'+esc(__T(t))+'"';}   // Spaltenname, am Handy steht er beim Wert
 async function fbLaden(neu){fbMonate();const m=document.getElementById('fbmsg'),mo=document.getElementById('fbmonat').value;
  if(neu){FB.offset=0;FB.fahrten=[];}
  document.getElementById('fbcsv').href='/fahrtenbuch.csv?monat='+mo+(window.__LANG__==='en'?'&en=1':'');
@@ -1708,10 +1727,10 @@ async function fbLaden(neu){fbMonate();const m=document.getElementById('fbmsg'),
   document.getElementById('fbsum').textContent=k.length?'· '+k.length+' · '+fbZ(km,0)+' km':'';
   const zeit=ms=>new Date(ms).toLocaleTimeString(en?'en-GB':'de-AT',{hour:'2-digit',minute:'2-digit'});
   document.getElementById('fbtab').innerHTML=k.length?'<thead><tr><th>'+__T('Datum')+'</th><th>'+__T('Zeit')+'</th><th>km</th><th>'+__T('Dauer')+'</th><th>kWh</th><th>kWh/100 km</th><th>'+__T('Akku')+'</th><th>'+__T('Kosten')+'</th></tr></thead><tbody>'+
-   k.map(t=>'<tr><td>'+new Date(t.start).toLocaleDateString(en?'en-GB':'de-AT',{weekday:'short',day:'2-digit',month:'2-digit'})+'</td><td>'+zeit(t.start)+(t.ende?'–'+zeit(t.ende):'')+
-    '</td><td>'+fbZ(t.km,1)+'</td><td>'+(t.dauer_s?Math.round(t.dauer_s/60)+' min':'–')+'</td><td>'+fbZ(t.kwh,1)+'</td><td>'+fbZ(t.verbrauch,1)+
-    '</td><td>'+(t.soc_start!=null&&t.soc_ende!=null?t.soc_start+' → '+t.soc_ende+' %':'–')+'</td><td>'+(t.kosten!=null?fbZ(t.kosten,2)+' '+esc(t.waehrung):'–')+'</td></tr>').join('')+
-   '</tbody><tfoot><tr><td>'+__T('Summe')+'</td><td></td><td>'+fbZ(km,1)+'</td><td>'+rDauer(dauer/60)+'</td><td>'+fbZ(kwh,1)+'</td><td>'+(km>0.5?fbZ(kwh/km*100,1):'–')+'</td><td></td><td></td></tr></tfoot>':'';
+   k.map(t=>'<tr><td>'+new Date(t.start).toLocaleDateString(en?'en-GB':'de-AT',{weekday:'short',day:'2-digit',month:'2-digit'})+'</td><td'+fbL('Zeit')+'>'+zeit(t.start)+(t.ende?'–'+zeit(t.ende):'')+
+    '</td><td'+fbL('km')+'>'+fbZ(t.km,1)+'</td><td'+fbL('Dauer')+'>'+(t.dauer_s?rDauer(t.dauer_s/60):'–')+'</td><td'+fbL('kWh')+'>'+fbZ(t.kwh,1)+'</td><td'+fbL('kWh/100 km')+'>'+fbZ(t.verbrauch,1)+
+    '</td><td'+fbL('Akku')+'>'+(t.soc_start!=null&&t.soc_ende!=null?t.soc_start+' → '+t.soc_ende+' %':'–')+'</td><td'+fbL('Kosten')+'>'+(t.kosten!=null?fbZ(t.kosten,2)+' '+esc(t.waehrung):'–')+'</td></tr>').join('')+
+   '</tbody><tfoot><tr><td>'+__T('Summe')+'</td><td></td><td'+fbL('km')+'>'+fbZ(km,1)+'</td><td'+fbL('Dauer')+'>'+rDauer(dauer/60)+'</td><td'+fbL('kWh')+'>'+fbZ(kwh,1)+'</td><td'+fbL('kWh/100 km')+'>'+(km>0.5?fbZ(kwh/km*100,1):'–')+'</td><td></td><td></td></tr></tfoot>':'';
   document.getElementById('fbmehr').style.display=d.mehr?'inline-block':'none';
  }catch(e){m.textContent='⚠️ '+__T('Panoptes antwortet nicht');}}
 
@@ -1793,8 +1812,8 @@ function ladZeigen(){const en=window.__LANG__==='en',l=en?'en-GB':'de-AT',f=fbZ,
   if(k!==akt){akt=k;h+='<tr class=ladmon><td colspan=7>'+esc(d.toLocaleDateString(l,{month:'long',year:'numeric'}))+(s?' · '+s.ladungen+' '+(s.ladungen===1?__T('Ladung'):__T('Ladungen'))+' · '+f(s.kwh,1)+' kWh · '+
    (s.kosten!=null?__G(s.kosten):'–')+(s.vollstaendig?'':' <span class=lkunv>('+s.ohne_preis+' '+__T('ohne Preis')+')</span>'):'')+'</td></tr>';}
   const fehlt=e.quelle==='fehlt'||e.kosten==null;
-  h+='<tr><td>'+esc(d.toLocaleDateString(l,{weekday:'short',day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString(l,{hour:'2-digit',minute:'2-digit'}))+'</td><td>'+(e.dc===true?'DC':e.dc===false?'AC':'–')+'</td><td>'+f(e.kwh,1)+'</td><td>'+
-   (fehlt?'<span class=lkunv>'+__T('fehlt')+'</span>':e.kosten===0?__T('gratis'):esc(__G(e.kosten,e.waehrung)))+'</td><td>'+(e.rate!=null&&e.rate>0?f(e.rate*100,1):'–')+'</td><td title="'+esc(e.tarif)+'">'+esc(__T(LQ[e.quelle]||'–'))+'</td><td>'+esc(e.ort||'–')+'</td></tr>';});
+  h+='<tr><td>'+esc(d.toLocaleDateString(l,{weekday:'short',day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString(l,{hour:'2-digit',minute:'2-digit'}))+'</td><td'+fbL('AC/DC')+'>'+(e.dc===true?'DC':e.dc===false?'AC':'–')+'</td><td'+fbL('kWh')+'>'+f(e.kwh,1)+'</td><td'+fbL('Preis')+'>'+
+   (fehlt?'<span class=lkunv>'+__T('fehlt')+'</span>':e.kosten===0?__T('gratis'):esc(__G(e.kosten,e.waehrung)))+'</td><td'+fbL('ct/kWh')+'>'+(e.rate!=null&&e.rate>0?f(e.rate*100,1):'–')+'</td><td'+fbL('Quelle')+' title="'+esc(e.tarif)+'">'+esc(__T(LQ[e.quelle]||'–'))+'</td><td'+fbL('Ort')+'>'+esc(e.ort||'–')+'</td></tr>';});
  document.getElementById('ladtab').innerHTML=LAD.li.length?'<thead><tr><th>'+__T('Datum')+'</th><th>AC/DC</th><th>kWh</th><th>'+__T('Preis')+'</th><th>ct/kWh</th><th>'+__T('Quelle')+'</th><th>'+__T('Ort')+'</th></tr></thead><tbody>'+h+'</tbody>':'';
  document.getElementById('ladsum').textContent=LAD.li.length?LAD.li.length+(document.getElementById('ladmehr').style.display===''?'+':'')+' '+__T('Ladungen'):'';}
 let NF_AUF=false,NF_KEY='',NF_S=null;

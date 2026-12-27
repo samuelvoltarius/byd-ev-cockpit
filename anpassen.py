@@ -62,7 +62,7 @@ CSS = r"""
 """
 
 KNOPF = ('<button type=button class=btn id=anpknopf onclick="anpEin()" title="Kacheln anordnen" aria-label="Kacheln anordnen">'
-         '<svg width=18 height=18 viewBox="0 0 24 24"><path d="M4 20l1-5L16.5 3.5a2 2 0 0 1 3 3L8 18z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class=bl> Anpassen</span></button>')
+         '<svg width=18 height=18 viewBox="0 0 24 24"><path d="M4 20l1-5L16.5 3.5a2 2 0 0 1 3 3L8 18z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class=bl> Anpassen</span><span class=hl data-t=rahmen.anordnen></span></button>')
 
 FUSS = ('<div class=anpfuss id=anpfuss><span class=txt>Ziehen am Griff ⠿ oder mit den Pfeilen verschieben · Größe S M L · ✕ blendet aus.</span>'
         '<button type=button class=btn onclick="anpReset()">↺ Zurücksetzen</button><button type=button class="btn lime" onclick="anpAus()">✔ Fertig</button></div>')

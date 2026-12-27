@@ -137,7 +137,7 @@ command is not sent. Reason: a cloud command can switch off a car that is runnin
 
 ## Going through clips from the SD card on your PC
 
-Under **More → Clips on this PC** you open the SD card from the car or a folder with Panoptes recordings. No pairing needed.
+Under **More → Recordings on this PC** you open the SD card from the car or a folder with Panoptes recordings. No pairing needed.
 You filter by person, car, impact, type, place, day and time, see recurring parking spots grouped together, play clips and copy
 a selection to another folder.
 

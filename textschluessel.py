@@ -32,6 +32,8 @@ TEXTE = {
     "rahmen.thema.kachel": {"de": "Hell / Dunkel", "en": "Light / Dark"},
     "rahmen.aktualisieren": {"de": "Aktualisieren", "en": "Refresh"},
     "rahmen.mehr": {"de": "Mehr", "en": "More"},
+    "rahmen.anordnen": {"de": "Anordnen", "en": "Arrange"},
+    "rahmen.ansicht": {"de": "Hell/Dunkel", "en": "Light/dark"},
     "rahmen.sprache": {"de": "Deutsch / English", "en": "Deutsch / English"},
     "rahmen.sprache.unter": {"de": "Sprache wechseln", "en": "Change language"},
     # ---------------------------------------------------------------- Einrichtung
@@ -65,7 +67,7 @@ TEXTE = {
     "einrichtung.panoptes.verbunden_internet": {"de": "Verbunden über das Internet. Bitte jetzt speichern.",
                                                 "en": "Connected over the internet. Please save now."},
     # ---------------------------------------------------------------- Clips am PC (clips_seite.py)
-    "clips.titel": {"de": "Clips am PC", "en": "Clips on this PC"},
+    "clips.titel": {"de": "Aufnahmen am PC", "en": "Recordings on this PC"},
     "clips.unter": {"de": "Aufnahmen von der SD-Karte des Autos oder aus einem Ordner ansehen und aussortieren. Alles bleibt auf diesem Rechner, die Originale werden nur gelesen.",
         "en": "View and pick recordings from the car's SD card or from a folder. Everything stays on this computer; the originals are only read."},
     "clips.karte": {"de": "Karte öffnen: {p}", "en": "Open card: {p}"},

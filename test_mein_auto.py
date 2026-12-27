@@ -23,7 +23,7 @@ class MeinAuto(unittest.TestCase):
         self.assertEqual(pos, sorted(pos))
 
     def test_schnellknoepfe_genau_drei(self):
-        self.assertEqual(re.findall(r"id=(a_[a-z]+) onclick", H), ["a_heat", "a_lock", "a_off", "a_stop", "a_setup"])   # a_setup = einmal koppeln, a_stop = Heizen stoppen (nur sichtbar, solange geheizt wird)
+        self.assertEqual(re.findall(r"id=(a_[a-z]+) onclick", H), ["a_heat", "a_lock", "a_off", "a_batt", "a_stop", "a_setup"])   # a_batt = Akku heizen (27.12., nur mit Kopplung oder BYD-Konto, mit Rueckfrage), a_setup = einmal koppeln, a_stop = Heizen stoppen (nur sichtbar, solange geheizt wird)
         self.assertIn("cmd('heat')", H)
         self.assertIn("cmd('off')", H)
         self.assertIn("zusperren()", H)
