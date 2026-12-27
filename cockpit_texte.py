@@ -147,6 +147,26 @@ _I18N.update({    # 1.30
     "Gesendet, aber ohne Antwort. Vielleicht ist es angekommen – bitte am Auto prüfen, bevor du es noch einmal versuchst.":
         "Sent, but no answer. It may have arrived – please check in the car before you try again.",
 })
+_I18N.update({    # Eigene 3D-Modelle, Lizenzseite
+    "eigenes Modell": "own model",
+    "© OpenStreetMap-Mitwirkende · Protomaps · Höhen: Mapterhorn": "© OpenStreetMap contributors · Protomaps · Elevation: Mapterhorn",
+    "3D-Automodelle:": "3D car models:",
+    "eigene Modelle von Panoptes, an Fotos von Wikimedia Commons vermessen. Die Fotos sind nicht enthalten. Marken gehören ihren Inhabern.": "Panoptes' own models, measured from photos on Wikimedia Commons. The photos are not included. Trademarks belong to their owners.",
+    "Offizielles Fahrzeugbild": "Official vehicle picture",
+    "(falls angezeigt): Bild von BYD, aus deinem Auto oder deinem BYD-Konto geladen, nicht im Paket.": "(if shown): picture by BYD, loaded from your car or your BYD account, not part of the package.",
+    "(3D-Darstellung): MIT-Lizenz, © three.js authors.": "(3D display): MIT licence, © three.js authors.",
+    "(Entpacker für 3D-Modelle): Apache-Lizenz 2.0, © The Draco Authors.": "(unpacker for 3D models): Apache licence 2.0, © The Draco Authors.",
+    "Schriften": "Fonts",
+    "Karten:": "Maps:",
+    "© OpenStreetMap-Mitwirkende (ODbL)": "© OpenStreetMap contributors (ODbL)",
+    "Community-Karte: dazu Protomaps, Höhen von Mapterhorn.": "Community map: also Protomaps, elevation from Mapterhorn.",
+    "Ladesäulen:": "Chargers:",
+    "OpenStreetMap oder die Quelle, die direkt bei der Karte steht. Österreich:": "OpenStreetMap or the source shown right next to the map. Austria:",
+    "Strompreise:": "Electricity prices:",
+    "aWATTar oder energy-charts.info. Die Lizenz der Preisdaten steht beim Preis.": "aWATTar or energy-charts.info. The licence of the price data is shown with the price.",
+    "Alle mitgelieferten Teile mit Lizenztext stehen in der Datei": "All bundled parts with their licence texts are listed in the file",
+    "im Programmordner.": "in the program folder.",
+})
 for _k in [k for k in _I18N if k.startswith("(oft in bar: 2,5 bar = 250 kPa).")]:    # Reifendruck jetzt in bar
     _I18N[_k.replace("(oft in bar: 2,5 bar = 250 kPa).", "(in bar, z. B. 2,5).", 1)] = _I18N[_k].replace("(often in bar: 2.5 bar = 250 kPa).", "(in bar, e.g. 2.5).", 1)
 for _k, _v in textschluessel.fuer_i18n().items():       # 1.28: Textschluessel tragen ihr Paar auch hier ein (alte Stellen bleiben uebersetzt)

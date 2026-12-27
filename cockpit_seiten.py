@@ -84,17 +84,17 @@ small{color:var(--mut)}
  Du sollst uns nicht glauben müssen — <b>schau nach</b>. Der gesamte Quelltext liegt offen;
  die Datei, die du gestartet hast, ist lesbarer Python-Code.
 </div>
-<div class=card>
+<div class=card id=lizenzen>
  <h2 style="margin-top:0">Lizenzen</h2>
- <b>3D-Automodelle</b> (dieselben wie in Panoptes, Manifest live vom Community-Server): teils von
- <a href="https://sketchfab.com/NazhDesign" target=_blank rel=noopener>Nazh Design</a> unter
- <a href="https://creativecommons.org/licenses/by/4.0/" target=_blank rel=noopener>CC BY 4.0</a> (für Panoptes angepasst:
- Herstellerlogos entfernt, Netz reduziert, Lack als eigenes Material), teils Eigenbauten des Panoptes-Projekts unter CC0.
- Die Angabe zum gezeigten Modell steht direkt unter dem Auto. Alle Modelle mit Quelle:
- <a href="https://byd.serveone.at/tiles/models/MODELLE_LIZENZEN.md" target=_blank rel=noopener>Modell-Lizenzen</a>.<br>
- <b>three.js</b> (3D-Darstellung, im Paket): MIT-Lizenz, © three.js authors.<br>
- <b>Leaflet</b>, <b>MapLibre GL</b>, <b>PMTiles</b>: BSD/MIT-Lizenzen. Schriften <b>Sora</b> und <b>Manrope</b>: SIL Open Font License.<br>
- Kartendaten © OpenStreetMap-Mitwirkende.
+ <p><b>3D-Automodelle:</b> <span>eigene Modelle von Panoptes, an Fotos von Wikimedia Commons vermessen. Die Fotos sind nicht enthalten. Marken gehören ihren Inhabern.</span></p>
+ <p><b>Offizielles Fahrzeugbild</b> <span>(falls angezeigt): Bild von BYD, aus deinem Auto oder deinem BYD-Konto geladen, nicht im Paket.</span></p>
+ <p><b>three.js</b> <span>(3D-Darstellung): MIT-Lizenz, © three.js authors.</span> <b>Draco</b> <span>(Entpacker für 3D-Modelle): Apache-Lizenz 2.0, © The Draco Authors.</span></p>
+ <p><b>Leaflet</b>: BSD-2-Clause. <b>MapLibre GL JS</b>, <b>PMTiles</b>: BSD-3-Clause. <b>MapLibre GL Leaflet</b>: ISC. <b>fflate</b>: MIT.</p>
+ <p><span>Schriften</span> <b>Sora</b>, <b>Manrope</b>: SIL Open Font License 1.1.</p>
+ <p><b>Karten:</b> <span>© OpenStreetMap-Mitwirkende (ODbL)</span>. <span>Community-Karte: dazu Protomaps, Höhen von Mapterhorn.</span></p>
+ <p><b>Ladesäulen:</b> <span>OpenStreetMap oder die Quelle, die direkt bei der Karte steht. Österreich:</span> <a href="https://www.e-control.at" target=_blank rel=noopener lang=de>Datenquelle: E-Control</a>.</p>
+ <p><b>Strompreise:</b> <span>aWATTar oder energy-charts.info. Die Lizenz der Preisdaten steht beim Preis.</span></p>
+ <p>Alle mitgelieferten Teile mit Lizenztext stehen in der Datei <code>DRITTANBIETER.txt</code> im Programmordner.</p>
 </div>
 </div></body></html>""".replace("@@FARBEN@@", gd.farb_variablen())
 
@@ -1610,7 +1610,7 @@ function basiskarte(m){
     Object.values(stil.sources||{}).forEach(q=>{delete q.attribution;});
     m.attributionControl.setPrefix(false);
     window.GL_KARTE=L.maplibreGL({style:stil}).addTo(m);
-    m.attributionControl.addAttribution('© OpenStreetMap-Mitwirkende · Protomaps · Höhen: Mapterhorn');
+    m.attributionControl.addAttribution(__T('© OpenStreetMap-Mitwirkende · Protomaps · Höhen: Mapterhorn'));
     // Ladesaeulen zeigt dann die Karte selbst (Ebene 'chargers', wie Planer und Panoptes);
     // die eigenen Infos (Preis, Entfernung) haengen per Klick daran.
     window.OSM_SAEULEN=(stil.layers||[]).some(l=>l.id==='chargers');
@@ -1970,7 +1970,7 @@ async function kartenSpeichern(){const m=document.getElementById('kartenmsg');
   KARTEN.meine=r.meine;kartenSumme();m.textContent='✅ '+__T('Gespeichert — gilt auch auf /ev/ und im Planer.');
  }catch(e){m.textContent='⚠️ '+e;}}
 
-// 3D-Auto wie in Panoptes (gemeinsame Modelle, CC BY 4.0 Nazh Design). Faellt still auf Foto/Silhouette zurueck.
+// 3D-Auto wie in Panoptes (gemeinsame eigene Modelle). Faellt still auf Foto/Silhouette zurueck.
 const AUTO3D={ok:null,farbe:null,lack:[],r:null,grund:'',still:false,wieder:0};
 function auto3dNochmal(){AUTO3D.ok=null;AUTO3D.lack=[];AUTO3D.grund='';document.getElementById('car').dataset.p='';load();}
 async function auto3d(car,s){AUTO3D.ok='laedt';
@@ -1984,8 +1984,8 @@ async function auto3d(car,s){AUTO3D.ok='laedt';
   car.dataset.p='3d';
   car.innerHTML='<div class=wrap><canvas id=auto3d style="width:100%;max-width:560px;height:250px;display:block"></canvas>'+
    '<div class=hint id=laedt3d>⏳ '+__T('3D-Modell wird geladen …')+'</div>'+
-   '<div class=vehicle-caption><strong>'+esc(s.model||i.name)+'</strong><span>3D: '+esc(i.attribution)+
-   ' · <a href="'+esc(i.lizenzen)+'" target=_blank rel=noopener style="color:inherit">'+esc(__T('Lizenz'))+'</a></span></div>'+
+   '<div class=vehicle-caption><strong>'+esc(s.model||i.name)+'</strong><span>3D: '+esc(__T(i.license||''))+
+   ' · <a href="/about#lizenzen" style="color:inherit" title="'+esc(i.attribution||'')+'">'+esc(__T('Lizenz'))+'</a></span></div>'+
    '<div class=lackwahl>'+(i.farben||[]).map(f=>'<button type=button title="'+esc(f.name)+'" data-farbe="'+esc(f.hex)+
     '" style="background:'+esc(f.hex)+'"></button>').join('')+'</div>'+
    '<div class=hint><button type=button onclick="chooseCarPhoto()">📷 '+__T('Eigenes Autofoto hinzufügen')+'</button></div></div>';
@@ -1999,7 +1999,7 @@ async function auto3d(car,s){AUTO3D.ok='laedt';
   auto.traverse(o=>{if(o.isMesh){const n=((o.name||'')+' '+((o.material&&o.material.name)||'')).toLowerCase();
    if(n.includes(i.paint)){o.material=o.material.clone();AUTO3D.lack.push(o.material);}}});
   const box=new THREE.Box3().setFromObject(auto),gr=box.getSize(new THREE.Vector3()),mi=box.getCenter(new THREE.Vector3());
-  auto.position.sub(mi);const pivot=new THREE.Group();pivot.add(auto);sc.add(pivot);
+  auto.position.sub(mi);const pivot=new THREE.Group();pivot.add(auto);pivot.rotation.y=Math.PI;sc.add(pivot);   // Front der Modelle zeigt nach -Z: von vorn beginnen
   const lang=Math.max(gr.x,gr.z);cam.position.set(lang*1.15,lang*0.42,lang*1.15);cam.lookAt(0,-gr.y*0.05,0);
   const farbe=hex=>{AUTO3D.lack.forEach(m=>m.color&&m.color.set(hex));};
   farbe(i.farbe||((i.farben||[])[0]||{}).hex||'#E8E8EC');

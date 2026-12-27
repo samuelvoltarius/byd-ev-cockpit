@@ -69,9 +69,10 @@ Danach im Browser: <http://127.0.0.1:8099>
 
 Statt einer Silhouette zeigt das Cockpit dein Modell in 3D: dieselben Modelle wie in Panoptes, in deiner Lackfarbe
 (Farbknöpfe unter dem Auto). **Nur wenn du im Assistenten „Dein Auto in 3D“ anhakst** (Standard aus): Dann lädt das
-Cockpit das Modell (~1 MB) einmal vom Community-Server (der sieht dabei deine IP-Adresse und dein Automodell), prüft es
-per Prüfsumme und legt es auf deinem Rechner ab. Ohne Haken: neutrale Silhouette. Ein eigenes Foto hat Vorrang. Die Modelle stammen teils von Nazh Design (CC BY 4.0), teils sind es Eigenbauten des Panoptes-Projekts (CC0),
-Details unter „Über“.
+Cockpit das Modell (~0,3 MB) einmal vom Community-Server (der sieht dabei deine IP-Adresse und dein Automodell), prüft es
+per Prüfsumme und legt es auf deinem Rechner ab. Ohne Haken: neutrale Silhouette. Ein eigenes Foto hat Vorrang. Gibt es für dein Auto
+kein Modell, bleibt die Silhouette; ein anderes Auto zeigt das Cockpit nie. Die Modelle sind eigene Modelle von Panoptes, an Fotos von
+Wikimedia Commons vermessen; die Fotos sind nicht enthalten. Marken gehören ihren Inhabern. Details unter „Über“.
 
 ## Woher kommen die Daten? Du wählst
 
@@ -235,6 +236,8 @@ lesen darf (0600), und das Cockpit zeigt einen Warnhinweis.
 **EN:** Private hobby project, free and without warranty. Use at your own risk, for private use with your own vehicle only. Users alone are responsible for lawful use (data protection, camera recordings, remote commands, traffic rules). Guardian recordings are intended for your own private property only, without capturing public space or neighbouring property. To the extent permitted by law, the developer accepts no liability; liability for intent, gross negligence, personal injury and mandatory consumer rights remains unaffected. Not affiliated with BYD; all trademarks belong to their owners. See also LICENSE.
 
 Der Einrichtungs-Assistent zeigt diese Hinweise im ersten Schritt; weiter geht es erst mit Häkchen.
+
+Mitgelieferte Teile anderer Leute (Bibliotheken, Schriften) mit Lizenztexten: [DRITTANBIETER.txt](DRITTANBIETER.txt).
 
 ## Fragen & Fehler
 

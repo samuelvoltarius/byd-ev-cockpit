@@ -69,8 +69,10 @@ Then open <http://127.0.0.1:8099> in your browser.
 
 Instead of a silhouette the cockpit shows your model in 3D: the same models as in Panoptes, in your paint colour
 (colour buttons below the car). **Only if you tick "Your car in 3D" in the wizard** (off by default): the model
-(~1 MB) is then downloaded once from the community server (which sees your IP address and your car model), checked by
-checksum and stored on your computer. Without the tick: a neutral silhouette. Your own photo takes precedence. Models partly by Nazh Design (CC BY 4.0), partly built by the Panoptes project (CC0); details under "About".
+(~0.3 MB) is then downloaded once from the community server (which sees your IP address and your car model), checked by
+checksum and stored on your computer. Without the tick: a neutral silhouette. Your own photo takes precedence. If there is no
+model for your car, the silhouette stays; the cockpit never shows a different car. The models are Panoptes' own, measured from photos on
+Wikimedia Commons; the photos are not included. Trademarks belong to their owners. Details under "About".
 
 ## Where does the data come from? You choose
 
@@ -232,6 +234,8 @@ without desktop) they stay in the settings file readable only by your user (0600
 **EN:** Private hobby project, free and without warranty. Use at your own risk, for private use with your own vehicle only. Users alone are responsible for lawful use (data protection, camera recordings, remote commands, traffic rules). Guardian recordings are intended for your own private property only, without capturing public space or neighbouring property. To the extent permitted by law, the developer accepts no liability; liability for intent, gross negligence, personal injury and mandatory consumer rights remains unaffected. Not affiliated with BYD; all trademarks belong to their owners. See also LICENSE.
 
 The setup wizard shows these notes in its first step; you can only continue after ticking the box.
+
+Third-party parts in the package (libraries, fonts) and their licence texts: [DRITTANBIETER.txt](DRITTANBIETER.txt).
 
 ## Questions & bugs
 

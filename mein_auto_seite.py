@@ -121,6 +121,7 @@ input[type=range]{width:100%;accent-color:#B5F23D;padding:0}
 @media(max-width:620px){.wmnav{grid-template-columns:1fr 1fr}.wmnav .lime{grid-column:1/3;order:-1}}
 #t_pos{min-height:0}#t_pos .minimap{height:150px;border-radius:14px}#t_pos h2 .more{background:none;border:0;cursor:pointer;font:600 13px 'Manrope',system-ui,sans-serif}
 .pmg{height:62vh;border-radius:20px;overflow:hidden;background:#0A2238;display:grid;place-items:center;color:var(--ink-2);font-size:18px;text-align:center;padding:10px}
+.kquelle{position:absolute;right:0;bottom:0;max-width:100%;z-index:2;padding:2px 7px;border-radius:8px 0 0 0;background:rgba(10,34,56,.8);color:#A9C7CE;font-size:12px;line-height:1.3;pointer-events:none}
 .minimap{height:46px;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(135deg,#0A2238,#133248);display:grid;place-items:center;color:var(--ink-3);font-size:14px}
 .car{width:16px;height:16px;border-radius:50%;background:var(--lime);border:3px solid #0A2238;box-shadow:0 0 0 7px rgba(181,242,61,.18)}
 .alle{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-style:dashed;text-decoration:none;color:var(--ink)}
@@ -402,12 +403,12 @@ async function auto3d(s){
   const g=await lo.loadAsync('/modell3d/datei');const auto=g.scene,lack=[];
   auto.traverse(o=>{if(o.isMesh){const nm=((o.name||'')+' '+((o.material&&o.material.name)||'')).toLowerCase();if(nm.includes(i.paint)){o.material=o.material.clone();lack.push(o.material);}}});
   const box=new THREE.Box3().setFromObject(auto),gr=box.getSize(new THREE.Vector3()),mi=box.getCenter(new THREE.Vector3());
-  auto.position.sub(mi);const pivot=new THREE.Group();pivot.add(auto);sc.add(pivot);
+  auto.position.sub(mi);const pivot=new THREE.Group();pivot.add(auto);pivot.rotation.y=Math.PI;sc.add(pivot);   // Front der Modelle zeigt nach -Z: von vorn beginnen
   const lang=Math.max(gr.x,gr.z);cam.position.set(lang*1.15,lang*0.42,lang*1.15);cam.lookAt(0,-gr.y*0.05,0);
   const farbe=i.farbe||((i.farben||[])[0]||{}).hex||'#E8E8EC';lack.forEach(m=>m.color&&m.color.set(farbe));
   const gro=()=>{const w=cv.clientWidth||240,h=cv.clientHeight||88;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();};gro();window.addEventListener('resize',gro);
   AUTO3D.r=r;r.setAnimationLoop(()=>{if(document.hidden)return;pivot.rotation.y+=0.004;r.render(sc,cam);});
-  el('cname').innerHTML=esc(modell((S&&(S.pan_modell||S.model))||'').nm||i.name||'')+(i.lackName?' · '+esc(i.lackName):'')+' · 3D: '+esc(i.author||'')+(i.license?', '+esc(String(i.license).replace('-',' ').replace('-',' ')):'')+' · <a href="'+esc(i.lizenzen||'#')+'" target=_blank rel=noopener style="color:inherit" title="'+esc(i.attribution||'')+'">'+esc(__T('Lizenz'))+'</a>';
+  el('cname').innerHTML=esc(modell((S&&(S.pan_modell||S.model))||'').nm||i.name||'')+(i.lackName?' · '+esc(i.lackName):'')+' · 3D: '+esc(__T(i.license||''))+' · <a href="/about#lizenzen" style="color:inherit" title="'+esc(i.attribution||'')+'">'+esc(__T('Lizenz'))+'</a>';
   AUTO3D.ok=true;
  }catch(e){AUTO3D.ok=false;el('car').innerHTML=SILH;el('cname').textContent='';fzBild(S);}}
 // 1.25.1 (Alfred 03.12.): offizielles Bild VOR dem 3D-Modell. 3D nur als Ersatz ohne Bild oder bei "3D statt Bild".
@@ -423,6 +424,8 @@ function fzBild(s){if(AUTO3D.ok!==false||!s)return;const c=el('car');
  if(c.dataset.fzb)return;c.dataset.fzb='1';
  const i=new Image();i.className='fzb';i.alt=modell(s.pan_modell||s.model).nm||'';i.onload=()=>{c.innerHTML='';c.appendChild(i);el('cname').textContent=__T('Bild: BYD');};
  i.onerror=()=>{c.dataset.fzb='';};i.src='/panoptes/fahrzeugbild';}
+// Pflichtangabe OpenStreetMap (ODbL) auf beiden Karten dieser Seite; Wortlaut wie auf der grossen Karte
+function quelleZeigen(k){const q=document.createElement('div');q.className='kquelle';q.textContent=__T('© OpenStreetMap-Mitwirkende · Protomaps · Höhen: Mapterhorn');k.appendChild(q);}
 // kleine Karte (nur mit Einwilligung fuer die Community-Karte), sonst Koordinaten
 let MAPOBJ=null;
 async function karte(s){
@@ -434,7 +437,7 @@ async function karte(s){
     const lade=u=>new Promise((o,n2)=>{const sc=document.createElement('script');sc.src=u;sc.onload=o;sc.onerror=n2;document.head.appendChild(sc);});
     lade('/static/maplibre-gl.js').then(()=>lade('/static/pmtiles.js')).then(ok,no);});
    if(window.pmtiles&&!window.__PMT){window.__PMT=1;maplibregl.addProtocol('pmtiles',new pmtiles.Protocol().tile);}
-   m.textContent='';MAPOBJ=new maplibregl.Map({container:'map',style:KARTEN_STIL,center:[s.longitude,s.latitude],zoom:13,interactive:true,attributionControl:false});MAPOBJ.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+   m.textContent='';MAPOBJ=new maplibregl.Map({container:'map',style:KARTEN_STIL,center:[s.longitude,s.latitude],zoom:13,interactive:true,attributionControl:false});quelleZeigen(m);MAPOBJ.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
    const d=document.createElement('div');d.className='car';MAPOBJ._mk=new maplibregl.Marker({element:d}).setLngLat([s.longitude,s.latitude]).addTo(MAPOBJ);
   }else if(MAPOBJ.setCenter){MAPOBJ.setCenter([s.longitude,s.latitude]);MAPOBJ._mk.setLngLat([s.longitude,s.latitude]);}
  }catch(e){MAPOBJ=0;m.textContent='📍';}}
@@ -625,7 +628,7 @@ function posGross(){
  if(!KARTEN_STIL||!window.maplibregl){k.textContent=__T('Die Karte ist aus. Unter Mehr → Einstellungen kannst du sie einschalten.');return;}
  k.textContent='';
  try{if(BIGMAP){BIGMAP.remove();BIGMAP=null;}
-  BIGMAP=new maplibregl.Map({container:'pm_karte',style:KARTEN_STIL,center:[s.longitude,s.latitude],zoom:15,attributionControl:false});
+  BIGMAP=new maplibregl.Map({container:'pm_karte',style:KARTEN_STIL,center:[s.longitude,s.latitude],zoom:15,attributionControl:false});quelleZeigen(k);
   BIGMAP.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
   const d=document.createElement('div');d.className='car';new maplibregl.Marker({element:d}).setLngLat([s.longitude,s.latitude]).addTo(BIGMAP);
  }catch(e){k.textContent='📍 '+z(s.latitude,5)+', '+z(s.longitude,5);}}

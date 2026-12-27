@@ -1443,14 +1443,42 @@ class _ManifestLazy:
     def __init__(self):
         self.m = None
 
-    def get(self):
+    def get(self, frisch=False):
         if self.m is None:
             import modell3d
             self.m = modell3d.Manifest()
-        return self.m.get()
+        return self.m.get(frisch)
 
 
 _MANIFEST = _ManifestLazy()
+
+
+def _modell3d_id(mani=None):
+    """Kennung des Autos: Panoptes (Kennung, sonst genauer Name) vor der Wahl im Assistenten. '' = unbekannt."""
+    import modell3d
+    return (_STATE.get("pan_modell_id") or modell3d.modell_id(_STATE.get("pan_modell"), mani)
+            or gd.modell_id(_variante_id()))
+
+
+def _modell3d_datei():
+    """Bytes des 3D-Modells. Passt die Datei auf dem Server nicht zum gemerkten Manifest, einmal mit frischem Manifest."""
+    import modell3d
+    for frisch in (False, True):
+        mani = _MANIFEST.get(frisch)
+        m = modell3d.eintrag(mani, _modell3d_id(mani))
+        try:
+            if not m:
+                raise LookupError("kein eigenes Modell")
+            daten = Path(modell3d.datei(m, str(MODELL_DIR))).read_bytes()
+            break
+        except Exception:
+            if frisch:
+                raise
+    try:
+        modell3d.aufraeumen(mani, str(MODELL_DIR))
+    except OSError as e:
+        print("3D-Modell: alte Dateien nicht gelöscht:", type(e).__name__, e)
+    return daten
 _TARIFE = {"t": 0.0, "d": []}
 
 
@@ -3090,11 +3118,10 @@ class H(BaseHTTPRequestHandler):
             else:
                 self._send(b"", "text/plain", 404)
         elif p == "/modell3d/info":
-            # Gleiche 3D-Modelle wie Panoptes (Manifest auf byd.serveone.at/tiles/models/), mit Pflicht-Namensnennung
+            # Gleiche 3D-Modelle wie Panoptes (Manifest auf byd.serveone.at/tiles/models/), nur unsere eigenen
             try:
                 import modell3d
-                mid = _STATE.get("pan_modell_id") or gd.modell_id(_variante_id())     # Auto ist die Quelle (Panoptes 0.1.20)
-                if _CFG.get("modell3d") is not True or not mid:       # nur mit Einwilligung (Regel 2)
+                if _CFG.get("modell3d") is not True or not (_modell3d_id() or _STATE.get("pan_modell")):   # nur mit Einwilligung (Regel 2)
                     return self._send(json.dumps({"verfuegbar": False, "still": True}), "application/json")
                 try:
                     mani = _MANIFEST.get()
@@ -3102,9 +3129,11 @@ class H(BaseHTTPRequestHandler):
                     print("3D-Modell: Verzeichnis nicht erreichbar:", type(e).__name__, e)
                     return self._send(json.dumps({"verfuegbar": False, "grund": "Modell-Verzeichnis nicht erreichbar (%s)"
                                                   % type(e).__name__}), "application/json")
+                mid = _modell3d_id(mani)
                 m = modell3d.eintrag(mani, mid)
                 if not m:
-                    return self._send(json.dumps({"verfuegbar": False, "grund": "Modell „%s“ ist gerade nicht verfügbar" % mid}),
+                    return self._send(json.dumps({"verfuegbar": False, "grund": "Modell „%s“ ist gerade nicht verfügbar"
+                                                  % (mid or _STATE.get("pan_modell"))}),
                                       "application/json")
                 d = modell3d.info(m, mani.get("paintPresets") or [])
                 pl = _STATE.get("pan_lack")
@@ -3116,11 +3145,9 @@ class H(BaseHTTPRequestHandler):
                 self._send(json.dumps({"verfuegbar": False, "grund": type(e).__name__}), "application/json")
         elif p == "/modell3d/datei":
             try:
-                import modell3d
-                m = modell3d.eintrag(_MANIFEST.get(), _STATE.get("pan_modell_id") or gd.modell_id(_variante_id()))
-                if not m or _CFG.get("modell3d") is not True:
+                if _CFG.get("modell3d") is not True:
                     raise LookupError
-                self._send(Path(modell3d.datei(m, str(MODELL_DIR))).read_bytes(), "model/gltf-binary")
+                self._send(_modell3d_datei(), "model/gltf-binary")
             except Exception as e:
                 print("3D-Modell: Datei nicht geladen:", type(e).__name__, e)
                 self._send(("Modell-Datei nicht geladen (%s)" % type(e).__name__).encode("utf-8"), "text/plain", 404)
