@@ -1553,13 +1553,13 @@ FILM = {
 def film_bereich(lang):
     """Film (27.12.2026, Alfred: „film ja“): am PC quer, am Handy hoch; lädt erst beim Abspielen."""
     f = FILM[lang]
-    v = "".join('<video class="film-%s" controls playsinline preload="none" poster="/panoptes/film/panoptes-film-%s.webp" width="%d" height="%d" aria-label="%s">'
-                '<source src="/panoptes/film/panoptes-film-%s-web.mp4" type="video/mp4"></video>' % (x, x, w, h, html.escape(f["a"]), x)
+    v = "".join('<video class="film-%s" controls playsinline preload="none" poster="/panoptes/bilder/film/panoptes-film-%s.webp" width="%d" height="%d" aria-label="%s">'
+                '<source src="/panoptes/bilder/film/panoptes-film-%s-web.mp4" type="video/mp4"></video>' % (x, x, w, h, html.escape(f["a"]), x)
                 for x, w, h in (("quer", 1280, 720), ("hoch", 720, 1280)))
     return ('  <style>.film{padding:36px 0 8px}.film video{display:block;width:100%%;height:auto;border-radius:18px;background:#05080c}.film .film-hoch{display:none;max-width:420px;margin:0 auto}'
             '.film .fussnote{font-size:.9rem;margin:.8rem 0 0}.film details{font-size:.9rem;margin-top:.4rem}@media(max-width:640px){.film .film-quer{display:none}.film .film-hoch{display:block}}</style>\n'
             '  <section class="film" id="film"><div class="huelle"><div class="abschnitt-kopf"><h2>%s</h2><p>%s</p></div>%s'
-            '<p class="fussnote">%s %s <a href="/panoptes/film/panoptes-film-quer.mp4" download>%s</a> (19 MB) · <a href="/panoptes/film/panoptes-film-hoch.mp4" download>%s</a> (18 MB)</p>'
+            '<p class="fussnote">%s %s <a href="/panoptes/bilder/film/panoptes-film-quer.mp4" download>%s</a> (19 MB) · <a href="/panoptes/bilder/film/panoptes-film-hoch.mp4" download>%s</a> (18 MB)</p>'
             '<details><summary>%s</summary><p>%s</p></details></div></section>\n'
             % (f["h"], f["p"], v, f["n"], f["l"], f["q"], f["k"], f["s"], f["c"]))
 
