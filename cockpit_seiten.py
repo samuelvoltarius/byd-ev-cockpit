@@ -7,6 +7,7 @@ evcockpit.py importiert alle Namen von hier (ev.COCKPIT, ev.WIZARD ... bleiben g
 import econtrol
 import gemeinsame_daten as gd
 from abfrage_js import ABFRAGE_JS
+from auto3d_js import AUTO3D_JS
 
 
 # ---------------------------------------------------------------- Impressum / Haftung
@@ -415,12 +416,12 @@ code{background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px;font-size:12.5p
   <div class=chk>
    <input type=checkbox id=modell3d>
    <div><div class=h>🚗 Dein Auto in 3D</div>
-    <small>Lädt einmal das 3D-Modell deines Autos vom Server der BYD-Community (byd.serveone.at). Der Server sieht dabei deine IP-Adresse und welches Modell du fährst. Ohne Haken: neutrale Silhouette oder dein Foto.</small></div>
+    <small>Lädt einmal das 3D-Modell deines Autos vom Server der BYD-Community (byd.serveone.at). Der Server sieht dabei deine IP-Adresse und welches Modell du fährst. Ohne Haken: das Bild von BYD, falls es eines gibt, sonst eine neutrale Silhouette.</small></div>
   </div>
   <div class=chk>
-   <input type=checkbox id=bild3d>
-   <div><div class=h>3D statt Bild</div>
-    <small>Gibt es das offizielle Bild deines Autos (aus Panoptes oder von BYD), zeigt die Startseite das Bild. Mit Haken zeigt sie stattdessen das 3D-Modell (braucht den Haken oben).</small></div>
+   <input type=checkbox id=bydbild>
+   <div><div class=h>BYD-Bild statt 3D</div>
+    <small>Die Startseite zeigt dein Auto als 3D-Modell. Mit Haken zeigt sie stattdessen das Bild von BYD, falls es eines gibt.</small></div>
   </div>
   <label>Foto deines Autos (optional)</label>
   <input type=file id=photofile accept="image/*" onchange="pickphoto(this)">
@@ -746,7 +747,7 @@ function vorfuellen(){
  document.getElementById('planerfahrten').checked=!!VOR.planer_fahrten;
  {const q=['community','osm'].includes(VOR.kartenquelle)?VOR.kartenquelle:'keine';document.getElementById('kq_'+q).checked=true;}
  document.getElementById('modell3d').checked=VOR.modell3d===true;
- document.getElementById('bild3d').checked=VOR.bild_3d===true;
+ document.getElementById('bydbild').checked=VOR.byd_bild===true;
  if(VOR.has_planer_token) document.getElementById('planerlink').placeholder='••••••• (gespeichert — leer lassen zum Behalten)';
  if(VOR.planer_fahrzeug){const o=document.createElement('option');o.value=o.textContent=VOR.planer_fahrzeug;o.selected=true;
   document.getElementById('planerfz').appendChild(o);}
@@ -1002,7 +1003,7 @@ async function save(){const m=document.getElementById('smsg');
  b.kartenquelle=(document.querySelector('input[name=kartenquelle]:checked')||{}).value||'keine';
  b.karte=b.kartenquelle==='community'?'community':'osm';
  b.modell3d=document.getElementById('modell3d').checked;
- b.bild_3d=document.getElementById('bild3d').checked;
+ b.byd_bild=document.getElementById('bydbild').checked;
  b.panoptes=document.getElementById('panoptes').checked;
  b.panoptes_url=(document.getElementById('panoptesurl').value.trim()===(VOR.panoptes_url||''))?(VOR.panoptes_url||''):panUrl();
  b.panoptes_code=document.getElementById('panoptescode').value.trim();
@@ -1971,16 +1972,14 @@ async function kartenSpeichern(){const m=document.getElementById('kartenmsg');
  }catch(e){m.textContent='⚠️ '+e;}}
 
 // 3D-Auto wie in Panoptes (gemeinsame eigene Modelle). Faellt still auf Foto/Silhouette zurueck.
-const AUTO3D={ok:null,farbe:null,lack:[],r:null,grund:'',still:false,wieder:0};
-function auto3dNochmal(){AUTO3D.ok=null;AUTO3D.lack=[];AUTO3D.grund='';document.getElementById('car').dataset.p='';load();}
+// @@AUTO3D_JS@@
+const AUTO3D={ok:null,grund:'',still:false,wieder:0};
+function auto3dNochmal(){AUTO3D.ok=null;AUTO3D.grund='';document.getElementById('car').dataset.p='';load();}
 async function auto3d(car,s){AUTO3D.ok='laedt';
  car.dataset.p='laedt';car.innerHTML='<div class=wrap><div class=ph>⏳ '+__T('3D-Modell wird geladen …')+'</div></div>';
  try{const i=await (await fetch('/modell3d/info',{cache:'no-store'})).json();
   if(!i.verfuegbar)throw {grund:i.grund||'',still:!!i.still};
   if(!window.WebGLRenderingContext)throw {grund:__T('Dieser Browser kann kein WebGL'),still:false};
-  const THREE=await import('three');
-  const {GLTFLoader}=await import('/static/three/examples/jsm/loaders/GLTFLoader.js');
-  const {DRACOLoader}=await import('/static/three/examples/jsm/loaders/DRACOLoader.js');
   car.dataset.p='3d';
   car.innerHTML='<div class=wrap><canvas id=auto3d style="width:100%;max-width:560px;height:250px;display:block"></canvas>'+
    '<div class=hint id=laedt3d>⏳ '+__T('3D-Modell wird geladen …')+'</div>'+
@@ -1989,25 +1988,9 @@ async function auto3d(car,s){AUTO3D.ok='laedt';
    '<div class=lackwahl>'+(i.farben||[]).map(f=>'<button type=button title="'+esc(f.name)+'" data-farbe="'+esc(f.hex)+
     '" style="background:'+esc(f.hex)+'"></button>').join('')+'</div>'+
    '<div class=hint><button type=button onclick="chooseCarPhoto()">📷 '+__T('Eigenes Autofoto hinzufügen')+'</button></div></div>';
-  const cv=document.getElementById('auto3d'),r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-  r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
-  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,0.1,100);
-  sc.add(new THREE.HemisphereLight(0xeaf6f8,0x0a2238,2.2));const dl=new THREE.DirectionalLight(0xffffff,2.4);dl.position.set(4,6,5);sc.add(dl);
-  const dr=new DRACOLoader();dr.setDecoderPath('/static/three/examples/jsm/libs/draco/gltf/');
-  const lo=new GLTFLoader();lo.setDRACOLoader(dr);
-  const g=await lo.loadAsync('/modell3d/datei');const auto=g.scene;
-  auto.traverse(o=>{if(o.isMesh){const n=((o.name||'')+' '+((o.material&&o.material.name)||'')).toLowerCase();
-   if(n.includes(i.paint)){o.material=o.material.clone();AUTO3D.lack.push(o.material);}}});
-  const box=new THREE.Box3().setFromObject(auto),gr=box.getSize(new THREE.Vector3()),mi=box.getCenter(new THREE.Vector3());
-  auto.position.sub(mi);const pivot=new THREE.Group();pivot.add(auto);pivot.rotation.y=Math.PI;sc.add(pivot);   // Front der Modelle zeigt nach -Z: von vorn beginnen
-  const lang=Math.max(gr.x,gr.z);cam.position.set(lang*1.15,lang*0.42,lang*1.15);cam.lookAt(0,-gr.y*0.05,0);
-  const farbe=hex=>{AUTO3D.lack.forEach(m=>m.color&&m.color.set(hex));};
-  farbe(i.farbe||((i.farben||[])[0]||{}).hex||'#E8E8EC');
+  const {farbe}=await evcAuto3d(document.getElementById('auto3d'),i);
   car.querySelectorAll('[data-farbe]').forEach(b=>b.onclick=async()=>{farbe(b.dataset.farbe);
    try{await fetch('/modell3d/farbe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({farbe:b.dataset.farbe})});}catch(e){}});
-  const groesse=()=>{const w=cv.clientWidth||520,h=cv.clientHeight||250;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();};
-  groesse();window.addEventListener('resize',groesse);
-  r.setAnimationLoop(()=>{if(document.hidden)return;pivot.rotation.y+=0.004;r.render(sc,cam);});
   const l3=document.getElementById('laedt3d');if(l3)l3.remove();
   AUTO3D.ok=true;
  }catch(e){AUTO3D.ok=false;AUTO3D.still=!!(e&&e.still);
@@ -2374,7 +2357,7 @@ async function wbZeile(){
  }catch(e){k.style.display='none';}}
 setInterval(wbZeile,20000);setTimeout(wbZeile,1500);
 setInterval(freshness,5000);glockeMalen();load();
-</script></body></html>""".replace("// @@ABFRAGE_JS@@\n", ABFRAGE_JS).replace("// @@EC_JS@@\n", econtrol.JS)\
+</script></body></html>""".replace("// @@ABFRAGE_JS@@\n", ABFRAGE_JS).replace("// @@AUTO3D_JS@@\n", AUTO3D_JS).replace("// @@EC_JS@@\n", econtrol.JS)\
     .replace("@@EC_KARTE@@", econtrol.kasten("ec_karte")).replace("@@EC_LISTE@@", econtrol.kasten("ec_liste")).replace("@@FARBEN@@", gd.farb_variablen())
 
 

@@ -2,6 +2,9 @@
 import os
 import tempfile
 import time
+import json
+import shutil
+import subprocess
 import unittest
 
 os.environ.setdefault("EVCOCKPIT_CFGDIR", tempfile.mkdtemp(prefix="evc-04327-"))
@@ -289,27 +292,96 @@ class Vorheizen0142_28(unittest.TestCase):
         self.assertIn("cmd('heat_defrost',Math.max(28,TEMP))", H)             # Stufe 12 wie die Handy-Apps
 
 
-class BildVor3D(unittest.TestCase):
-    """1.25.1 (Alfred 03.12.): offizielles Bild vor dem 3D-Modell, 3D nur als Ersatz oder ausdruecklich gewaehlt."""
+class EigenesModellVorBydBild(unittest.TestCase):
+    """Alfred 27.12.: das eigene 3D-Modell steht vor dem BYD-Bild (umgekehrt zu 1.25.1)."""
 
-    def test_startseite(self):
+    NODE = shutil.which("node")
+
+    def _ablauf(self, *schritte, verfuegbar=True, laedt=True, bild=True, wieder=60000):
+        """Fuehrt autoBild/auto3d/fzBild der echten Seite je Schritt (= eine /data-Antwort) aus, gibt je Schritt an, was zu sehen ist."""
+        if not self.NODE:
+            self.skipTest("node fehlt")
         H = mein_auto_seite.seite("", "", ev.COCKPIT)
-        self.assertIn("zeichne(s);autoBild(s);", H)
-        f = H.split("function autoBild(s){")[1].split("\nfunction ")[0]
-        self.assertIn("if(s.fahrzeugbild&&!s.bild_3d)", f)
-        self.assertIn("setAnimationLoop(null)", f)                     # laufendes 3D wird angehalten, wenn das Bild kommt
+        code = "async function auto3d(s){" + H.split("async function auto3d(s){")[1].split("// Pflichtangabe OpenStreetMap")[0]
+        js = """
+const els={};const el=n=>els[n]=els[n]||{innerHTML:'SILH',set textContent(t){this.innerHTML=t;},dataset:{},appendChild(i){this.innerHTML='BYDBILD';}};
+const window={WebGLRenderingContext:1},SILH='SILH',__T=x=>x,esc=x=>x,modell=n=>({nm:n});let S=null,AUTO3D={ok:null},beendet=0;const uhren=[],spaeter=globalThis.setTimeout;
+globalThis.setTimeout=(f,ms)=>{const t=spaeter(f,ms===60000?WIEDER:ms);uhren.push(t);return t;};let versuche=0;const WIEDER=%s;
+const fetch=async()=>({json:async()=>({verfuegbar:%s,license:'eigenes Modell'})});
+async function evcAuto3d(){if(!%s&&(WIEDER>99||versuche++<1))throw Error('x');return {ende(){beendet++;}};}
+class Image{set src(v){setTimeout(()=>%s?this.onload():this.onerror(),0);}}
+%s
+(async()=>{const aus=[];for(const s of %s){S=s;autoBild(s);await new Promise(r=>setTimeout(r,15));autoBild(s);await new Promise(r=>setTimeout(r,15));
+ const c=el('car').innerHTML;aus.push([c.includes('canvas')?'3D':c,el('cname').innerHTML.includes('Bild: BYD'),beendet]);}
+ console.log(JSON.stringify(aus));process.exitCode=0;for(const t of uhren)clearTimeout(t);})();""" % (json.dumps(wieder), json.dumps(verfuegbar), json.dumps(laedt), json.dumps(bild), code, json.dumps(schritte))
+        p = subprocess.run([self.NODE, "-"], input=js.encode("utf-8"), capture_output=True, timeout=30)
+        self.assertEqual(p.returncode, 0, p.stderr.decode("utf-8", "replace")[-600:])
+        return [tuple(x) for x in json.loads(p.stdout)]
 
-    def test_einstellung_standard_aus(self):
-        self.assertIn("id=bild3d", ev.WIZARD)
-        self.assertIn("b.bild_3d=document.getElementById('bild3d').checked", ev.WIZARD)
-        self.assertEqual(ev.VERSION, "1.31.0")                 # Pin: bei jedem Release mitziehen
+    MIT = {"model": "BYD Seal", "fahrzeugbild": True}
+    WAHL = dict(MIT, byd_bild=True)
 
-    def test_data_liest_einwilligung_nicht_als_vorzug(self):
+    def test_eigenes_modell_ist_standard(self):
+        self.assertEqual(self._ablauf(self.MIT), [("3D", False, 0)])
+
+    def test_kein_passendes_modell_zeigt_byd_bild(self):
+        self.assertEqual(self._ablauf(self.MIT, verfuegbar=False), [("BYDBILD", True, 0)])
+
+    def test_modell_laedt_nicht_zeigt_byd_bild(self):
+        self.assertEqual(self._ablauf(self.MIT, laedt=False), [("BYDBILD", True, 0)])
+
+    def test_ladefehler_zweiter_versuch(self):
+        self.assertEqual(self._ablauf(self.MIT, self.MIT, self.MIT, laedt=False, wieder=40)[-1], ("3D", False, 0))
+        self.assertEqual(self._ablauf(self.WAHL, self.WAHL, self.WAHL, wieder=40)[-1], ("BYDBILD", True, 0))
+
+    def test_weder_modell_noch_bild_zeigt_silhouette(self):
+        self.assertEqual(self._ablauf({"model": "BYD Seal"}, verfuegbar=False), [("SILH", False, 0)])
+
+    def test_byd_bild_gewaehlt(self):
+        self.assertEqual(self._ablauf(self.WAHL), [("BYDBILD", True, 0)])
+
+    def test_byd_bild_gewaehlt_aber_nicht_da(self):
+        self.assertEqual(self._ablauf({"model": "BYD Seal", "byd_bild": True}), [("3D", False, 0)])
+        self.assertEqual(self._ablauf(self.WAHL, bild=False), [("3D", False, 0)])
+
+    def test_umschalten_hin_und_zurueck(self):
+        self.assertEqual(self._ablauf(self.MIT, self.WAHL, self.MIT),
+                         [("3D", False, 0), ("BYDBILD", True, 1), ("3D", False, 1)])
+
+    def test_auto_erst_spaeter_bekannt(self):
+        self.assertEqual(self._ablauf({"fahrzeugbild": False}, self.MIT)[-1][0], "3D")
+
+    def test_alte_einstellung_zaehlt_nicht(self):
         gesichert = dict(ev._CFG)
         try:
-            ev._CFG.clear()
-            ev._CFG.update(modell3d=True)                               # Alfreds bestehende 3D-Einwilligung
-            self.assertFalse(ev._CFG.get("bild_3d") is True and ev._CFG.get("modell3d") is True)
+            for alt in ({"bild_3d": False}, {"bild_3d": True}, {}):
+                ev._CFG.clear()
+                ev._CFG.update(modell3d=True, **alt)
+                self.assertIs(ev._CFG.get("byd_bild") is True, False)
         finally:
             ev._CFG.clear()
             ev._CFG.update(gesichert)
+        with open(ev.__file__, encoding="utf-8") as f:
+            q = f.read()
+        self.assertIn('d["byd_bild"] = _CFG.get("byd_bild") is True', q)
+        self.assertNotIn('_CFG.get("bild_3d")', q)
+
+    def test_schalter_und_texte(self):
+        self.assertIn("id=bydbild>", ev.WIZARD)                     # ab Werk ohne Haken
+        self.assertIn("BYD-Bild statt 3D", ev.WIZARD)
+        self.assertNotIn("3D statt Bild", ev.WIZARD)
+        self.assertIn("b.byd_bild=document.getElementById('bydbild').checked", ev.WIZARD)
+        import cockpit_texte
+        self.assertEqual(cockpit_texte._I18N["BYD-Bild statt 3D"], "BYD picture instead of 3D")
+        for t in ("Die Startseite zeigt dein Auto als 3D-Modell. Mit Haken zeigt sie stattdessen das Bild von BYD, falls es eines gibt.",):
+            self.assertIn(t, ev.WIZARD)
+            self.assertIn(t, cockpit_texte._I18N)
+        self.assertEqual(ev.VERSION, "1.31.0")                 # Pin: bei jedem Release mitziehen
+
+    def test_gemeinsame_3d_ansicht(self):
+        import auto3d_js
+        for h in (mein_auto_seite.seite("", "", ev.COCKPIT), ev.COCKPIT):
+            self.assertEqual(h.count("async function evcAuto3d("), 1)
+            self.assertNotIn("@@AUTO3D_JS@@", h)
+        self.assertIn("sc.environment=", auto3d_js.AUTO3D_JS)       # ohne Umgebung wird Metalliclack schwarz
+        self.assertIn("addEventListener('resize',passe)", auto3d_js.AUTO3D_JS)

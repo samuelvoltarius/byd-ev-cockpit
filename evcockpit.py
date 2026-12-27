@@ -2320,7 +2320,7 @@ SAVE_FELDER = frozenset((
     "vin", "battery_kwh", "battery_kwh_hand", "model", "variante", "photo_data", "tyre_target", "features",
     "lan", "update_check", "count_optin", "show_price", "poll_min", "show_chargers",
     "charger_url", "charger_token", "planer", "planer_link", "disclaimer_ok", "planer_fahrzeug",
-    "planer_fahrten", "kartenquelle", "karte", "modell3d", "bild_3d",
+    "planer_fahrten", "kartenquelle", "karte", "modell3d", "byd_bild",
     "panoptes", "panoptes_url", "panoptes_code", "pv", "pv_url", "pv_token", "pv_entity",
     "ha", "ha_host", "ha_port", "ha_user", "ha_pass", "datenquelle",
     "ha_src_url", "ha_src_token", "ha_src_map", "sentry", "car_adb",
@@ -3063,7 +3063,7 @@ class H(BaseHTTPRequestHandler):
         vor = {k: _CFG.get(k) for k in ("username", "country_code", "time_zone", "vin", "model",
                                         "battery_kwh", "battery_quelle", "battery_schaetzung", "battery_nenn", "tyre_target", "lan", "count_optin", "show_price",
                                         "poll_min", "sentry", "car_adb", "show_chargers", "charger_url", "update_check", "features",
-                                        "planer", "planer_fahrzeug", "planer_fahrten", "karte", "modell3d", "bild_3d", "kartenquelle",
+                                        "planer", "planer_fahrzeug", "planer_fahrten", "karte", "modell3d", "byd_bild", "kartenquelle",
                                         "panoptes", "panoptes_url",
                                         "ha", "ha_host", "ha_port", "ha_user",
                                         "pv", "pv_url", "pv_entity",
@@ -3517,7 +3517,7 @@ class H(BaseHTTPRequestHandler):
                 d["nachfrage"] = ladenachfrage.anzeige(_NACHFRAGE["d"])
             d["reifen"] = _reifen_urteil(_STATE)
             d["fahrzeugbild"] = _fahrzeugbild_da()
-            d["bild_3d"] = _CFG.get("bild_3d") is True and _CFG.get("modell3d") is True     # 1.25.1: Bild vor 3D, ausser ausdruecklich gewaehlt
+            d["byd_bild"] = _CFG.get("byd_bild") is True     # eigenes 3D-Modell vor BYD-Bild (Alfred 27.12.); das alte "bild_3d" zaehlt nicht mehr
             d["features"] = _CFG.get("features") or {}
             # Kein eigenes Foto -> welche Silhouette passt zum Modell?
             if not d["photo"]:

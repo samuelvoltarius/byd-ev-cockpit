@@ -9,6 +9,7 @@ import re
 import anpassen
 import gemeinsame_daten as gd
 from abfrage_js import ABFRAGE_JS
+from auto3d_js import AUTO3D_JS
 
 CSS = r"""
 *{box-sizing:border-box}
@@ -44,7 +45,8 @@ body{margin:0;color:var(--ink);min-height:100vh}
 .hero-txt .band{color:var(--ink-2);font-size:14px;margin:6px 0 10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .carimg{height:104px;margin:0 0 4px;display:grid;place-items:center}
-.carimg canvas{width:100%;max-width:240px;height:88px;display:block}
+.carimg:has(canvas){height:auto}
+.carimg canvas{width:100%;height:170px;display:block}
 .carimg .ph{color:var(--ink-3);font-size:14px;text-align:center}
 .carimg img.fzb{max-width:260px;max-height:104px;width:auto;height:auto;display:block;margin:0 auto;object-fit:contain}
 .woche{display:flex;gap:6px;align-items:flex-end;height:64px;margin:8px 0 4px}.woche .tag{flex:1;display:flex;gap:2px;align-items:flex-end;height:100%}
@@ -388,42 +390,33 @@ function freshness(){
 setInterval(freshness,5000);
 // Auto-Bild: Modell aus dem Panoptes-Katalog (3D, nur mit Einwilligung), sonst Name; keine frei waehlbare Farbe (Auto ist die Quelle)
 let AUTO3D={ok:null};
+// @@AUTO3D_JS@@
 async function auto3d(s){
- if(AUTO3D.ok!==null)return;AUTO3D.ok='laedt';
+ if(AUTO3D.ok!==null)return;AUTO3D.ok='laedt';AUTO3D.wahl=false;delete el('car').dataset.fzb;
  try{const i=await (await fetch('/modell3d/info',{cache:'no-store'})).json();
   if(!i.verfuegbar||!window.WebGLRenderingContext)throw {};
-  const THREE=await import('three');
-  const {GLTFLoader}=await import('/static/three/examples/jsm/loaders/GLTFLoader.js');
-  const {DRACOLoader}=await import('/static/three/examples/jsm/loaders/DRACOLoader.js');
   el('car').innerHTML='<canvas id=auto3d></canvas>';
-  const cv=el('auto3d'),r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
-  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,0.1,100);
-  sc.add(new THREE.HemisphereLight(0xeaf6f8,0x0a2238,2.2));const dl=new THREE.DirectionalLight(0xffffff,2.4);dl.position.set(4,6,5);sc.add(dl);
-  const dr=new DRACOLoader();dr.setDecoderPath('/static/three/examples/jsm/libs/draco/gltf/');const lo=new GLTFLoader();lo.setDRACOLoader(dr);
-  const g=await lo.loadAsync('/modell3d/datei');const auto=g.scene,lack=[];
-  auto.traverse(o=>{if(o.isMesh){const nm=((o.name||'')+' '+((o.material&&o.material.name)||'')).toLowerCase();if(nm.includes(i.paint)){o.material=o.material.clone();lack.push(o.material);}}});
-  const box=new THREE.Box3().setFromObject(auto),gr=box.getSize(new THREE.Vector3()),mi=box.getCenter(new THREE.Vector3());
-  auto.position.sub(mi);const pivot=new THREE.Group();pivot.add(auto);pivot.rotation.y=Math.PI;sc.add(pivot);   // Front der Modelle zeigt nach -Z: von vorn beginnen
-  const lang=Math.max(gr.x,gr.z);cam.position.set(lang*1.15,lang*0.42,lang*1.15);cam.lookAt(0,-gr.y*0.05,0);
-  const farbe=i.farbe||((i.farben||[])[0]||{}).hex||'#E8E8EC';lack.forEach(m=>m.color&&m.color.set(farbe));
-  const gro=()=>{const w=cv.clientWidth||240,h=cv.clientHeight||88;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();};gro();window.addEventListener('resize',gro);
-  AUTO3D.r=r;r.setAnimationLoop(()=>{if(document.hidden)return;pivot.rotation.y+=0.004;r.render(sc,cam);});
+  AUTO3D.s=await evcAuto3d(el('auto3d'),i);
   el('cname').innerHTML=esc(modell((S&&(S.pan_modell||S.model))||'').nm||i.name||'')+(i.lackName?' · '+esc(i.lackName):'')+' · 3D: '+esc(__T(i.license||''))+' · <a href="/about#lizenzen" style="color:inherit" title="'+esc(i.attribution||'')+'">'+esc(__T('Lizenz'))+'</a>';
   AUTO3D.ok=true;
- }catch(e){AUTO3D.ok=false;el('car').innerHTML=SILH;el('cname').textContent='';fzBild(S);}}
-// 1.25.1 (Alfred 03.12.): offizielles Bild VOR dem 3D-Modell. 3D nur als Ersatz ohne Bild oder bei "3D statt Bild".
+ }catch(e){AUTO3D.ok=false;el('car').innerHTML=SILH;el('cname').textContent='';fzBild(S);
+  if(e instanceof Error&&!AUTO3D.wieder){AUTO3D.wieder=1;setTimeout(()=>{if(AUTO3D.ok===false&&!AUTO3D.wahl){AUTO3D.ok=null;autoBild(S);}},60000);}}}   // Ladefehler: ein zweiter Versuch von selbst
+// Alfred 27.12.: das eigene 3D-Modell VOR dem BYD-Bild. BYD-Bild nur, wenn kein eigenes Modell passt oder laedt oder "BYD-Bild statt 3D" gewaehlt ist.
+let BYDWEG=false;                     // BYD-Bild liess sich nicht laden -> dann doch das eigene Modell
+function autoWeg(){if(AUTO3D.s)AUTO3D.s.ende();AUTO3D.s=null;const c=el('car');delete c.dataset.fzb;c.innerHTML=SILH;el('cname').textContent='';}
 function autoBild(s){
- if(s.fahrzeugbild&&!s.bild_3d){
-  if(AUTO3D.ok===true&&AUTO3D.r){try{AUTO3D.r.setAnimationLoop(null);AUTO3D.r.dispose();}catch(e){}}
-  if(AUTO3D.ok!==false){AUTO3D.ok=false;el('car').innerHTML=SILH;el('cname').textContent='';}
-  fzBild(s);return;}
+ const k=[s.pan_modell_id||'',s.pan_modell||'',s.model||''].join('|');
+ if(AUTO3D.ok==='laedt')return;                       // erst fertig laden, der naechste Durchgang entscheidet
+ if(k!=='||'&&AUTO3D.k!==k){if(AUTO3D.k!==undefined){autoWeg();BYDWEG=false;}AUTO3D.k=k;AUTO3D.ok=null;}      // Auto erst jetzt bekannt oder gewechselt
+ if(s.byd_bild&&s.fahrzeugbild&&!BYDWEG){if(AUTO3D.ok!==false){autoWeg();AUTO3D.ok=false;}fzBild(s);return;}
+ if(AUTO3D.wahl&&!s.byd_bild)AUTO3D.ok=null;          // Schalter wieder aus
  auto3d(s);fzBild(s);}
-// Panoptes 0.1.43.25/26: offizielles BYD-Fahrzeugbild aus dem Auto (oder von BYD). Fehlt es: Silhouette.
-function fzBild(s){if(AUTO3D.ok!==false||!s)return;const c=el('car');
+// Offizielles BYD-Fahrzeugbild aus dem Auto (oder von BYD), nur wenn kein eigenes Modell zu sehen ist. Fehlt es: Silhouette.
+function fzBild(s){if(AUTO3D.ok!==false||!s)return;const c=el('car');AUTO3D.wahl=!!s.byd_bild;
  if(!s.fahrzeugbild){if(c.dataset.fzb){delete c.dataset.fzb;c.innerHTML=SILH;el('cname').textContent='';}return;}
  if(c.dataset.fzb)return;c.dataset.fzb='1';
- const i=new Image();i.className='fzb';i.alt=modell(s.pan_modell||s.model).nm||'';i.onload=()=>{c.innerHTML='';c.appendChild(i);el('cname').textContent=__T('Bild: BYD');};
- i.onerror=()=>{c.dataset.fzb='';};i.src='/panoptes/fahrzeugbild';}
+ const i=new Image();i.className='fzb';i.alt=modell(s.pan_modell||s.model).nm||'';i.onload=()=>{if(AUTO3D.ok!==false)return;c.innerHTML='';c.appendChild(i);el('cname').textContent=__T('Bild: BYD');};
+ i.onerror=()=>{delete c.dataset.fzb;if(s.byd_bild&&!BYDWEG){BYDWEG=true;AUTO3D.ok=null;auto3d(s);}};i.src='/panoptes/fahrzeugbild';}
 // Pflichtangabe OpenStreetMap (ODbL) auf beiden Karten dieser Seite; Wortlaut wie auf der grossen Karte
 function quelleZeigen(k){const q=document.createElement('div');q.className='kquelle';q.textContent=__T('© OpenStreetMap-Mitwirkende · Protomaps · Höhen: Mapterhorn');k.appendChild(q);}
 // kleine Karte (nur mit Einwilligung fuer die Community-Karte), sonst Koordinaten
@@ -718,7 +711,7 @@ def seite(karten_stil="", panoptes_web="", cockpit=""):
     klima_tile = _tile("klima", "snow", "Klima", "t_klima_v", "t_klima_m", KLIMA_AUF)
     camp_tile = _tile("camping", "tent", "Camping", "t_camping_v", "t_camping_m", camp_auf)
     html = (HEAD.replace("@@CSS@@", CSS.replace("@@ALT_CSS@@", css)) + BODY_TEIL1 + '<div class="gk gk-steuern">Steuern</div>' + route_tile + laden_tile + WALLBOX_TILE + klima_tile + camp_tile + BODY_TEIL3
-            + JS.replace("// @@ABFRAGE_JS@@\n", ABFRAGE_JS).replace("// @@ROUTE_JS@@", rj).replace("// @@CAMPING_JS@@", cj)) + "</html>"
+            + JS.replace("// @@ABFRAGE_JS@@\n", ABFRAGE_JS).replace("// @@AUTO3D_JS@@\n", AUTO3D_JS).replace("// @@ROUTE_JS@@", rj).replace("// @@CAMPING_JS@@", cj)) + "</html>"
     html = html.replace("@@ROUTE_HTML@@", "").replace("@@CAMPING_HTML@@", "")
     html = html.replace("@@ANP_KNOPF@@", anpassen.KNOPF).replace("@@ANP_CSS@@", anpassen.CSS).replace("// @@ANP_JS@@", anpassen.JS)
     html = html.replace("<div class=wm id=wm ", anpassen.FUSS + "<div class=wm id=wm ", 1)
