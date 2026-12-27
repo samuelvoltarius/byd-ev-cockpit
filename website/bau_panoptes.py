@@ -337,7 +337,7 @@ T = {
                "lead": "Seit 0.1.37, in 0.1.38 auf der Seite Apps &amp; Display → Display. Die Bilder sind Vorschaubilder und Emulator-Aufnahmen mit Musterdaten, nicht aus einem Auto. <a href=\"launcher.html\">Alles zum Panoptes Launcher</a>",
                "bilder": [("Panoptes-Tacho „Horizont“: Tempo, Akku, Reichweite und der nächste Abbiegepfeil. Ab 0.1.42 gibt es 20 Designs, im Tacho nur bei Autos, deren Tacho fremde Anzeigen erlaubt.", [("tacho-horizont", "tacho", "Panoptes-Tacho Horizont: 101 km/h, 64 Prozent Akku, 287 km Reichweite, in 350 m rechts")]),
                           ("„Was zeigt der Tacho?“: ein Bild antippen. „Normal“ holt den BYD-Tacho zurück.", [("tacho-auswahl", "kachel", "Auswahl Was zeigt der Tacho: Normal, Klar, Sport, Nacht, Horizont, Route und freigegebene Apps")]),
-                          ("Panoptes Launcher: eigene App, freiwillig. Status mit Auto und Musik, Klima im Dock. Das Haus links führt immer zum BYD-Startbildschirm zurück.", [("launcher39", "display", "Panoptes Launcher 0.1.39 mit Musterdaten: Fahrzeug, 86 Prozent, Reifendruck, Musik und Klima im Dock")]),
+                          ("Panoptes Launcher: eigene App, freiwillig. Status mit Auto und Musik, Klima im Dock. Das Haus links führt immer zum BYD-Startbildschirm zurück.", [("launcher60-start", "display", "Panoptes Launcher 0.1.43.60 mit Musterdaten: Fahrzeug, 86 Prozent, Reifendruck, Musik und Klima im Dock")]),
                           ("Bildschirm sperren: nur in P, mit PIN, Passwort oder Muster. Rückfahrkamera, Klima, Anrufe und Notruf bleiben frei. Aufnahme aus dem Emulator.", [("sperre30-de", "display", "Display sperren in Panoptes 0.1.43.30: Auswahl PIN, Passwort oder Muster, Knöpfe Display sperren und Sperre aufheben")])]},
         # Tacho-Test (Beta), Text von Kern Tacho 30.10.2026 (TACHO_BETA_WEBTEXT.md), freigegeben mit 0.1.30
         "tacho": {
@@ -712,7 +712,7 @@ T = {
                "lead": "Since 0.1.37, in 0.1.38 on the page Apps &amp; display → Display. The pictures are previews and emulator shots with sample data, not from a car. <a href=\"launcher.html\">All about the Panoptes Launcher</a>",
                "bilder": [("Panoptes cluster “Horizont”: speed, battery, range and the next turn arrow. From 0.1.42 there are 20 designs, in the cluster only on cars whose cluster allows other displays.", [("tacho-horizont", "tacho", "Panoptes cluster Horizont: 101 km/h, 64 percent battery, 287 km range, turn right in 350 m")]),
                           ("“What does the cluster show?”: tap a picture. “Normal” brings back the BYD cluster.", [("tacho-auswahl", "kachel", "Choice What does the cluster show: Normal, Klar, Sport, Nacht, Horizont, Route and allowed apps")]),
-                          ("Panoptes Launcher: separate app, optional. Status with car and music, climate in the dock. The house on the left always takes you back to the BYD home screen.", [("launcher39", "display", "Panoptes Launcher 0.1.39 with sample data: car, 86 percent, tyre pressure, music and climate in the dock")]),
+                          ("Panoptes Launcher: separate app, optional. Status with car and music, climate in the dock. The house on the left always takes you back to the BYD home screen.", [("launcher60-start", "display", "Panoptes Launcher 0.1.43.60 with sample data: car, 86 percent, tyre pressure, music and climate in the dock")]),
                           ("Lock the screen: only in P, with a PIN, password or pattern. Reversing camera, climate, calls and emergency call stay free. Taken in the emulator.", [("sperre30-en", "display", "Lock display in Panoptes 0.1.43.30: choice of PIN, password or pattern, buttons Lock display and Unlock")])]},
         "tacho": {
             "h": "Cluster: navigation and apps on the instrument cluster",
@@ -1210,12 +1210,12 @@ KB = "/panoptes/bilder/"
 AB = "/app/bilder/"
 # Rundgang im Kopf: (Bild, Reiter-Name je Sprache, Alt-Text je Sprache). BILD-NEU / VIDEO-NEU
 RUNDGANG = [
-    (KB + "launcher43112-display-dunkel.webp", ("Startbildschirm", "Home screen"),
-     ("Panoptes Launcher 0.1.43.12 mit „Große Bedienung“, Design Dunkel: Dolphin Surf als 3D-Bild mit Nennung darunter, Reifendruck, Gang P, 0 km/h, 86 Prozent, Musik, unten Klima 21 Grad",
-      "Panoptes Launcher 0.1.43.12 with “Large controls”, dark design: Dolphin Surf as a 3D picture with the credit below it, tyre pressure, gear P, 0 km/h, 86 percent, music, climate 21 degrees at the bottom (shown in German)")),
-    (KB + "launcher43112-hell-display-dunkel.webp", ("Hell", "Light"),
-     ("Panoptes Launcher 0.1.43.12 mit „Große Bedienung“ im Design Hell, gleiche Ansicht",
-      "Panoptes Launcher 0.1.43.12 with “Large controls” in the light design, same view (shown in German)")),
+    (KB + "launcher60-start-display-dunkel.webp", ("Startbildschirm", "Home screen"),
+     ("Panoptes Launcher 0.1.43.60 mit Musterdaten, Design Dunkel: Dolphin Surf als eigenes 3D-Modell, Reifendruck, Gang P, 0 km/h, 86 Prozent, Musik, unten Klima 21 Grad",
+      "Panoptes Launcher 0.1.43.60 with sample data, dark design: Dolphin Surf as our own 3D model, tyre pressure, gear P, 0 km/h, 86 percent, music, climate 21 degrees at the bottom (shown in German)")),
+    (KB + "launcher60-hell-display-dunkel.webp", ("Hell", "Light"),
+     ("Panoptes Launcher 0.1.43.60 im Design Hell, gleiche Ansicht",
+      "Panoptes Launcher 0.1.43.60 in the light design, same view (shown in German)")),
     (KB + "start4310-zu-display-dunkel.webp", ("Übersicht", "Overview"),
      ("Panoptes Übersicht mit Musterdaten: 86 Prozent, 236 km, geparkt und abgeschlossen, Schnellknöpfe Zusperren und Vorklimatisieren",
       "Panoptes overview with sample data: 86 percent, 236 km, parked and locked, quick buttons lock and pre-climatise (shown in German)")),
@@ -1241,7 +1241,7 @@ KOPF2 = {
         "k1": "In 3 Schritten starten", "k2": "Was es kann",
         "version": "Version %s · für DiLink 3, 4 und 5 · nicht von BYD",
         "reiter_label": "Bildschirm im Auto",
-        "bildnote": "Echte Bildschirmfotos aus dem Emulator, teils mit Musterdaten, kein echtes Auto. Am Handy: die Panoptes-App 0.5.1.",
+        "bildnote": "Echte Bildschirmfotos aus dem Emulator, teils mit Musterdaten, kein echtes Auto. Am Handy: die Panoptes-App 0.6.8.",
         "vertrauen_label": "Darauf kannst du dich verlassen",
         "vertrauen": [("frei", "Kostenlos", "Ohne Abo, ohne Werbung, Quellcode offen."),
                       ("auto", "Jeden Tag im Einsatz", "Panoptes läuft täglich in einem BYD Dolphin Surf."),
@@ -1267,7 +1267,7 @@ KOPF2 = {
              "Der Panoptes Launcher zeigt dein Auto, deine Musik und deine Apps auf einen Blick. Mit großer Bedienung, wenn du es lieber deutlich magst.",
              ["Dein Auto als 3D-Bild, Fenster per Tipp nur im Stand", "Ruhige Hinweise zu Gurt, Kofferraum und Reifendruck", "Kamera-Kachel, Aufnahmen und jede Kachel frei verschieben"],
              'Der Launcher ist freiwillig und läuft ab 0.1.43.4 auch ohne Panoptes. <a href="/launcher/">Alles zum Launcher</a>',
-             (KB + "launcher434-plaketten-display-dunkel.webp", "Panoptes Launcher 0.1.43.4 in Fahrt: Dolphin Surf als 3D-Bild, Plaketten Fahrer nicht angeschnallt, Kofferraum offen, Reifendruck prüfen"), None),
+             (KB + "launcher60-plaketten-display-dunkel.webp", "Panoptes Launcher 0.1.43.60 in Fahrt mit Musterdaten: Dolphin Surf als 3D-Bild, Plaketten Fahrer nicht angeschnallt und Kofferraum offen, Reifen hinten links 1,6 bar in Gelb"), None),
             ("HANDY-APP", "Dein Auto in der Hosentasche.",
              "Akku sehen, vorheizen, zusperren. Mit der Panoptes-App am Handy, auch unterwegs und verschlüsselt.",
              ["Neu in 0.5.1: Nach „Ins Auto installieren“ ist das Handy gleich mit dem Auto verbunden, ohne QR-Code", "Mit dem QR-Code am Auto geht es weiterhin", "Android-App und Web-App fürs iPhone", "Aufsperren nur mit deinem Fingerabdruck"],
@@ -1275,7 +1275,7 @@ KOPF2 = {
              None,
              [(KB + "h051-start-app-dunkel.webp", "1. Ins Auto installieren", "Panoptes-App 0.5.1 am Handy: Panoptes ist noch nicht im Auto? Knopf Ins Auto installieren"),
               (KB + "h051-verbinden-app-dunkel.webp", "2. Mit diesem Handy verbinden", "Fertig: Panoptes und Launcher 0.1.43.9 sind im Auto, darunter Mit diesem Handy verbinden und der Knopf Verbinden"),
-              (KB + "h051-verbunden-app-dunkel.webp", "3. Verbunden", "Mein Auto: Verbunden direkt, Dolphin Surf als 3D-Bild, Knöpfe Vorheizen und Zusperren. Im Emulator, darum noch ohne Akkuwert")]),
+              (KB + "app60-start-app-dunkel.webp", "3. Verbunden", "Mein Auto mit Musterdaten: Reichweite, Akku und Dolphin Surf als eigenes 3D-Modell")]),
         ],
         "bildquelle": 'Alle Bilder: echte Bildschirmfotos aus dem Emulator, teils mit Musterdaten. Automodell: eigenes Modell von Panoptes, an Fotos von Wikimedia Commons vermessen (<a href="/tiles/models/MODELLE_LIZENZEN.md">Lizenzen</a>).',
         "netz_h": "Probieren ohne Risiko.",
@@ -1300,7 +1300,7 @@ KOPF2 = {
         "k1": "Get started in 3 steps", "k2": "What it does",
         "version": "Version %s · for DiLink 3, 4 and 5 · not made by BYD",
         "reiter_label": "Screen in the car",
-        "bildnote": "Real screenshots from the emulator, partly with sample data, not a real car. On the phone: the Panoptes app 0.5.1.",
+        "bildnote": "Real screenshots from the emulator, partly with sample data, not a real car. On the phone: the Panoptes app 0.6.8.",
         "vertrauen_label": "What you can rely on",
         "vertrauen": [("frei", "Free", "No subscription, no ads, open source code."),
                       ("auto", "In use every day", "Panoptes runs every day in a BYD Dolphin Surf."),
@@ -1324,7 +1324,7 @@ KOPF2 = {
              "The Panoptes Launcher shows your car, your music and your apps at a glance. With large controls, if you prefer things big and clear.",
              ["Your car as a 3D picture, windows with a tap only when parked", "Calm hints for seat belt, boot and tyre pressure", "Camera tile, recordings and every tile moved freely"],
              'The launcher is optional and from 0.1.43.4 also runs without Panoptes. <a href="/launcher/en/">All about the launcher</a>',
-             (KB + "launcher434-plaketten-display-dunkel.webp", "Panoptes Launcher 0.1.43.4 while driving: Dolphin Surf as a 3D picture, badges driver not buckled up, boot open, check tyre pressure (shown in German)"), None),
+             (KB + "launcher60-plaketten-display-dunkel.webp", "Panoptes Launcher 0.1.43.60 while driving with sample data: Dolphin Surf as a 3D picture, badges driver not buckled up and boot open, rear left tyre 1.6 bar in yellow (shown in German)"), None),
             ("PHONE APP", "Your car in your pocket.",
              "See the battery, pre-heat, lock. With the Panoptes app on your phone, also on the road and encrypted.",
              ["New in 0.5.1: after “Install in the car” the phone is connected to the car straight away, without a QR code", "The QR code in the car still works", "Android app and web app for the iPhone", "Unlocking only with your fingerprint"],
@@ -1332,7 +1332,7 @@ KOPF2 = {
              None,
              [(KB + "h051-start-app-dunkel.webp", "1. Install in the car", "Panoptes app 0.5.1 on a phone: Panoptes not in the car yet? Button Install in the car (shown in German)"),
               (KB + "h051-verbinden-app-dunkel.webp", "2. Connect this phone", "Done: Panoptes and launcher 0.1.43.9 are in the car, below Connect this phone and the button Connect (shown in German)"),
-              (KB + "h051-verbunden-app-dunkel.webp", "3. Connected", "My car: connected directly, Dolphin Surf as a 3D picture, buttons Pre-heat and Lock. In the emulator, so no battery value yet (shown in German)")]),
+              (KB + "app60-start-app-dunkel.webp", "3. Connected", "My car with sample data: range, battery and Dolphin Surf as our own 3D model (shown in German)")]),
         ],
         "bildquelle": 'All pictures: real screenshots from the emulator, partly with sample data. Car model: our own Panoptes model, measured from photos on Wikimedia Commons (<a href="/tiles/models/MODELLE_LIZENZEN.md">licences, in German</a>).',
         "netz_h": "Try it without risk.",
@@ -1552,7 +1552,7 @@ def kopf2(t):
         o.append('      <img%s src="%s" alt="%s" width="1280" height="720"%s data-reiter="%d">'
                  % (' class="an"' if n == RUNDGANG_START else "", src, html.escape(alts[j]), "" if n == RUNDGANG_START else ' loading="lazy"', n))
     o.append('    </div></div>')
-    o.append('    <div class="handy" aria-hidden="true"><img src="%sh051-verbunden-app-dunkel.webp" alt="" width="540" height="1028" loading="lazy"></div>' % KB)
+    o.append('    <div class="handy" aria-hidden="true"><img src="%sapp60-start-app-dunkel.webp" alt="" width="540" height="1028" loading="lazy"></div>' % KB)
     o.append('    <div class="reiter" role="tablist" aria-label="%s">%s</div>' % (k["reiter_label"], "".join(
         '<button type="button" role="tab" aria-selected="%s" data-zeige="%d">%s</button>' % ("true" if n == RUNDGANG_START else "false", n, namen[j])
         for n, (src, namen, alts) in enumerate(RUNDGANG))))
@@ -2094,7 +2094,7 @@ def tacho_bereich(t, p):
                     tc["bekommen"], tc["h_gut"], "".join("<li>%s</li>" % x for x in tc["gut"])))
         o.append('  </details>')
     if t.get("tl"):
-        rest = [x for x in t["tl"]["bilder"] if x[1][0][0] in ("launcher39", "sperre30-de", "sperre30-en")]
+        rest = [x for x in t["tl"]["bilder"] if x[1][0][0] in ("launcher60-start", "sperre30-de", "sperre30-en")]
         if rest:
             o.append('  <details class="bd-auf" id="bildschirm"><summary>%s</summary><p><a href="launcher.html">%s</a></p>\n  <div class="galerie">'
                      % (g["b_h"], "Alles zum Panoptes Launcher" if de else "All about the Panoptes launcher"))
@@ -2450,17 +2450,14 @@ LNC = {
             ("Größe", "Der Launcher passt sich automatisch dem Bildschirm an. Wirkt trotzdem alles zu groß oder zu klein, wählst du in den Einstellungen unter „Größe“ Kleiner oder Größer. Ab 0.1.40 geht das wieder. Seltenes steht unter „Erweitert“."),
             ("Bequem einrichten", "Am Auto im Stand, in der Panoptes-Oberfläche unter „Launcher einrichten“ oder am PC im EV-Cockpit ab 1.23."),
         ],
-        "bilder": [("launcher434", "display", "Panoptes Launcher 0.1.43.4 im Stand: Dolphin Surf als 3D-Bild, Plakette Verriegelt, Fenster-Knöpfe, unten die Leiste"),
-                   ("launcher434-plaketten", "display", "Panoptes Launcher 0.1.43.4 in Fahrt: Plaketten Fahrer nicht angeschnallt, Kofferraum offen, Reifendruck prüfen")],
-        "bilder_cap": "Der Launcher 0.1.43.4 im Emulator, Vorlage „Fahrzeug“: links im Stand, rechts in Fahrt mit Warnplaketten. Kein echtes Auto. 3D-Modell: eigenes Modell von Panoptes, an Fotos von Wikimedia Commons vermessen (<a href=\"/tiles/models/MODELLE_LIZENZEN.md\">Lizenzen</a>).",
-        "mehr": [([[("launcher40", "display", "Panoptes Launcher 0.1.40 mit Musterdaten: Status mit Fahrzeug, 86 Prozent, Reifendruck, Musik, Reiter Status, Karte, Steuerung, Apps, Einstellungen, unten die Leiste mit Haus-Knopf und Klima 21 Grad"),
-                   ("launcher40-3d", "display", "Panoptes Launcher 0.1.40 mit 3D-Fahrzeug, ohne Fahrzeugdaten")]],
-                  "Der frühere Launcher 0.1.40 im Emulator: links mit Musterdaten, rechts mit 3D-Fahrzeug ohne Fahrzeugdaten. Kein echtes Auto. 3D-Modell: eigenes Modell von Panoptes, an Fotos von Wikimedia Commons vermessen (<a href=\"/tiles/models/MODELLE_LIZENZEN.md\">Lizenzen</a>)."),
-                 ([[("design40-dunkel", "display", "Design Dunkel"), ("design40-hell", "display", "Design Hell")],
+        "bilder": [("launcher60-stand", "display", "Panoptes Launcher 0.1.43.60 im Stand: Dolphin Surf als 3D-Bild, Plakette Zugesperrt, Fenster-Knöpfe, unten die Leiste"),
+                   ("launcher60-plaketten", "display", "Panoptes Launcher 0.1.43.60 in Fahrt: Plaketten Fahrer nicht angeschnallt und Kofferraum offen, Reifen hinten links 1,6 bar in Gelb")],
+        "bilder_cap": "Der Launcher 0.1.43.60 im Emulator mit Musterdaten, Vorlage „Fahrzeug“: links im Stand, rechts in Fahrt mit Warnplaketten. Kein echtes Auto. 3D-Modell: eigenes Modell von Panoptes, an Fotos von Wikimedia Commons vermessen (<a href=\"/tiles/models/MODELLE_LIZENZEN.md\">Lizenzen</a>).",
+        "mehr": [([[("design40-dunkel", "display", "Design Dunkel"), ("design40-hell", "display", "Design Hell")],
                    [("design40-kontrast", "display", "Design Kontrast, schwarz mit gelben Akzenten"), ("design40-nacht", "display", "Design Nacht, dunkel mit orangen Akzenten")]],
                   "Die vier Designs ab 0.1.40: Dunkel, Hell, Kontrast und Nacht (Emulator, ohne Fahrzeugdaten)."),
                  ([[("launcher40-erweitert", "display", "Launcher Erweitert: Design, Akzentfarbe, eigenes Hintergrundbild, Kachelabstand, Statusspalte bei Karte, Statusleiste"),
-                    ("launcher40-groesse", "display", "Größe: Automatisch passend zum Bildschirm, Kleiner, Größer")]],
+                    ("launcher60-groesse", "display", "Größe: Automatisch passend zum Bildschirm, Kleiner, Größer")]],
                   "Links Einstellungen → Erweitert, rechts die Größenwahl (Emulator)."),
                  ],
         "inst_h": "So installierst du ihn",
@@ -2535,17 +2532,14 @@ LNC = {
             ("Size", "The launcher adapts to your screen automatically. If everything still looks too big or too small, choose Smaller or Larger under \u201cSize\u201d in the settings. This works again from 0.1.40. Rarely used settings are under \u201cAdvanced\u201d."),
             ("Easy to set up", "In the car while parked, in the Panoptes interface under “Set up launcher”, or on your PC in the EV Cockpit from 1.23."),
         ],
-        "bilder": [("launcher434", "display", "Panoptes Launcher 0.1.43.4 when parked: Dolphin Surf as a 3D picture, badge Locked, window buttons, bar at the bottom"),
-                   ("launcher434-plaketten", "display", "Panoptes Launcher 0.1.43.4 while driving: badges driver not buckled up, boot open, check tyre pressure")],
-        "bilder_cap": "The launcher 0.1.43.4 in the emulator, \u201cVehicle\u201d template, shown in German: left when parked, right while driving with warning badges. Not a real car. 3D model: our own Panoptes model, measured from photos on Wikimedia Commons (<a href=\"/tiles/models/MODELLE_LIZENZEN.md\">licences, in German</a>).",
-        "mehr": [([[("launcher40", "display", "Panoptes Launcher 0.1.40 with sample data: status with car, 86 percent, tyre pressure, music, tabs status, map, controls, apps, settings, bottom bar with home button and climate 21 degrees"),
-                   ("launcher40-3d", "display", "Panoptes Launcher 0.1.40 with 3D car, without vehicle data")]],
-                  "The earlier launcher 0.1.40 in the emulator, shown in German: left with sample data, right with the 3D car and no vehicle data. Not a real car. 3D model: our own Panoptes model, measured from photos on Wikimedia Commons (<a href=\"/tiles/models/MODELLE_LIZENZEN.md\">licences, in German</a>)."),
-                 ([[("design40-dunkel", "display", "Theme Dark"), ("design40-hell", "display", "Theme Light")],
+        "bilder": [("launcher60-stand", "display", "Panoptes Launcher 0.1.43.60 when parked: Dolphin Surf as a 3D picture, badge Locked, window buttons, bar at the bottom"),
+                   ("launcher60-plaketten", "display", "Panoptes Launcher 0.1.43.60 while driving: badges driver not buckled up and boot open, rear left tyre 1.6 bar in yellow")],
+        "bilder_cap": "The launcher 0.1.43.60 in the emulator with sample data, \u201cVehicle\u201d template, shown in German: left when parked, right while driving with warning badges. Not a real car. 3D model: our own Panoptes model, measured from photos on Wikimedia Commons (<a href=\"/tiles/models/MODELLE_LIZENZEN.md\">licences, in German</a>).",
+        "mehr": [([[("design40-dunkel", "display", "Theme Dark"), ("design40-hell", "display", "Theme Light")],
                    [("design40-kontrast", "display", "Theme High contrast, black with yellow accents"), ("design40-nacht", "display", "Theme Night, dark with orange accents")]],
                   "The four themes from 0.1.40: Dark, Light, High contrast and Night (emulator, no vehicle data, shown in German)."),
                  ([[("launcher40-erweitert", "display", "Launcher advanced: theme, accent colour, own background picture, tile spacing, status column next to the map, status bar"),
-                    ("launcher40-groesse", "display", "Size: automatic to fit the screen, smaller, larger")]],
+                    ("launcher60-groesse", "display", "Size: automatic to fit the screen, smaller, larger")]],
                   "Left Settings → Advanced, right the size choice (emulator, shown in German)."),
                  ],
         "inst_h": "How to install it",
